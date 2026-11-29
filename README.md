@@ -22,7 +22,7 @@ anzulegen und keine A2L zu pflegen: Variable suchen, auf die Messseite ziehen, *
 10. [Parameter schreiben](#10-parameter-schreiben)
 11. [Tastenkürzel und Maus](#11-tastenkürzel-und-maus)
 12. [VS-Code-Erweiterung](#12-vs-code-erweiterung)
-13. [Claude-Skill: Messseite aus Testplan](#13-claude-skill-messseite-aus-testplan)
+13. [Claude-Skills](#13-claude-skills)
 14. [Kommandozeile](#14-kommandozeile-quickxcp-cliexe)
 15. [Dateien und Ablageorte](#15-dateien-und-ablageorte)
 16. [Fehlersuche](#16-fehlersuche)
@@ -35,16 +35,46 @@ anzulegen und keine A2L zu pflegen: Variable suchen, auf die Messseite ziehen, *
 | Bereich | Möglichkeiten |
 |---|---|
 | **Variablen** | direkt aus dem ELF (DWARF 2 und neuer): globale und statische Variablen, Struct-Member, Arrays, Bitfelder, Enums. Volltextsuche mit mehreren Wörtern. Großes ELF wird beim ersten Mal parallel gelesen (Sekunden), danach aus dem Cache. |
-| **Verbindung** | XCP on CAN über Vector, PEAK (PCAN), Kvaser oder IXXAT. CAN-IDs, Bitrate, Timeouts, Events und DAQ-Daten aus der A2L (`IF_DATA XCPplus`); Bitrate überschreibbar. Simulator zum Ausprobieren ohne Hardware. |
+| **Verbindung** | XCP on CAN über Vector, PEAK (PCAN), Kvaser oder IXXAT. CAN-IDs, Bitrate, Timeouts, Events und DAQ-Daten aus der A2L (`IF_DATA XCPplus`); Bitrate und CAN-IDs (auch 29 Bit) überschreibbar, Seed & Key, Diagnose bei fehlender Antwort. Simulator zum Ausprobieren ohne Hardware. |
 | **Messen** | ein Knopf: **F9** verbindet und misst, **Esc** stoppt. Polling (Rate je Variable) und **Dynamic DAQ** (Events aus der A2L, bis 1 ms). Automatisches Wiederverbinden nach Steuergeräte-Neustart. |
 | **Anzeige** | Messtabelle mit erreichter Rate und Mini-Kurven, alternativ große **Anzeige-Kacheln**; Dezimal/Hex/Binär; physikalische Werte, Einheiten und Texttabellen aus der A2L. |
+| **Bussignale** | Signale aus **DBC-Dateien** stehen neben den ELF-Variablen in Suche, Tabelle, Plot und Aufzeichnung (`can:Botschaft.Signal`); **CAN-Trace** mit Filter und Export als Vector-ASC/BLF. Mitgelesen auf dem XCP-Kanal und bis zu 7 **weiteren CAN-Kanälen** (nur lesen), DBC je Kanal. |
 | **Plot** | bis zu 4 Plotbereiche mit gemeinsamer Zeitachse, Zoom, zwei Cursor mit Δt/Δy, Marker, ganze Messung im Speicher. |
 | **Aufzeichnung** | MDF4 (`.mf4`, in CANape/asammdf lesbar) oder CSV; eigene und fremde Aufzeichnungen wieder anzeigen. |
 | **Schreiben** | Parameter im RAM schreiben – standardmäßig gesperrt, mit Prüfung gegen die Speicherkarte, Rücklesen und Schreib-Log. Flash und Peripherie werden nie beschrieben. |
 | **Organisation** | **Projekte** mit mehreren **Messseiten** (farbige Reiter), eine Datei pro Seite, Git-tauglich; Seiten im- und exportierbar. |
 | **Sicherheit** | ELF/Firmware-Abgleich per Prüfsumme, Warnung bei anderem XCP-Master auf dem Bus, Warnung ab 60 % Buslast. |
-| **Werkzeuge** | **VS-Code-Erweiterung** (messen, Live-Werte und Plots direkt im C-Code), **Claude-Skill** (Messseite aus Testplan), Kommandozeile. |
+| **Werkzeuge** | **VS-Code-Erweiterung** (messen, Live-Werte und Plots direkt im C-Code), **Claude-Skills** (Messseite erstellen, Messung auswerten, XCP-Fehlersuche), Kommandozeile. |
 | **Bedienung** | helles/dunkles Design, frei andockbare Bereiche mit Layout-Vorlagen, Befehlssuche (Strg+P), Rückgängig für die Messseite, automatische Updates. |
+
+### Unterstützte XCP- und CCP-Funktionen
+
+Bezug: ASAM XCP 1.1 bis 1.5 (XCP on CAN, CAN FD ab 1.3) und CCP 2.1. ✅ unterstützt ·
+🟡 teilweise · ❌ nicht unterstützt · ⏸ bewusst nicht enthalten.
+
+| Funktion | Stand | Was das beim Messen bedeutet |
+|---|---|---|
+| Verbinden, Lebenszeichen, Wiederverbinden | ✅ | nach Timeout wird per SYNCH aufgeräumt, nach einem Neustart des Steuergeräts automatisch neu verbunden (mit Neustart-Analyse) |
+| Seed & Key | ✅ | DLL (32/64 Bit) oder Python-Plugin im Geräteprofil; entsperrt nur Kalibrieren und DAQ, sperrt das Steuergerät wieder, wird neu entsperrt |
+| Lesen und Schreiben im RAM | ✅ | jede Adresse wird vorher gegen die Speicherkarte geprüft; Schreiben mit Freigabe, Rücklesen und Schreib-Log |
+| Block-Modus | ✅ | große Bereiche lesen und schreiben schneller, wenn das Steuergerät ihn anbietet; bei Störungen geht es ohne weiter |
+| Prüfsumme (BUILD_CHECKSUM) | ✅ | ELF/Firmware-Abgleich |
+| Dynamisches DAQ | ✅ | mit ECU-Zeitstempel, Untersetzung (Prescaler), Prioritäten und Überlast-Anzeige; fehlen Angaben im Steuergerät, kommen sie aus der A2L |
+| Gang der ECU-Uhr (GET_DAQ_CLOCK) | ✅ | die Zeitachse bleibt auch bei Messungen über Stunden synchron zu den Bussignalen |
+| Meldungen des Steuergeräts (EV_*, SERV_TEXT) | ✅ | stehen im Log; Sitzungsende und Reset führen zu neuem Verbinden |
+| Fehlercodes (ERR_*) | ✅ | Wiederholen, wo die Norm es vorsieht (beschäftigt, Programmierung läuft, DAQ läuft noch); sonst Meldung mit Erklärung |
+| 29-Bit-IDs, MAX_DLC_REQUIRED | ✅ | aus der A2L, IDs im Profil oder Projekt überschreibbar |
+| XCP-Steuergeräte suchen (GET_SLAVE_ID) | ✅ | Konsole `scan ids`, auch ohne A2L |
+| XCP über CAN FD | 🟡 | wird aus der A2L gelesen, Frames mit gültiger FD-Länge; an einem echten FD-Steuergerät noch nicht erprobt |
+| Statisches DAQ (nur feste Listen im Steuergerät) | ❌ | solche Steuergeräte werden per Polling gemessen (Hinweis im Log) |
+| CCP 2.1 | ✅ | Polling, DAQ mit festen Listen, Schreiben mit Rücklesen, Seed & Key; ohne `RASTER` in der A2L nur Polling |
+| Seitenumschaltung (SET/COPY_CAL_PAGE) | ⏸ | Parameter werden auf der aktiven RAM-Seite geschrieben |
+| Flashen (PROGRAM_*) | ⏸ | ausgeschlossen, auch in der Befehlszeile |
+| STIM/Bypassing, RESUME-Modus, Zeitsynchronisation mehrerer Steuergeräte | ⏸ | nicht Ziel eines Messtools |
+| XCP on Ethernet (TCP/UDP) | ⏸ | später; die A2L-Angaben werden schon gelesen |
+
+Die ausführliche Bewertung mit Nutzen und geplanter Reihenfolge steht im Quellcode unter
+`docs/XCP_LUECKEN.md`.
 
 ---
 
@@ -57,9 +87,12 @@ anzulegen und keine A2L zu pflegen: Variable suchen, auf die Messseite ziehen, *
 - **CAN-Interface** von Vector, PEAK, Kvaser oder IXXAT mit **aktuellem Herstellertreiber**.
   Unter Windows 11 blockiert die *Speicher-Integrität* (Kernisolierung) ältere Treiber –
   das Interface taucht dann nicht auf.
-- **Vector:** zusätzlich die XL-Library `vxlapi64.dll`. Sie kommt mit dem Vector-Treiber
-  bzw. dem *Vector XL Driver Library*-Paket. Sie wird aus Lizenzgründen nicht mitgeliefert;
-  alternativ in den Unterordner `vector\` neben `QuickXCP.exe` legen.
+- **Vector:** zusätzlich die XL-Library `vxlapi64.dll`. Aktuelle Vector-Treiberpakete
+  installieren sie **nicht** mehr nach `System32`; sie steckt im separaten Paket
+  *XL Driver Library* (kostenlos auf vector.com, Datei im Ordner `bin`) oder liegt bei
+  CANoe/CANalyzer im Ordner `Exec64`. Sie wird aus Lizenzgründen nicht mitgeliefert.
+  Ablegen in `%APPDATA%\QuickXCP\vector\` (bleibt bei Updates erhalten) oder im
+  Unterordner `vector\` neben `QuickXCP.exe`.
 - Keine Python-Installation, keine Administratorrechte.
 
 ### Installieren
@@ -82,6 +115,38 @@ Ein Update lädt den Installer, prüft dessen SHA-256-Prüfsumme, installiert st
 startet QuickXCP neu. Profile, Projekte, Einstellungen und der Ordner `vector\` bleiben
 erhalten; die VS-Code-Erweiterung wird mit aktualisiert.
 
+**An die Taskleiste anheften**: Das angeheftete Symbol bleibt auch nach Updates gültig
+(fester Installationsordner, Verknüpfungen mit fester App-Kennung). QuickXCP trägt die
+Kennung beim Start auch in ältere Verknüpfungen nach (Startmenü, Desktop, angeheftet).
+
+### Lizenz und Beta-Ablauf
+
+Beta-Versionen (0.x) laufen **90 Tage nach dem Build** ab. Ab 14 Tage vorher zeigt die
+Statusleiste „Beta noch n Tage“, beim Start steht ein Hinweis im Log. Nach dem Ablauf sind
+**Verbinden, Messen, Aufzeichnen und Schreiben gesperrt** (Schloss in der Statusleiste);
+ELF, A2L, Projekte und Messseiten öffnen und bearbeiten, Aufzeichnungen ansehen, Updates
+und Hilfe bleiben möglich. Ein Hinweisfenster bietet *Nach Update suchen* und *Lizenz
+laden / einfügen* an. Das Zurückstellen der Systemuhr hebt den Ablauf nicht auf (QuickXCP
+merkt sich das zuletzt gesehene Datum).
+
+Eine **Lizenzdatei** (`*.qxlic`, Text mit Signatur) ersetzt den Beta-Ablauf. Übernehmen
+über *Hilfe → Lizenz … → Lizenzdatei laden* oder *Lizenz einfügen* (Text aus einer
+E-Mail), oder `quickxcp-cli license --install datei.qxlic`. Gesucht wird in dieser
+Reihenfolge:
+
+1. `--license datei.qxlic` (Kommandozeile) bzw. Umgebungsvariable `QUICKXCP_LICENSE`
+2. `%APPDATA%\QuickXCP\license.qxlic` (persönliche Lizenz)
+3. `license.qxlic` neben `QuickXCP.exe` (von der IT verteilt)
+
+Eine Jahreslizenz sperrt nach ihrem Ablauf wie eine abgelaufene Beta; eine Kauflizenz
+gilt unbefristet für alle Versionen, die bis zum Ende ihres Update-Zeitraums erscheinen.
+*Hilfe → Lizenz …* zeigt Inhaber, Edition, Laufzeit und Plätze. QuickXCP prüft die
+Lizenz nur lokal – es gibt keinen Lizenzserver, keine Aktivierung und keine Telemetrie.
+
+Beim ersten Start (und nach einem Update, das den Text ändert) sind die
+**Lizenzbedingungen** zu bestätigen; nachlesen unter *Hilfe → Lizenz … →
+Lizenzbedingungen* oder in `LIZENZ.txt` im Programmordner.
+
 ### Deinstallieren
 
 *Windows-Einstellungen → Apps* → *QuickXCP*. Persönliche Daten unter
@@ -93,43 +158,75 @@ erhalten; die VS-Code-Erweiterung wird mit aktualisiert.
 
 **Ohne Steuergerät (Simulator):**
 
-1. QuickXCP starten, *Datei → Demo-ELF erzeugen und laden*.
-2. In der Werkzeugleiste *Schnittstelle = Simulator*.
+1. QuickXCP starten, *Datei → Demo-Projekt öffnen* (oder auf der Startseite
+   *Demo-Projekt öffnen*). Das legt Demo-ELF, passende A2L-Angaben und drei Busse mit
+   Demo-DBCs als Projekt an (XCP-Bus, *Antrieb* 500 kBit/s, *Karosserie* 250 kBit/s mit
+   29-Bit-IDs); Hardware ist auf allen Bussen der Simulator.
+2. **F9** – drei Beispielvariablen laufen schon.
 3. **Strg+P**, „motor“ tippen, Variable mit Enter übernehmen (oder Variablenbaum mit
    **Strg+B** öffnen und per Doppelklick hinzufügen).
 4. **F9** – Werte laufen, **1** legt die markierte Variable in Plotbereich 1.
+5. Optional *Steuergerät → Simulator-Szenario*: Fehlerbilder und Werteverläufe nachstellen
+   (siehe [Simulator-Szenarien](#simulator-szenarien)).
 
 **Mit Steuergerät:**
 
-1. **ELF** öffnen (*Datei → ELF öffnen*, Strg+O, oder Datei ins Fenster ziehen) – das ELF
+1. **ELF** öffnen (*Datei → Projektdateien → ELF öffnen*, Strg+E, oder Datei ins Fenster ziehen) – das ELF
    genau der Software, die im Steuergerät läuft.
-2. **A2L** öffnen (*Datei → A2L (Verbindungsdaten) öffnen*). Sie liefert CAN-IDs, Bitrate
+2. **A2L** öffnen (*Datei → Projektdateien → A2L öffnen*). Sie liefert CAN-IDs, Bitrate
    und Events. Ohne A2L gelten die Werte aus dem Geräteprofil.
-3. **Schnittstelle** und **Kanal** in der Werkzeugleiste wählen (oder einmal im
-   [Geräteprofil](#4-konfiguration-geräteprofil-anlegen) hinterlegen). Bitrate „aus A2L“
-   lassen, außer der Bus läuft anders.
+3. **Hardware zuordnen**: Klick auf den Bus-Chip in der Hauptleiste („1× CAN · ⚠ 1 ohne
+   Hardware“, orange, solange keine Hardware zugeordnet ist) öffnet *Busse & Datenbanken*; dort beim
+   Bus *Hardware wählen* (Interface und Kanal). Bitrate „aus A2L“ lassen, außer der Bus
+   läuft anders.
 4. Variablen hinzufügen, **F9**. Die Statusleiste zeigt Verbindung, Buslast, Bitrate,
    CAN-IDs, Events und das aktive Profil.
-5. CANape oder andere XCP-Master vorher beenden – es darf nur einen Master geben.
+5. **Strg+S** speichert das Projekt (siehe [Projekt anlegen](#5-projekt-anlegen)).
+6. CANape oder andere XCP-Master vorher beenden – es darf nur einen Master geben.
 
 ---
 
 ## 4. Konfiguration: Geräteprofil anlegen
 
-Alles, was zum **Arbeitsplatz** und zum **Steuergerätetyp** gehört, steht in einem
-**Geräteprofil** (TOML-Datei): CAN-Interface und Kanal, die **Speicherkarte** für den
-Schreibschutz und Ersatzwerte für CAN-IDs und Events, solange keine A2L geladen ist.
-**Die A2L hat bei den XCP-Daten immer Vorrang.**
+Die **Sicherheitskonfiguration eines Steuergerätetyps** steht in einem **Geräteprofil**
+(TOML-Datei): die **Speicherkarte** für den Schreibschutz, der ELF-Abgleich, Seed & Key
+und die **XCP-CAN-IDs** des Steuergerätetyps. Stehen `master_id`/`slave_id` unter `[xcp]`,
+gelten sie **vor der A2L** (Reihenfolge: manuell im Projekt → Geräteprofil → A2L →
+Standardwerte). Nennt die A2L andere IDs, warnt QuickXCP beim Laden (Log, Statusleiste in
+Warnfarbe, ID-Anzeige orange) mit beiden Werten; bleibt CONNECT unbeantwortet, steht die
+Abweichung als erste Ursache in der Diagnose (auch in `doctor`). Stimmt die A2L, die
+Einträge im Profil löschen. Bitrate, Events und DAQ-Eckdaten kommen aus der A2L, sonst aus dem Profil –
+auch bei einer A2L ganz ohne IF_DATA XCP (für CANape erzeugte A2Ls haben oft keine). Das
+Projekt verweist auf sein Profil (Pfad relativ zum
+Projektordner oder Profilname): *Steuergerät → Geräteprofil …*; das aktive Profil steht
+in der Statusleiste. `[can]` (Interface, Kanal) gilt nur noch als Ersatz, solange dem
+XCP-Bus an diesem Arbeitsplatz keine Hardware zugeordnet ist.
 
 Ohne eigenes Profil gilt ein neutrales Standardprofil. Für das **Schreiben** von
 Parametern ist ein eigenes Profil mit korrekter Speicherkarte dringend empfohlen.
 
+**Gelesen** wird nur innerhalb der Bereiche der Speicherkarte (jede Art: `ram`, `flash`,
+`sfr`). Eine Variable außerhalb wird weder gepollt noch per DAQ gemessen; ihre Zeile ist
+rot mit ⚠ markiert, der Grund steht im Tooltip. Hintergrund: ein Lesezugriff auf nicht
+belegte Adressen kann im Steuergerät einen Bus-Fehler und damit einen Neustart auslösen.
+Ein Profil ganz ohne `[[memory]]`-Bereiche schränkt das Lesen nicht ein.
+
 ### Anlegen
+
+**Am einfachsten:** *Steuergerät → Neues Geräteprofil …*. Der Dialog liest die
+Speicherkarte aus der Linker-Map des Steuergeräts (Tabelle `Memory Configuration`; eine
+`.map` neben dem ELF wird vorgeschlagen), übernimmt auf Wunsch die Events (aus der A2L bzw.
+dem aktiven Profil) und die XCP-CAN-IDs, schreibt `%APPDATA%\QuickXCP\profiles\<name>.toml`
+und ordnet das Profil dem Projekt zu. Die Art jedes Bereichs prüfen: nur **RAM** wird
+beschreibbar. Von Hand gesetzte IDs wandern dabei ins Profil. Später ändern:
+*Steuergerät → Geräteprofil bearbeiten* öffnet die Datei im Editor.
+
+Von Hand:
 
 1. Vorlage kopieren: `%LOCALAPPDATA%\Programs\QuickXCP\profiles_example\beispiel.toml`
 2. ablegen unter `%APPDATA%\QuickXCP\profiles\<name>.toml` (Ordner ggf. anlegen) –
    oder in `profiles\` neben `QuickXCP.exe`. Dort wird es automatisch gefunden.
-3. anpassen (siehe unten), QuickXCP neu starten oder *Datei → Geräteprofil laden …*.
+3. anpassen (siehe unten), QuickXCP neu starten oder *Steuergerät → Geräteprofil …* (gilt für das Projekt).
    Das aktive Profil steht rechts in der Statusleiste.
 
 ### Aufbau
@@ -154,8 +251,20 @@ events = [
   { name = "100ms", channel = 1, cycle_ms = 100 },
 ]
 
+# Optional: weitere CAN-Kanäle nur mitlesen (Trace, DBC-Signale). Im Profil ist Kanal 1 der
+# XCP-Bus; im Projekt kann jeder Bus XCP-Bus sein (Busse & Datenbanken).
+# [[bus]]
+# number = 2               # 2 … 8
+# name = "Antrieb"
+# interface = "vector"
+# vn_channel = 2           # Vector: Kanal am Gerät (braucht vn_serial)
+# vn_serial = 123456
+# bitrate = 500000
+# fd = false
+# listen_only = true       # Standard; Vector, PCAN, Kvaser
+
 # Speicherkarte: "ram" = schreibbar, "flash" / "sfr" = nie schreiben.
-# Adressen außerhalb aller Bereiche werden ebenfalls nie beschrieben.
+# Adressen außerhalb aller Bereiche werden nie beschrieben und nicht gelesen.
 [[memory]]
 name = "RAM"
 start = 0x70000000
@@ -176,34 +285,81 @@ kind = "flash"
 | | `vn_channel`, `vn_serial` | Vector: Kanal direkt am Gerät (empfohlen) |
 | | `channel` | Vector-App-Kanal bzw. Kanalname anderer Interfaces |
 | | `bitrate` | Bit/s, nur ohne A2L |
-| `[xcp]` | `master_id`, `slave_id`, `extended` | CAN-IDs, nur ohne A2L |
+| `[xcp]` | `master_id`, `slave_id`, `extended` | CAN-IDs des Steuergerätetyps; angegeben gelten sie vor der A2L (abweichend: Warnung) |
+| | `max_dlc_required` | ohne A2L: CAN-Frames auf 8 Byte auffüllen (Standard `true`) |
 | | `events` | DAQ-Events, nur ohne A2L |
+| | `broadcast_id` | ohne A2L: Broadcast-ID für den ID-Scan (`scan ids`) |
+| | `seed_key` | Seed & Key: Python-Plugin (`.py`) oder ASAM-DLL, Pfad relativ zum Profil (siehe unten) |
+| | `seed_key_helper` | 32-Bit-Hilfsprozess für eine 32-Bit-DLL (nur nötig, wenn weder `seedkey_helper32.exe` beiliegt noch ein 32-Bit-Python installiert ist) |
+| | `seed_key_call` | Aufrufkonvention der DLL: `cdecl` (Standard) oder `stdcall` |
 | `[[memory]]` | `name`, `start`, `size`, `kind` | Speicherbereiche aus Map-Datei/Linker-Skript |
+| `[fwcheck]` | `expected_diff` | Sektionen, die nach dem Build gepatcht werden (Platzhalter `*`, Groß/klein egal); Standard `["*prolog*", "*epilog*", "*chksum*", "*checksum*", "*_crc*"]` |
+| | `enabled` | ELF-Abgleich automatisch beim Verbinden (Standard `true`; von Hand über *Werkzeuge* geht er immer) |
+| | `block_size` | Byte je BUILD_CHECKSUM (Standard `0x1000`, erlaubt `0x100` … `0x1000000`) |
+| | `pause_ms` | Pause zwischen zwei Blöcken (Standard `2`, 0 … 1000) |
 
 Die Speicherkarte nutzt QuickXCP auch für den ELF/Firmware-Abgleich (Flash-Bereiche).
 
-**Persönliche Einstellungen** (zuletzt gewählte Schnittstelle, Kanal, Bitrate, Design,
-Aufzeichnungsformat, zuletzt geöffnetes Projekt …) merkt sich QuickXCP automatisch in
+### Seed & Key
+
+Manche Steuergeräte sperren Messen (DAQ) und Kalibrieren (CAL/PAG), bis das Werkzeug zu
+einem Zufallswert des Steuergeräts (*Seed*) den passenden Schlüssel (*Key*) schickt. Die
+Berechnung liefert der Hersteller des Steuergeräts. QuickXCP entsperrt beim Verbinden
+**nur CAL/PAG und DAQ**, Flashen (PGM) nie.
+
+- **DLL nach ASAM** (`XCP_ComputeKeyFromSeed`): `seed_key = "C:/SeedKey/Geraet.dll"`.
+  QuickXCP liest die Bitbreite aus der DLL. Eine 64-Bit-DLL lädt es direkt. Eine
+  32-Bit-DLL rechnet ein 32-Bit-Hilfsprozess – ohne Zutun: der Installer bringt
+  `seedkey_helper32.exe` mit, sonst nimmt QuickXCP ein installiertes 32-Bit-Python
+  (`Python3xx-32`). Nur für einen anderen Ort: `seed_key_helper = "C:/Python312-32/python.exe"`.
+- **Python-Plugin**: eine Datei mit `compute_key(resource, seed) -> bytes`, Muster in
+  `profiles_example/seedkey_beispiel.py` (passt zum Simulator).
+
+Im Log steht beim Verbinden, was entsperrt wurde bzw. warum nicht. Ohne Eintrag meldet
+QuickXCP „Steuergerät sperrt DAQ (Seed & Key) …“, verbindet aber trotzdem (Polling geht
+oft auch ohne). DLL und Plugin gehören nicht ins Projekt-Repository. Mit Seed & Key im
+Profil sperrt auch der Simulator CAL/PAG und DAQ – so lässt sich das Plugin ausprobieren.
+
+**Persönliche Einstellungen** (Hardware je Bus, Design, Aufzeichnungsformat, zuletzt
+geöffnetes Projekt …) merkt sich QuickXCP automatisch in
 `%APPDATA%\QuickXCP\session.json` – dafür ist kein Profil nötig.
 
 ---
 
 ## 5. Projekt anlegen
 
-Ein **Projekt** fasst ELF, A2L und alle **Messseiten** zusammen. Ohne eigenes Projekt
-arbeitet QuickXCP im Standardprojekt unter `%APPDATA%\QuickXCP\Projekt\`.
+Ein **Projekt** fasst ELF, A2L, Geräteprofil, **Busse** (Name, Bitrate, CAN FD,
+mitlesen, welcher der XCP-Bus ist), DBC-Zuordnung und alle **Messseiten** zusammen. Ohne
+eigenes Projekt arbeitet QuickXCP im Standardprojekt unter `%APPDATA%\QuickXCP\Projekt\`.
 
-1. ELF und A2L öffnen (werden ins neue Projekt übernommen).
-2. *Datei → Neues Projekt …*, Ordner und Namen wählen, z. B. `MeinProjekt\projekt.qxp`.
-   Das Projekt startet mit „Messseite 1“.
-3. Messseiten anlegen und füllen – alles wird automatisch gespeichert.
+1. ELF und A2L öffnen (werden ins neue Projekt übernommen, ebenso Busse und Profil).
+2. *Datei → Neues Projekt …* (Strg+N), Ordner und Namen wählen, z. B.
+   `MeinProjekt\projekt.qxp`. Das Projekt startet mit „Messseite 1“.
+3. Messseiten anlegen und füllen, mit **Strg+S** (*Datei → Projekt speichern*) sichern.
 
-Öffnen: *Datei → Projekt öffnen …*, über *Datei → Zuletzt verwendet* oder die `.qxp` ins
-Fenster ziehen. *Projekt speichern unter …* kopiert Projekt und Seiten an einen neuen Ort.
+**Speichern:** Die Projektdateien ändern sich nur bei *Projekt speichern* (Strg+S) bzw.
+*Projekt speichern unter …* (Strg+Umschalt+S). Ungespeicherte Änderungen zeigt ein **•**
+im Titel („MeinProjekt • — QuickXCP“). Beim Schließen, beim Wechsel des Projekts und bei
+*Neues Projekt*/*Projekt öffnen* fragt QuickXCP „Speichern / Verwerfen / Abbrechen“. Die
+Anordnung der Bereiche und das Plot-Zeitfenster werden mitgespeichert, zählen aber nicht
+als Änderung. Stürzt QuickXCP ab, bietet der nächste Start die ungespeicherten Änderungen
+zur Wiederherstellung an. Wer es wie früher möchte: *Werkzeuge → Projekt automatisch
+speichern* (gilt für diesen Arbeitsplatz). Das **Standardprojekt** und das
+**Demo-Projekt** speichern immer automatisch – sie haben keinen selbst gewählten Ort, eine
+Nachfrage wäre dort nur lästig. Aus dem Standardprojekt wird mit *Projekt speichern
+unter …* ein eigenes Projekt.
+
+Öffnen: *Datei → Projekt öffnen …* (Strg+O), über *Datei → Zuletzt verwendet* oder die
+`.qxp` ins Fenster ziehen. *Datei → Projekt schließen* beginnt **leer** im Standardprojekt:
+ohne ELF, A2L und DBC, mit einer leeren Messseite; Bus-Hardware und Geräteprofil bleiben.
+Steht im Standardprojekt noch etwas von früher, fragt QuickXCP vorher: *Leeren* (der alte
+Inhalt geht verloren), *Standardprojekt öffnen* (zeigt ihn wieder) oder *Abbrechen*.
+Ein Projektwechsel setzt Log, CAN-Trace, Plot und Messzustand zurück; ELF und A2L des
+vorigen Projekts bleiben nicht geladen.
 
 ```
 MeinProjekt/
-  projekt.qxp          ELF- und A2L-Pfad (relativ zum Projektordner)
+  projekt.qxp          ELF-/A2L-/Profil-Pfad (relativ), Busse, DBC-Zuordnung
   seiten/
     motor.qxpage       eine Datei pro Messseite
     diagnose.qxpage
@@ -213,8 +369,11 @@ MeinProjekt/
 **Im Team / mit Git:** Liegen ELF und A2L im Projekt oder daneben, funktionieren die
 relativen Pfade auf jedem Rechner. Jede Seite ist eine eigene Datei – legen zwei
 Kollegen gleichzeitig Seiten an, gibt es keinen Merge-Konflikt. Dateien werden nur
-geschrieben, wenn sich ihr Inhalt ändert. Persönliches (Schnittstelle, Design …) steht
-nicht im Projekt.
+geschrieben, wenn sich ihr Inhalt ändert. Persönliches steht nicht im Projekt, sondern
+am Arbeitsplatz (`session.json`): **welche Hardware zu welchem Bus gehört** (über die
+Bus-ID bzw. den Busnamen), Design, Fenster, Spaltenbreiten. Öffnet ein Kollege das
+Projekt, sieht er die Busse mit ihren Namen und ordnet nur seine Hardware zu – fehlt
+sie, ist der Bus-Chip orange und der Bus im Dialog mit *Hardware wählen* markiert.
 
 ---
 
@@ -222,28 +381,224 @@ nicht im Projekt.
 
 ### Verbindung
 
-| Werkzeugleiste | |
+| Hauptleiste | |
 |---|---|
-| **Schnittstelle** | Simulator, Vector, PCAN, Kvaser, IXXAT … |
-| **Kanal** | bei Vector „VN… Channel N (direkt)“ wie am Gerät beschriftet, oder der Kanal einer im *Vector Hardware Manager* angelegten Anwendung **QuickXCP** |
-| **Bitrate** | „aus A2L“ oder fest (überschreibt die A2L) |
-| **Messung starten** | F9 – verbinden, Polling sofort, DAQ für alle Variablen mit Event |
+| **Suche** | Strg+P – Befehle, Messseiten, Variablen |
+| **Bus-Chip** | Anzahl und Art der gemessenen Busse (XCP-Bus und mitgelesene) und die Hardware dieses Arbeitsplatzes: „3× CAN · VN1630A“ (alle auf einem Gerät, Name wie vom Treiber gemeldet, sonst das Interface, z. B. „PCAN“), „3× CAN · 2 Geräte“, „1× CAN · Simulator“. Orange „3× CAN · ⚠ 1 ohne Hardware“, wenn einem Bus an diesem Arbeitsplatz keine Hardware zugeordnet ist; im schmalen Fenster nur „3× CAN“ bzw. „3× CAN · ⚠ 1“. Tooltip: je Bus Hardware und Bitrate, welcher der XCP-Bus ist. Klick: *Busse & Datenbanken* (Hardware, Bitrate, CAN FD, DBC). Bei Vector stehen dort die angeschlossenen Geräte mit Seriennummer und Kanal wie am Gerät beschriftet („VN1630A (12345) CH4“) und – nur wenn zugeordnet – die Kanäle der Anwendung **QuickXCP** im *Vector Hardware Manager* („über Hardware Manager → VN1630A (12345) CH2“) |
+| **CAN-IDs** (Statusleiste) | Master → Slave mit Quelle („(manuell)“ = im Projekt gesetzt, „(Profil)“ = aus dem Geräteprofil, sonst A2L); Klick ändert sie für dieses Projekt (auch über *Busse & Datenbanken* oder Strg+P „XCP-CAN-IDs“) |
+| **Messen** | F9 – verbinden, Polling sofort, DAQ für alle Variablen mit Event |
+| **Aufzeichnen** | M – startet/stoppt die Aufzeichnung, zeigt dabei die Laufzeit |
+| **Schreiben** | Strg+W – Schreibzugriffe freigeben (Schloss → Stift, „Schreiben frei“) |
+| **Bereiche** | Symbolknöpfe rechts: Variablen (Strg+B), Messtabellen (Strg+Umschalt+M), Plot (Strg+Umschalt+P), Log (Strg+J), CAN-Trace (Strg+Umschalt+B) ein-/ausblenden; eingeblendet = hinterlegt |
+
+Die drei Knöpfe bilden einen Block. In Ruhe sind sie grau; was gerade läuft, ist hell
+getönt: rot = misst bzw. zeichnet auf, orange = Schreiben frei oder Verbindung verloren.
+Auf schmalen Bildschirmen zeigen sie nur noch ihr Symbol (voller Text im Tooltip).
 
 **Esc** stoppt und trennt (eine laufende Aufzeichnung wird geschlossen). Startet das
 Steuergerät neu, verbindet QuickXCP automatisch wieder, sobald es antwortet. Der Zustand
 ist auch in der Taskleiste zu sehen (grün = misst, orange = Verbindung verloren).
 
+War es ein **Neustart** des Steuergeräts (es antwortet erst wieder auf CONNECT, die
+Sitzung ist weg) und nicht nur eine Unterbrechung des Busses, steht im Log
+„Steuergerät neu gestartet – letzter Befehl: …“: das erste Kommando ohne Antwort und das
+letzte beantwortete. Die letzten 50 XCP-Kommandos vor dem Verlust liegen in
+`%APPDATA%\QuickXCP\logs\reset_<Datum>_<Zeit>.txt` (die letzten 20 Dateien bleiben).
+Der ELF-Abgleich wird nach einem Neustart nicht sofort wiederholt.
+
+**CAN-IDs überschreiben**: Im Dialog *XCP-CAN-IDs* Master (Tool → Steuergerät) und Slave
+(Steuergerät → Tool) hexadezimal eingeben, *29-Bit-IDs* für Extended IDs (oder wie in der
+A2L mit 0x80000000 davor). *Tauschen* vertauscht beide, *Aus A2L* hebt das Überschreiben
+auf. Die Statusleiste zeigt dann „(manuell)“. Die IDs stehen im **Projekt** (gelten nur
+dort, auch für Kollegen) und gehen vor Profil und A2L; die A2L bleibt unverändert. Weicht
+die A2L ab, nennt der Tooltip ihre IDs.
+
+**CCP-Steuergeräte** (CAN Calibration Protocol 2.1, der Vorgänger von XCP): Enthält die A2L
+statt `IF_DATA XCP` ein `IF_DATA ASAP1B_CCP`, spricht QuickXCP automatisch CCP – Statusleiste
+und Log zeigen „CCP 2.1“. Aus dem `TP_BLOB` kommen CRO-ID (Master → Steuergerät), DTO-ID,
+Stationsadresse, Byte-Reihenfolge und Bitrate; manuell oder im Profil gesetzte IDs gelten wie
+bei XCP vorrangig. Messen per Polling und DAQ, Schreiben mit Rücklesen und Schreib-Log
+funktionieren wie bei XCP. Unterschiede:
+
+- **DAQ**: Das Steuergerät hat feste DAQ-Listen (Anzahl und Größe fragt QuickXCP ab). Je Event
+  und Untersetzung wird eine Liste belegt; passt eine Variable nicht mehr, nennt das Log die
+  Liste. `BYTES_ONLY` in der A2L: Einträge zu je 1 Byte, Werte bleiben trotzdem in einer ODT.
+  Die Events (Event-Kanal und Takt) stehen in der A2L unter `RASTER`; fehlen sie, gelten die
+  Events eines eigenen Geräteprofils (`[xcp] events`); mit dem eingebauten Profil gibt es
+  dann nur Polling (wie CANape). Welche
+  Kanäle das Steuergerät annimmt und wie schnell sie sind, zeigt die Konsole:
+  `ccp events VARIABLE` (je DAQ-Liste die angenommenen Kanäle, gemessene Zykluszeit und
+  die Zeilen fürs Profil). Lehnt das Steuergerät den DAQ-Start ab, nennt die Meldung Liste,
+  Kanal und Untersetzung und ob DAQ noch gesperrt ist (Seed & Key).
+- **Seed & Key**: Die DLL aus `SEED_KEY` der A2L wird neben der A2L und bis zu drei Ordner
+  darüber gesucht (bei CANape-Projekten liegt sie meist im Projektordner); ein `seed_key` im
+  Geräteprofil hat Vorrang. Nennt `SEED_KEY` je Ressource eine DLL (CAL, DAQ, PGM), gilt
+  jede für ihre Ressource. CCP-DLLs (`ASAP1A_CCP_ComputeKeyFromSeed`) sind meist 32-Bit –
+  das übernimmt der mitgelieferte Hilfsprozess (siehe Seed & Key).
+- **Hängende Sitzung**: Antwortet das Steuergerät nicht auf CONNECT, beendet QuickXCP eine
+  alte Sitzung (DISCONNECT mit Sitzungsende) und versucht es noch einmal. Hilft das nicht
+  und war vorher ein anderes Tool verbunden: Steuergerät neu starten.
+- **Kein ELF-Abgleich** per Prüfsumme und keine rohen XCP-Kommandos in der Konsole.
+- Der **Simulator** spricht CCP, wenn die A2L CCP beschreibt (Seed & Key im Profil sperrt
+  ihn wie bei XCP).
+
+**Frame-Länge (DLC)**: Auf klassischem CAN gehen XCP-Frames immer mit **DLC 8** raus (wie bei
+CANape) – manche Steuergeräte verwerfen kürzere Frames, auch wenn die A2L kein
+`MAX_DLC_REQUIRED` nennt. Nur mit `short_frames = true` im Geräteprofil ist der DLC so lang
+wie das XCP-Paket. Beschreibt die A2L XCP über CAN FD
+(`/begin CAN_FD … MAX_DLC 64`), gehen die Pakete als FD-Frames mit gültiger FD-Länge raus.
+
+**Wenn das Steuergerät nicht antwortet** („Steuergerät antwortet nicht auf CONNECT“), sucht
+QuickXCP die Ursache und schreibt sie ins Log:
+
+- Kamen gültige Frames anderer Teilnehmer an, stimmen Bitrate und Kanal. Dann versucht
+  QuickXCP ein einziges CONNECT mit **vertauschten IDs** und prüft 11/29 Bit und einen
+  anderen XCP-Master.
+- Kam nichts an, wird die **Bitrate erkannt** (Nur-Lesen, stört den Bus nicht; Vector,
+  PCAN, Kvaser). Weicht sie von der eingestellten bzw. der A2L ab, steht das im Log.
+- Findet QuickXCP eine wahrscheinliche Lösung (Bitrate, IDs tauschen, 29 Bit), fragt es,
+  ob es sie übernehmen und neu verbinden soll.
+
+**Fehlt in der A2L etwas** (kein `XCP_ON_CAN`, keine Events …), steht beim Laden
+„A2L: in der A2L nicht gefunden: …“ im Log. Für CAN-IDs, Bitrate und Events gelten dann die
+Werte des Geräteprofils. Den Aufbau der A2L zeigt `quickxcp-cli a2l app.a2l --struktur`
+(Texte und CAN-IDs ersetzt, zum Weitergeben). `/include`-Dateien werden mitgelesen.
+
+**Meldungen des Steuergeräts** (XCP-Events und Service-Anfragen) stehen im Log:
+Klartext (SERV_TEXT) als „Steuergerät: …“, Zustandswechsel, Schlafmodus usw. Beendet das
+Steuergerät die Sitzung (EV_SESSION_TERMINATED) oder verlangt es einen Neuaufbau
+(SERV_RESET), verbindet QuickXCP automatisch neu. Braucht es für ein Kommando länger
+(EV_CMD_PENDING), wartet QuickXCP bis zu 10 s statt mit Timeout abzubrechen.
+
+**DAQ-Überlast**: Meldet das Steuergerät verworfene Messdaten (Überlast-Bit in der PID oder
+EV_DAQ_OVERLOAD), erscheint höchstens alle 5 s eine Warnung mit der Anzahl, „⚠ DAQ-ÜBERLAST“
+in der Statusleiste, ein Ereignis „Überlast“ im Plot und in einer laufenden Aufzeichnung
+der Wert −1 im Marker-Kanal. Abhilfe: weniger Variablen auf schnelle Events, langsamere
+Events oder Polling.
+
+### Konsole (Log mit Befehlszeile)
+
+Der Bereich **Konsole** zeigt das Log; seine letzte Zeile (hinter `»`) ist eine
+Befehlszeile: ein Klick ins Log setzt den Cursor dorthin, dann tippen wie in einem Terminal
+(Ziehen mit der Maus markiert weiter Text zum Kopieren). Einzeltasten-Kürzel (M, N …) lösen dort nicht aus, Strg+C
+kopiert weiter markierten Logtext. Die Befehle laufen in der GUI-Sitzung, also über dieselbe
+Verbindung, nacheinander mit Polling und DAQ. Enter führt aus, ↑/↓ blättert im Verlauf, Tab
+ergänzt Variablennamen, Esc leert die Zeile, `help` zeigt alle Befehle. **Strg+A** nach
+einem Klick ins Log (oder bei leerer Befehlszeile) markiert das ganze Log, sonst den Text der
+Befehlszeile. Rechtsklick ins Log: *Kopieren*, *Alles markieren*, *Zeilenumbruch*
+(umschaltbar, wird gemerkt).
+
+| Befehl | Zweck |
+|---|---|
+| `vars motor`, `vars /^g_.*speed$` | Variablen im ELF suchen |
+| `doctor`, `doctor g_counter`, `doctor --offline` | Inbetriebnahme-Prüfung (siehe unten): A2L, ELF, Profil, Busse, CONNECT, Seed & Key, Lese- und DAQ-Probe – Bericht mit ✓/⚠/✗ und Abhilfe |
+| `a2l`, `elfcheck`, `ids` | Verbindungsdaten, DWARF-Prüfbericht, CAN-IDs |
+| `a2l --struktur`, `a2l --struktur --offen` | Aufbau der IF_DATA-XCP-Blöcke der geladenen A2L (Texte und CAN-IDs ersetzt bzw. offen) – wie `quickxcp-cli a2l --struktur` |
+| `page`, `page test.qxpage --write -o neu.qxpage` | Messseite prüfen wie `quickxcp-cli page`: ohne Datei die offene Seite, sonst die Datei (relativ zum Projekt- bzw. Seitenordner), gegen das geladene ELF, die Events der A2L und die DBC-Dateien; `--write` speichert die bereinigte Datei (nicht die offene Seite) |
+| `license` | Lizenz und Beta-Ablauf wie `quickxcp-cli license` (nur anzeigen) |
+| `info` | verbunden: GET_STATUS, GET_COMM_MODE_INFO |
+| `read g_counter g_motor.speed` | einmal lesen |
+| `write cal_gain=1.5` | schreiben – wie in der Tabelle: Freigabe (Strg+W), Speicherkarte, Rücklesen, Schreib-Log |
+| `xcp FD`, `xcp F6 00 00 00 00 01 00 70 ; F5 04` | rohe XCP-Kommandos in Hex, mehrere mit `;` ohne Unterbrechung |
+| `can 123#0102`, `can 18DA00F1x#01` | CAN-Frame auf dem XCP-Kanal senden (`x` = 29 Bit) |
+| `watch g_counter g_motor.speed 100ms` | Werte laufend in der Zeile über der Eingabe zeigen, ohne Messtabelle; `watch` listet, `unwatch g_counter` bzw. `unwatch all` beendet |
+| `check g_state==2`, `check g_motor.speed>1000` | einmal lesen und vergleichen (`==`, `!=`, `<`, `<=`, `>`, `>=`; Enum-Namen wie `ST_RUN` erlaubt) |
+| `wait g_state==2 5s` | warten, bis die Bedingung gilt (Zeitlimit, Standard 10 s) |
+| `mark Ventil auf` | Marker in Plot und Aufzeichnung, Text an der Linie und im Log |
+| `pause 500ms` | im Ablauf warten |
+| `run pruefung.txt` | Ablauf ausführen (Pfad relativ zum Projektordner); `stop` bricht ab |
+| `ids 7F0 7F1`, `ids 18DA00F1 18DAF100 x`, `ids a2l` | XCP-CAN-IDs für dieses Projekt setzen bzw. zurück auf Profil/A2L (nur getrennt) |
+| `bus`, `bus --roh`, `bus reset` | verbunden: Empfangsstatistik je CAN-Kanal (XCP-Bus und Mitlese-Kanäle) – Frames, Error-Frames, IDs mit Rate, Empfangsfehler, geöffnete Parameter, was der Treiber meldet, Befund; `--roh` zeigt die ersten Frames, `reset` setzt die Zähler zurück. Siehe [Busverkehr fehlt oder stimmt nicht](#busverkehr-fehlt-oder-stimmt-nicht) |
+| `ccp events VARIABLE [bis N]` | nur CCP, verbunden, DAQ gestoppt: welche DAQ-Liste welchen Event-Kanal annimmt, gemessener Takt, ankommende DAQ-PIDs, CAN-IDs nur während DAQ; gibt die `events`-Zeile fürs Geräteprofil aus |
+| `scan ids`, `scan ids 100` | XCP-Steuergeräte am Bus suchen (GET_SLAVE_ID an die Broadcast-ID aus A2L/Profil bzw. die angegebene) – auch ohne Verbindung; jede Antwort mit passendem `ids …`-Befehl |
+| `clear` | Log leeren |
+
+**Abläufe** (`run`): eine Textdatei, je Zeile ein Befehl, `#` leitet Kommentare ein. Beispiel:
+
+```
+# Verstärkung setzen und Wirkung prüfen
+write cal_gain=2
+mark Verstärkung 2
+wait g_state==1 7s
+check g_motor.speed>1000
+check g_temp<200
+```
+
+Eine fehlgeschlagene Prüfung (`check`) wird gezählt, der Ablauf läuft weiter. Am Ende steht
+„Ablauf … fertig: n Prüfungen OK, m fehlgeschlagen“ (grün bzw. rot). Ein Fehler in einem
+anderen Befehl oder ein überschrittenes Zeitlimit bei `wait` bricht ab („abgebrochen in
+Zeile …“). Während ein Ablauf läuft, nimmt die Befehlszeile nur `stop` an. Schreiben im
+Ablauf braucht wie immer die Schreibfreigabe.
+
+**Laufende Werte** (`watch`) stehen in einer eigenen Zeile über der Eingabe und werden in der
+gewählten Periode gelesen (mindestens 50 ms), zusätzlich zum Polling der Messtabelle.
+
+Sicherheit: Lesen geht nur innerhalb der Speicherkarte. Schreibende XCP-Kommandos und `can`
+gehen nur bei freigegebenem Schreiben, XCP-Schreiben nur im RAM der Speicherkarte.
+UPLOAD/DOWNLOAD gehen nur nach einem SET_MTA in derselben Zeile (sonst wäre die Adresse
+unbekannt). CONNECT/DISCONNECT, Seed & Key, DAQ-Aufbau, Seitenumschaltung und Flashen sind
+gesperrt, `can` auf den XCP-IDs ebenfalls. Rohe Schreibzugriffe stehen im Schreib-Log.
+
+### Inbetriebnahme-Prüfung (`doctor`)
+
+Für das erste Verbinden mit einem neuen Steuergerät: `doctor` in der Konsole (oder
+`quickxcp-cli doctor`) prüft der Reihe nach alles, woran eine Inbetriebnahme typischerweise
+hängt, und schreibt einen Bericht – je Befund ✓ (in Ordnung), ⚠ (prüfen), ✗ (so geht es
+nicht) oder – (übersprungen), darunter die Abhilfe. Dauer: wenige Sekunden, mit CCP ohne
+`RASTER` bis etwa eine Minute.
+
+| Schritt | Was geprüft wird |
+|---|---|
+| A2L | Protokoll (XCP oder CCP mit Stationsadresse), CAN-IDs und ihre Quelle, Bitrate (gegen die Einstellung), Events bzw. `RASTER`, fehlende Blöcke |
+| ELF | DWARF-Info, Byte-Order gegen die A2L, A2L/ELF-Abgleich wie `a2lcheck` |
+| Profil | eingebautes oder eigenes Profil, Speicherkarte (Variablen außerhalb), Events, Seed & Key ladbar (Pfad, 32/64 Bit, Hilfsprozess, auch die DLL aus `SEED_KEY` der A2L) |
+| Busse | 2 s mithören vor dem ersten eigenen Frame: Verkehr, nur Error-Frames (Bitrate, Abschluss), Mitlese-Kanäle im Nur-Lesen-Modus ohne ACK |
+| CONNECT | mit Ursachensuche wie beim Verbinden; weicht die eingestellte Bitrate von der A2L ab, ist das die erste Abhilfe; Error-Frames erst beim Senden = fehlendes ACK; hing das Steuergerät noch in einer alten Sitzung, steht das als ⚠ da. Ohne Antwort öffnet `doctor` den Kanal danach im Nur-Lesen-Modus und erkennt die Bitrate auf dem Bus (A2L-Bitrate zuerst; Vector, PCAN, Kvaser) – sendet das Steuergerät von sich aus nichts, gibt es dort keinen Verkehr zum Erkennen |
+| Seed & Key | was nach dem Entsperren noch gesperrt ist |
+| Lesen | eine Variable (angegeben oder die erste lesbare im RAM der Speicherkarte); nennt die A2L `ADDR_EPK`, auch die EPK gegen die A2L |
+| DAQ | kurze Messung auf dem Event nahe 10 ms; CCP ohne `RASTER`: probiert die Event-Kanäle aus wie `ccp events` und liefert die Zeilen fürs Profil; Steuergerät ohne DAQ: ⚠ „nur Polling“ |
+
+Ist QuickXCP schon verbunden, nutzt `doctor` diese Sitzung (kein zweites CONNECT, eine
+laufende DAQ-Messung bleibt unberührt). Sonst öffnet es mit den eingestellten Werten eine
+eigene kurze Verbindung und trennt danach wieder. Das Steuergerät wird nur gelesen; die
+DAQ-Listen sind danach wieder leer. `doctor --offline` prüft nur A2L, ELF und Profil.
+
+```
+quickxcp-cli doctor app.elf --a2l app.a2l --iface profile --out inbetriebnahme.txt
+quickxcp-cli doctor app.elf --a2l app.a2l --iface vector --vn-channel 2 --var g_counter
+```
+
+Exit-Code 1, wenn ein ✗ dabei ist. Den Bericht (`--out`) kann man weitergeben; er enthält
+CAN-IDs und Variablennamen.
+
 ### Variablen hinzufügen
 
 - **Strg+P** (Befehls- und Variablensuche) oder **Strg+F** (Variablensuche): mehrere
   Wörter = alle müssen vorkommen, z. B. `motor speed`.
+- **Regulärer Ausdruck**: Schalter **.\*** rechts im Suchfeld (bleibt gemerkt, gilt für
+  Strg+F und Strg+P) oder `/` am Anfang des Suchtexts, z. B. `/^g_motor[12]?\..*speed$`.
+  Gesucht wird im vollen Pfad inklusive Struct-Member, Array-Index und `@datei`,
+  Groß-/Kleinschreibung egal (`(?-i:…)` für einen Teil mit Beachtung). Sonderzeichen wie
+  `.` `[` `]` mit `\` schützen. Angezeigt werden höchstens 500 Treffer („500 von 12 345“).
+  Ein ungültiger Ausdruck färbt das Feld rot, die Meldung steht im Tooltip, die bisherigen
+  Treffer bleiben stehen.
 - **Variablenbaum** (Strg+B): Doppelklick = in die Tabelle; Ziehen auf einen Plotbereich
   = in Tabelle und Plot. Ein Struct oder Array bringt alle Elemente mit (ab 64 Elementen
   fragt QuickXCP nach).
+  Per Tastatur: im Suchfeld **Tab** oder **↓** springt in die Trefferliste (erster Treffer
+  markiert), **Enter** übernimmt die markierten Einträge wie ein Doppelklick (auch mehrere,
+  Umschalt+↑/↓), der Fokus bleibt in der Liste. **Tab** danach springt zur eben übernommenen
+  Zeile in der Messtabelle (markiert, z. B. gleich weiter mit F2 oder Strg+↑/↓).
+  **Esc**, **Umschalt+Tab** oder **↑** auf dem
+  obersten Eintrag führen zurück ins Suchfeld; → / ← klappen Structs und Arrays auf und zu.
+  Esc im Suchfeld stoppt wie überall die Messung.
 - Aus **VS Code**: Rechtsklick auf die Variable → *In QuickXCP messen* (siehe
   [Abschnitt 12](#12-vs-code-erweiterung)).
 - Pfadschreibweise: `g_motor.speed`, `g_wheels[2].pressure`, funktionsstatische Variablen
-  `Funktion::name`, gleichnamige dateistatische `name@datei`.
+  `Funktion::name`, gleichnamige dateistatische `name@datei`. Beim Dateiteil sind
+  `name@datei`, `name@datei.c` und `name@src/datei.c` gleichwertig; bei eindeutigem Namen
+  ist `@datei` unnötig, wird aber akzeptiert. Gespeichert wird immer die Schreibweise aus
+  dem Variablenbaum.
 
 ### Erfassung: Polling oder DAQ
 
@@ -253,34 +608,373 @@ In der Spalte **Erfassung** je Variable:
   und langsame Größen.
 - **Event (DAQ)** – das Steuergerät sendet die Werte selbst im Takt des Events (aus der
   A2L). Für schnelle Signale und Flanken, die man nicht verpassen darf. *Rate* zeigt dann
-  ausgegraut den Event-Takt.
+  den Event-Takt.
+
+**Untersetzung (Prescaler) bei DAQ:** In *Rate [ms]* lässt sich bei DAQ ein Vielfaches des
+Event-Takts wählen, z. B. beim 10-ms-Event `100` – dann sendet das Steuergerät nur jeden
+10. Zyklus. Das senkt die Buslast, ohne die Variable aufs Polling zu stellen, und der Wert
+bleibt synchron zum Event. Eingetippte Werte werden auf ein Vielfaches gerundet; bei
+Events ohne festen Takt steht `÷n`. Dasselbe im Rechtsklick-Menü *Erfassung →
+DAQ-Untersetzung*. Variablen mit gleichem Event und gleicher Untersetzung teilen sich eine
+DAQ-Liste. Kann das Steuergerät keine Untersetzung (A2L ohne `PRESCALER_SUPPORTED` bzw.
+GET_DAQ_PROCESSOR_INFO), verwirft QuickXCP die Zwischenwerte selbst – die Anzeige stimmt,
+die Buslast sinkt dann aber nicht (Hinweis im Log).
+
+**DAQ-Prioritäten:** Laufen DAQ-Listen mit unterschiedlichem Takt, bekommt die schnellere
+die höhere Priorität (SET_DAQ_LIST_MODE) – bei Überlast bedient das Steuergerät sie
+zuerst. Lehnt es Prioritäten ab, laufen alle Listen mit Priorität 0 (Detail-Log).
+
+**Zeitachse bei langen Messungen:** Mit ECU-Zeitstempeln fragt QuickXCP während der
+Messung alle 5 s die Uhr des Steuergeräts ab (GET_DAQ_CLOCK) und gleicht deren Gang
+gegenüber dem PC aus (nach etwa 30 s; Detail-Log „Uhrabgleich … ppm“). Ohne Ausgleich
+liefe die Zeitachse bei 100 ppm um 0,36 s je Stunde gegen die Bussignale auseinander.
+Kennt das Steuergerät GET_DAQ_CLOCK nicht, bleibt es beim bisherigen Abgleich über die
+Empfangszeiten.
 
 *erreicht [Hz]* zeigt die tatsächliche Rate. Änderungen während der Messung werden sofort
 übernommen (DAQ wird neu aufgesetzt). Mehrere Zeilen markieren und eine davon ändern =
 gilt für alle markierten. 64-Bit-Werte sind mit ⚠ markiert: Sie werden in zwei Teilen
 gelesen und sind nicht garantiert konsistent.
 
+### Bussignale (DBC) und CAN-Trace
+
+Neben den XCP-Variablen kann QuickXCP **Signale anderer Steuergeräte** vom CAN-Bus
+anzeigen – gelesen auf dem Bus, über den XCP läuft (**XCP-Bus**), und auf bis zu 7 weiteren
+CAN-Bussen (siehe unten), ohne etwas zu senden.
+
+1. *Steuergerät → Busse & Datenbanken …* (oder *Datei → Projektdateien → DBC und
+   Busse …*): DBC-Datei auf den Bus ziehen. Die Zuordnung steht im **Projekt** (Pfad
+   relativ zum Projektordner) und wird beim nächsten Öffnen automatisch geladen. Zum
+   Ausprobieren: *Datei → Demo-Projekt öffnen* (Demo-DBC zum Simulator).
+2. Suchen wie gewohnt: Variablenbaum und **Strg+P** finden XCP-Variablen und Bussignale
+   gemeinsam; Bussignale tragen in der Typspalte bzw. in Strg+P den Hinweis **Bus**. Ohne
+   Suchtext steht oben im Baum der Zweig *Bus (DBC)* mit allen Botschaften; eine
+   **Botschaft** ziehen oder doppelklicken übernimmt alle ihre Signale.
+3. Die Zeile verhält sich wie jede andere: Wert (mit Einheit, Wertetabellen als Text,
+   z. B. `D1 (1)`), Plot, Mini-Kurve, Aufzeichnung (Quelle „Bus“), Hex/Bin. Unterschiede:
+   *Erfassung* zeigt fest **Bus**, *Rate* die Zykluszeit aus der DBC, *Adresse* die CAN-ID,
+   *erreicht [Hz]* die gemessene Botschaftsrate. Bussignale sind **nur lesbar**.
+4. Kommt eine Botschaft länger als dreimal ihre Zykluszeit (mindestens 0,5 s) nicht, wird
+   der Wert **grau**; der Tooltip nennt die Zeit seit dem letzten Empfang. „kein Empfang“
+   = seit dem Verbinden noch nie gesehen.
+
+Pfade: `can:Botschaft.Signal`. Sind DBCs mehreren Bussen zugeordnet (Projektdatei,
+`channel = 2`), heißen sie `can1:…`, `can2:…` – die Zahl ist die feste Nummer des Busses im
+Projekt; ältere Messseiten mit `can:` zeigen dann auf den XCP-Bus. Faktor/Offset, Vorzeichen, Byte-Reihenfolge (Intel/Motorola), Multiplexer
+und Wertetabellen kommen aus der DBC.
+
+**Busse & Datenbanken** (Bus-Chip in der Hauptleiste, Zahnrad im Titel des CAN-Trace,
+*Steuergerät → Busse & Datenbanken …* oder *Datei → Projektdateien → DBC und Busse …*):
+alle CAN-Busse an einem Ort. Busse (Name, Bitrate, CAN FD, mitlesen, XCP-Bus) und
+DBC-Zuordnung gehören zum **Projekt**, die Hardware je Bus zum **Arbeitsplatz**. Ein Bus
+des Projekts, dem hier noch keine Hardware zugeordnet ist, zeigt *Hardware wählen*.
+
+- Jeder Bus ist eine Zeile, bearbeitet wird direkt in der Tabelle: **Haken** = beim
+  Messen mitlesen. **Name**: Klick auf den markierten Namen (oder Doppelklick, F2) benennt
+  den Bus um („Antrieb“) – der Name steht dann auch in der Spalte *Bus* des CAN-Trace.
+  Dort steht vorn der Hardware-Kanal, wie am Gerät beschriftet: „CAN4 · XCP“,
+  „CAN1 · Antrieb“, ohne Namen nur „CAN2“ (PCAN & Co.: der Kanal, z. B. „PCAN_USBBUS1“).
+  Die feste Busnummer des Projekts (`can2:…`) ist davon unabhängig.
+  **Hardware** und **Bitrate**: ein Klick öffnet die Auswahl (Vector, PCAN, Kvaser, IXXAT,
+  SocketCAN; eigener Kanal per Eintippen, z. B. „PCAN · PCAN_USBBUS3“). *CAN FD* und
+  *Nur lesen* stehen im Rechtsklick-Menü.
+- **Vector-Hardware** gibt es auf zwei Wegen, die Auswahl zeigt sie getrennt:
+  - **direkt** – das Gerät mit Seriennummer und Kanal, wie am Gerät beschriftet:
+    „VN1630A (12345) CH2“. Unabhängig von jeder Einstellung im Vector Hardware Manager;
+    die empfohlene Wahl.
+  - **über Hardware Manager** – ein Kanal der Anwendung **QuickXCP**, dem im *Vector
+    Hardware Manager* ein Gerätekanal zugeordnet ist: „über Hardware Manager → VN1630A
+    (12345) CH2“. Folgt einer dort geänderten Zuordnung. Nicht zugeordnete App-Kanäle
+    erscheinen nicht; bevor *Erkennen* die Zuordnung gelesen hat, steht nur der bereits
+    gewählte da. Zeigt ein App-Kanal auf dieselbe Hardware wie ein anderer Bus, lässt er
+    sich dort nicht wählen.
+- Spalte **XCP**: der ausgefüllte Kreis markiert den XCP-Bus, ein Klick auf einen leeren
+  Kreis macht diesen Bus zum XCP-Bus. Die Zeilen bleiben dabei, wo sie sind. Die Messung
+  übernimmt das, der bisherige XCP-Bus liest als normaler Bus weiter mit. Jeder Bus
+  behält dabei seine Nummer und ID: DBC-Zuordnung, Bussignal-Pfade (`can2:…`) und die
+  Hardware je Bus bleiben beim Bus – auch bei Kollegen, die das Projekt öffnen.
+- **Entf** oder **Rücktaste** entfernt den markierten Bus (bzw. die markierte DBC), ebenso
+  *Entfernen*. **Strg+Z** oder *Rückgängig* nimmt das – und jede andere Änderung in
+  diesem Dialog – zurück; *Abbrechen* verwirft ohnehin alles. Den XCP-Bus entfernt man,
+  indem man erst einen anderen Bus zum XCP-Bus macht.
+- **Spalten** wie in der Messtabelle: Breite am Spaltenrand ziehen, Spalten am Kopf
+  verschieben, Rechtsklick auf den Kopf blendet Spalten ein und aus (*Zurücksetzen* stellt
+  den Anfangszustand her). Die Einstellung merkt sich QuickXCP am Arbeitsplatz.
+- **Erkennen** sucht die angeschlossenen Vector-Kanäle und ermittelt je Kanal die
+  Bitrate (500 k, 1 M, 250 k, 125 kBit/s nacheinander, im Nur-Lesen-Modus – der Bus wird
+  nicht gestört) und die IDs, die dort laufen. Ist für den Bus *Nur lesen* ausgeschaltet
+  („sendet ACK“) und beim XCP-Bus, bestätigt der Kanal auch beim Erkennen die Frames – nötig,
+  wenn nur das Steuergerät am Kanal hängt: im Nur-Lesen-Modus kommen dann bei jeder Bitrate
+  nur Error-Frames, und die Statusspalte rät, *Nur lesen* auszuschalten. Jede Hardware wird nur einmal geprüft;
+  zwei Zeilen auf demselben Kanal zeigen „dieselbe Hardware wie …“. Der **Tooltip der
+  Statusspalte** zeigt je probierter Bitrate Frames, Error-Frames und IDs sowie, was der
+  Treiber geöffnet hat; dasselbe steht im Detail-Log. Auch im Simulator lässt sich
+  erkennen. Während einer Messung sind die Kanäle belegt; dann erst trennen.
+- **DBC-Dateien** hängen als Unterpunkte am Bus: aus dem Explorer auf einen Bus ziehen,
+  mit der Maus auf einen anderen Bus schieben, *DBC hinzufügen …*. **Doppelklick** öffnet
+  die DBC mit dem zugeordneten Programm. Sind IDs bekannt (nach *Erkennen* oder einer
+  Messung), zeigt jede DBC, wie viele davon sie kennt; *Automatisch zuordnen* hängt jede
+  DBC an den Bus, dessen IDs sie am besten abdeckt (ab 50 %).
+- *Bus hinzufügen* legt einen Bus von Hand an (Hardware dann per Klick wählen).
+
+Bis zu 7 Busse neben dem XCP-Bus. Sie gehen beim Verbinden (F9) mit auf und werden
+**nur gelesen**: bei
+Vector, PCAN und Kvaser im Nur-Lesen-Modus (kein ACK, keine Error-Frames – ein Kanal mit
+falscher Bitrate stört den Bus dann nicht). **Ausnahme:** Hängt an einem Bus nur ein
+einziger Sender und sonst kein Teilnehmer, der bestätigt (ACK), wiederholt der Sender jeden
+Frame endlos – QuickXCP sieht dann nur Error-Frames, CANalyzer (sendet ACK) dagegen sauberen
+Verkehr. Dann für diesen Bus *Nur lesen* im Rechtsklick-Menü ausschalten (Bitrate-Spalte:
+„· sendet ACK“); QuickXCP sendet dort weiterhin nichts außer dem ACK. Andere Schnittstellen können das in
+QuickXCP nicht; das Log weist darauf hin. Ein Kanal, der nicht aufgeht, wird gemeldet
+und übersprungen, XCP läuft weiter; ein Bus ohne Hardware wird mit Hinweis im Log nicht
+geöffnet. Legt das Projekt keine Busse fest, kommen sie aus dem Geräteprofil (`[[bus]]`,
+siehe Profil).
+Im Simulator-Betrieb ist jeder Zusatzkanal ein simulierter Bus. Er spielt die DBCs ab,
+die ihm zugeordnet sind (Zykluszeit aus `GenMsgCycleTime`, sonst 100 ms; Werte laufen als
+Sinus bzw. schalten durch) – so lassen sich auch eigene DBCs ohne Fahrzeug ansehen. Ohne
+DBC bzw. mit den Demo-DBCs gelten die Demo-Busse:
+
+| Demo-Bus | Bitrate | Besonderheit |
+|---|---|---|
+| **Antrieb** (`antrieb.dbc`) | 500 kBit/s, 11 Bit | alle 30 s für 4 s eine Lastspitze (~65 %, Botschaft `LoadBurst`) – die Buslast-Warnung ab 60 % |
+| **Karosserie** (`karosserie.dbc`) | 250 kBit/s, 29-Bit-IDs | alle 15 s ein Schwall Fehlerframes (Zeile „Fehlerframe“ im Trace) |
+
+Welcher Demo-Bus es ist, folgt aus dem Busnamen (Antrieb/Karosserie), sonst aus der Bitrate
+(250 k = Karosserie). Stimmt die eingestellte Bitrate nicht mit der des Demo-Busses
+überein, kommen – wie am echten Bus – nur Fehlerframes an; *Erkennen* findet die richtige.
+
+Zeitbasis: Alle Kanäle und XCP laufen auf derselben Uhr. Kanäle desselben Geräts
+(z. B. die vier Kanäle einer VN1630) nutzen die Hardware-Zeitstempel und sind
+untereinander genau; zwischen verschiedenen Geräten ist mit Abweichungen im
+Millisekundenbereich zu rechnen.
+
+**Buslast**: Der Balken zeigt den XCP-Bus; mit Zusatzkanälen steht dahinter die höchste
+Last aller Kanäle, der Tooltip listet jeden Kanal mit Last, Frames und Error-Frames.
+
+#### Busverkehr fehlt oder stimmt nicht
+
+Drei Werkzeuge, die nichts senden, liefern Rohdaten zum Weitergeben:
+
+1. **Beim Messen** schreibt QuickXCP 3 s nach dem Verbinden und danach alle 30 s eine
+   Kanalstatistik ins Detail-Log (`%APPDATA%\QuickXCP\logs\detail.log`; grau im Log mit
+   *Werkzeuge → Details im Log anzeigen*). Bleibt ein Mitlese-Kanal nach 3 s ohne
+   Verkehr, steht eine Warnung mit Befund im Log. Empfangsfehler des Treibers werden
+   gezählt und gemeldet statt verschluckt.
+2. **Befehl `bus`** in der Konsole (verbunden): je Kanal Frames, Error-Frames, IDs mit
+   Rate, Empfangsfehler, die geöffneten Parameter (Interface, Kanal, Seriennummer,
+   Bitrate, Nur-Lesen), was der Treiber meldet (*Treiber meldet*, bei Vector z. B.
+   „Application QuickXCP: CAN 2“) und welchen Kanal er in jedem Frame angibt
+   (`msg.channel`). `bus --roh` zeigt die ersten 20 Frames je Kanal.
+3. **Ohne GUI und ohne XCP**: `quickxcp-cli canprobe` öffnet die angegebenen Kanäle
+   **gleichzeitig** im Nur-Lesen-Modus, hört zu und schreibt denselben Bericht – vorweg die
+   Vector-Geräte und die Zuordnung der App-Kanäle im Hardware Manager:
+
+   ```
+   quickxcp-cli canprobe 2@500k 3@250k 4@500k --seconds 10 --roh --out probe.txt
+   quickxcp-cli canprobe --bitrate auto          (alle Vector-Kanäle, Bitrate je Kanal ermitteln)
+   quickxcp-cli canprobe 12345:2@500k app1@500k  (Gerät mit Seriennr. / App-Kanal)
+   ```
+
+   Weitere Angaben: `pcan:PCAN_USBBUS1@500k`, `kvaser:0@250k`, `--fd`, `--active` (nicht
+   nur lesen). Zum Ausprobieren ohne Hardware: `sim:Antrieb@500k sim:Karosserie@250k`.
+
+Befunde: *kein Verkehr* (nichts angeschlossen, falscher Kanal, oder falsche Bitrate –
+im Nur-Lesen-Modus meldet der Controller dann oft gar nichts), *nur Error-Frames*
+(im Nur-Lesen-Modus oft fehlendes ACK, siehe oben; sonst Bitrate, CAN FD,
+Verkabelung/Abschluss), *Frames eines anderen Kanals* (Kanalzuordnung),
+*Empfang schlägt fehl* (Treiber).
+
+**CAN-Trace** (*Ansicht → Bereiche → CAN-Trace*, Knopf rechts in der Hauptleiste,
+**Strg+Umschalt+B**). In der
+Titelleiste: **Ansicht** (*Chrono* / *Fest*), **Zeit** (Zeitbasis, s. u.), **Änderungen**
+(siehe unten), Pause, Suchen, Leeren, *Busse & Datenbanken*. Ansicht, Zeit und Änderungen
+schalten bei jedem Klick weiter; Symbol und Kurztext zeigen den aktuellen Zustand, der
+Tooltip den nächsten. Ist der Trace **angehalten**, ist der Weiter-Knopf orange hinterlegt
+und mit „Angehalten“ beschriftet (Klick oder Leertaste: weiter).
+
+- **Zeit**: jeder Klick schaltet weiter, Symbol und Kurztext zeigen die aktuelle Zeitbasis:
+  *rel.* (Stoppuhr) = Sekunden seit Messbeginn → *Δ* = Abstand zur vorigen Zeile in
+  Sekunden (wie die relative Zeit im CANalyzer; Buslast-Zeilen zählen nicht mit, mit Filter
+  die vorige angezeigte Zeile; in der festen Ansicht der Abstand der letzten beiden Frames
+  derselben ID) → *Uhrzeit* (Uhr) = hh:mm:ss.mmm des Empfangs, z. B. zum Abgleich mit
+  Notizen oder anderen Logs.
+
+- **Chronologisch**: die letzten 500 Frames untereinander, wie sie ankommen; *Δt* ist der
+  Abstand zum vorigen Frame derselben ID, geänderte Bytes und Signale gegenüber diesem
+  Frame sind markiert. **Feste Position**: je ID eine Zeile, *Zyklus* und *Anzahl*;
+  Änderungen werden hervorgehoben, eine Botschaft, die länger als 3 × ihren Zyklus fehlt,
+  wird **gedämpft** dargestellt (veraltet).
+- **In Messtabelle, Plot oder Kacheln ziehen**: eine Signalzeile bringt dieses Signal mit,
+  eine Botschaftszeile alle Signale der Botschaft – auch ohne geladenes ELF. Ohne Maus:
+  Rechtsklick → *Zur Messtabelle hinzufügen* (aktive Tabelle). IDs ohne DBC-Zuordnung
+  lassen sich nicht ziehen.
+- **Sortieren** (nur feste Position): Klick auf einen Spaltenkopf – *Zeit*, *Zyklus*,
+  *Bus*, *ID*, *DLC*, *Daten*, *Anzahl* oder *Botschaft* – sortiert aufsteigend, der zweite
+  Klick absteigend, der dritte stellt die Standardreihenfolge (Bus, ID) wieder her; ein
+  Pfeil im Kopf zeigt die Sortierung. Sie bleibt beim Auffrischen erhalten (laufende Werte
+  wie *Anzahl* oder *Zeit* werden höchstens einmal je Sekunde nachsortiert, damit die
+  Zeilen nicht ständig springen; neue IDs sofort einsortiert), die markierte
+  Zeile wandert mit ihrer ID, aufgeklappte Signale bleiben unter ihrer Botschaft. Bei
+  gleichem Wert gilt die ID-Reihenfolge; Fehler-/Buslastzeilen und (nach Namen) IDs ohne
+  DBC stehen immer unten. Die chronologische Ansicht bleibt in Zeitreihenfolge, die
+  Sortierung der festen Ansicht gilt beim Zurückwechseln wieder und wird mit der Sitzung
+  gespeichert.
+- **Signale in festen Spalten**: Name links, Wert rechtsbündig – die Werte stehen bündig
+  untereinander. Botschaften aus der DBC lassen sich aufklappen: je Signal eine Zeile über
+  die ganze Breite mit Wert, Rohwert, Einheit und **Verlauf** der letzten 10 s.
+- **Detailbereich** unten: die markierte Zeile mit allen Signalen (Wert, Rohwert,
+  Einheit, Lage im Frame, Verlauf) und den Bytes; die Liste darüber läuft weiter, die
+  Markierung bleibt erhalten.
+- **Spalten** per Rechtsklick auf den Kopf ein-/ausblenden (Δt, DLC, Daten, ASCII, …);
+  dort auch *Fehlerframes als Zeilen* und *Buslast als Zeile* (je Sekunde und Bus:
+  Last in %, Frames/s, Fehlerframes/s). Die Einstellungen bleiben gespeichert.
+- **Filter**: Begriffe mit Leerzeichen, mehrere = oder: `0x200` bzw. `200` (ID; mit `x`
+  am Ende nur 29 Bit), `0x100-0x1FF` (Bereich), `Motor` (Teil des Botschaftsnamens),
+  `-Diag` / `-0x7DF` (ausschließen). **☰** öffnet die **ID-Liste** mit einem Haken je ID,
+  *Alle an / Alle aus* und der Rate je ID. *Nur IDs ohne DBC* zeigt, was keine DBC des
+  Busses kennt; steht die ID in der DBC eines anderen Busses, sagt das die Zeile.
+- **Suchen** (**Strg+F** oder Lupe, hält den Trace an): *ID* (wie der Filter), *Signal*
+  (`Torque > 40`, `MotorData.Gear = D2`) oder *Daten* (`01 A8 ??`, `??` = beliebig).
+  Durchsucht wird der ganze Puffer; **F3** / **Umschalt+F3** springt zum nächsten /
+  vorigen Treffer, die Liste zeigt die Frames um ihn herum.
+- **J1939**: Botschaften, die die DBC als J1939 kennzeichnet, werden über die PGN
+  zugeordnet – auch wenn Priorität oder Source Address am Fahrzeug abweichen („Name
+  (J1939-PGN, SA 17)“).
+- **Pause/Play** (Symbol oder **Leertaste**) hält nur die Anzeige an; empfangen und
+  exportiert wird weiter. Die Leertaste wirkt auf den Bereich, in den zuletzt geklickt
+  wurde (auch die Titelleiste): CAN-Trace oder Plot. Ist der Trace verdeckt, eingeklappt
+  oder das Fenster minimiert, ruht die Anzeige (kostet keine Rechenzeit).
+- **Zoom**: Strg+Mausrad oder Strg+Plus/Minus (Strg+0 zurück), wenn der Trace angeklickt
+  ist; die Größe bleibt gespeichert. Mit mehreren Kanälen zusätzlich die Kanalauswahl.
+- *Exportieren …* speichert den ganzen Puffer (bis 1 Mio. Frames, etwa 2 min bei
+  Volllast) mit allen Kanälen als **Vector-ASC** oder **BLF** (für CANalyzer/CANoe,
+  asammdf, python-can); Fehlerframes als Error Frames, Buslast-Zeilen nicht. Jede neue
+  Messung (F9) beginnt mit leerem Trace.
+
+**Änderungen hervorheben** (*Ansicht → Änderungen hervorheben*, im Trace auch in der
+Titelleiste) gilt für Messtabelle und Trace gleich: **Aufblitzen** (Standard: eine neue
+Änderung bekommt einen Bernstein-Hintergrund, der in 1 s verblasst – nur wenn der Wert
+vorher mindestens 1 s stillstand; schnell laufende Werte wie Zähler oder Drehzahl blitzen
+also nicht dauernd), **Fett** (1 s, jede Änderung) oder **Aus**. **Gedämpfte Schrift** (etwas blasser, gut lesbar) heißt
+immer: veraltet – länger als 3 × Zyklus (mind. 0,5 s) kein neuer Wert.
+
+**CAN FD**: Eigenschaft des Busses (*Busse & Datenbanken*, Rechtsklick auf den Bus →
+CAN FD). Der Bus wird beim nächsten Verbinden als FD geöffnet, damit FD-Botschaften
+anderer Teilnehmer ankommen. Standard aus; XCP selbst bleibt klassisches CAN.
+
+Hinweis: Bei aktivem Hardware-Filter (nur XCP-IDs, ohne Buslast-Anzeige) kommen keine
+fremden Botschaften an – dann bleiben Trace und Bussignale leer.
+
 ### Tabelle und Anzeige
 
-- **Messtabelle**: Wert, Typ, Adresse, Rate, Mini-Kurve (Strg+K). Neue/geänderte Werte
-  stehen kurz **fett**. Strg+Mausrad = Schriftgröße, Spalten per Ziehen verschieben und
+- **Messtabelle**: Wert, Typ, Adresse, Rate, Mini-Kurve (Strg+K). Die Mini-Kurve zeigt
+  die letzten 10 s und skaliert nur über diese Werte; ein konstanter Wert liegt in der
+  Mitte, einzelne Ausreißer stoßen an den Rand, statt die Kurve flachzudrücken.
+  Geänderte Werte werden hervorgehoben (*Ansicht → Änderungen hervorheben*: Aufblitzen,
+  fett oder aus), veraltete gedämpft. Strg+Mausrad oder Strg+Plus/Minus (Tabelle angewählt) = Schriftgröße – nur dieser
+  Tabelle, gemerkt in der Messseite –, Spalten per Ziehen verschieben und
   per Rechtsklick auf den Kopf ein-/ausblenden. Zeilen per Ziehen oder Alt+↑/↓ umsortieren.
+- **Sortieren**: Klick auf einen Spaltenkopf sortiert die Tabelle nach dieser Spalte –
+  erster Klick aufsteigend, nächster absteigend, der Pfeil im Kopf zeigt die Richtung.
+  Zahlenspalten (Wert, Rate, Ist, Plot, Adresse, Neuer Wert) sortieren nach Zahl, die
+  übrigen nach Text (ohne Groß/Klein, `x2` vor `x10`); leere Zellen kommen ans Ende.
+  Sortiert wird **einmal**: die neue Reihenfolge wird zur Reihenfolge der Messseite
+  (Projekt ungespeichert, Strg+Z nimmt sie zurück), die Tabelle sortiert nicht laufend
+  mit. Danach wie gewohnt per Ziehen oder Alt+↑/↓ umsortieren – dann verschwindet der
+  Pfeil. Spalten am Kopf verschieben sortiert nicht.
+- **Spaltenbreiten passen sich selbst an**: jede Spalte so breit wie ihr Inhalt, den Rest
+  bekommt der Name. Wird es eng, gehen Name und Wert vor; Typ, Adresse usw. rücken nach
+  rechts in den Rollbereich. Ein zu langer Name wird **vorne** gekürzt – erst fällt der
+  Strukturpfad weg (`…[2].pressure`, dann `…pressure`), die Variable selbst bleibt
+  stehen; der volle Pfad steht im Tooltip. Eine von Hand gezogene Spalte behält ihre
+  Breite, bis *Spaltenbreiten automatisch anpassen* (Rechtsklick) sie zurücksetzt. Das
+  Häkchen dort zeigt, ob gerade alle Breiten automatisch sind.
+- **Darstellung je Tabelle** (Rechtsklick auf den Spaltenkopf, oder in der Tabelle →
+  *Messtabelle „…“ → Darstellung*): *Standarddarstellung* (zum Messen: Variable, Wert,
+  Erfassung, Rate, Plot; *Ist [Hz]*, *Typ*, *Adresse* und *Neuer Wert* lassen sich über
+  *Spalten ein-/ausblenden* dazunehmen), *Minimaldarstellung* (nur Variable und Wert) oder
+  *Parametrieren* (Variable, Wert, Neuer Wert), *Spaltenköpfe zeigen* an/aus, Mini-Kurven an/aus, und die
+  **Namen**: *ganzer Pfad*
+  (`g_motor.limits.max_speed`) oder *nur die Variable* (`max_speed`). Bei „nur die
+  Variable“ bleibt so viel vom Pfad stehen, wie nötig ist, um Zeilen zu unterscheiden
+  (`[0].speed`, `[1].speed`); der volle Pfad steht im Tooltip. Die Seite merkt sich das
+  je Tabelle.
+  Sind die Spaltenköpfe ausgeblendet, holt der Rechtsklick in die Tabelle sie zurück.
 - **Große Anzeige** (Strg+Umschalt+A): Kacheln mit großen Werten, z. B. für den
-  Prüfstand; Vollbild mit Umschalt+F11.
+  Prüfstand; Vollbild mit Umschalt+F11. Jede Messtabelle hat im Titel ihren eigenen
+  Umschalter (Symbole Tabelle / Kacheln).
+- **Mehrere Messtabellen** je Seite (Strg+Umschalt+T), siehe [Messseiten](#7-messseiten).
 - **Rechtsklick** auf Zeilen/Kacheln: Erfassung, Plotbereich, Anzeige Dez/Hex/Bin,
-  physikalisch/roh (A2L-Umrechnung), Entfernen.
+  physikalisch/roh (A2L-Umrechnung), Darstellung, *Aus Messtabelle entfernen*. Auf
+  ausgegrauten Zeilen („nicht im ELF/DBC“) bietet das Menü Entfernen und die Darstellung
+  der Tabelle.
 
 ### Anordnung
 
-Variablen, Tabelle, Plot und Log sind Bereiche, die sich frei andocken lassen (Titel
-ziehen), auch als eigenes Fenster. F11 maximiert den aktiven Bereich, Rechtsklick auf
-einen Titel bietet Layout-Vorlagen. Die Anordnung wird je Messseite gemerkt.
+Variablen, Tabelle, Plot und Konsole (Log) sind Bereiche, die sich frei andocken lassen (Titel
+ziehen), auch als eigenes Fenster. F11 maximiert den aktiven Bereich – ein gelöster Bereich
+(eigenes Fenster) füllt dabei den Bildschirm, auf dem er liegt. Rechtsklick auf
+einen Titel bietet Layout-Vorlagen (auch per **Alt+1 … Alt+4** oder mit den vier kleinen
+Symbolen rechts oben in der Menüzeile). Die Anordnung wird je Messseite gemerkt.
+
+Unter Windows sitzen Menü, Fenstertitel und die Fensterknöpfe in einer Zeile, ohne die
+übliche Windows-Titelleiste; Rückgängig/Wiederholen stehen als Pfeile direkt hinter dem
+Menü. Wer die Windows-Titelleiste lieber behält: *Ansicht → Fenster und Layout →
+Kompakte Titelzeile* abschalten (wirkt nach einem Neustart).
+
+**Sprache der Oberfläche**: *Ansicht → Sprache / Language* – Deutsch oder Englisch. Die
+Wahl gilt nach einem Neustart; QuickXCP bietet ihn gleich an (nicht während einer Messung
+oder Aufzeichnung). Ohne eigene Wahl richtet sich die Sprache nach Windows. Namen, die
+im Projekt stehen (Messseiten, Messtabellen), Ordner wie *Messungen* und die Kanalnamen
+in Aufzeichnungen bleiben beim Umschalten unverändert.
+
+### A2L und ELF abgleichen
+
+Adressen und Typen kommen immer aus dem **ELF**; die A2L liefert nur Verbindungsdaten und
+Umrechnungen (Zuordnung über den Namen). Ob eine A2L zum geladenen Build passt, zeigt
+*Steuergerät → A2L/ELF-Abgleich …* (ELF und A2L müssen geladen sein). Jedes MEASUREMENT und
+CHARACTERISTIC der A2L wird gegen das ELF geprüft:
+
+| Kategorie | Bedeutung |
+|---|---|
+| übereinstimmend | Name im ELF gefunden, Adresse, Datentyp und Elementzahl gleich |
+| abweichende Adresse | A2L stammt aus einem anderen Build – gemessen wird trotzdem richtig (ELF) |
+| abweichender Typ | Größe, Vorzeichen, Gleitkomma oder Elementzahl passen nicht; die Umrechnung wird dann nicht verwendet |
+| nur in A2L | Name im ELF nicht vorhanden (umbenannt, entfernt) |
+| nur in ELF | globale Variable, zu der die A2L nichts enthält |
+
+Bei CHARACTERISTIC kommt der Datentyp aus dem RECORD_LAYOUT (FNC_VALUES); Kennlinien und
+Kennfelder werden nur auf Name und Adresse geprüft. Steht ein `SYMBOL_LINK` in der A2L,
+gilt dessen Name im ELF. Die Zusammenfassung steht im Log, der ganze Bericht im Dialog und
+in `logs\detail.log`. Dasselbe auf der Kommandozeile: `quickxcp-cli a2lcheck app.elf app.a2l`.
+
+Beim Laden der A2L meldet das Log, wie viele Größen eine Umrechnung haben – getrennt nach
+*mit Faktor/Offset* (LINEAR, RAT_FUNC), *1:1* (Faktor 1, Offset 0) und *Texttabellen* – und
+wofür es keine gibt, mit Grund (z. B. `NO_COMPU_METHOD`, `FORM`, `TAB_INTP`, „COMPU_METHOD
+fehlt“). Nicht unterstützt sind Formeln (FORM), Zahlentabellen (TAB_INTP/TAB_NOINTP) und
+quadratische RAT_FUNC.
 
 ### Sicherheitshinweise beim Messen
 
 - **ELF-Abgleich**: Nach dem Verbinden vergleicht QuickXCP Prüfsummen der Flash-Bereiche
   des ELF mit dem Steuergerät und warnt, wenn das ELF nicht zur Software passt – dann
-  stimmen Adressen nicht (*Werkzeuge → ELF-Abgleich beim Verbinden*).
+  stimmen Adressen nicht (*Steuergerät → ELF-Abgleich beim Verbinden*). Sektionen, die erst
+  nach dem Build gepatcht werden (Prolog, Epilog, Prüfsummen; Muster im Geräteprofil unter
+  `[fwcheck]`), gelten als „erwartet abweichend“ und werden nicht geprüft. Die Prüfsummen
+  werden in kleinen Blöcken mit Pause gebildet (`[fwcheck] block_size`, `pause_ms`), damit
+  das Steuergerät nicht lange blockiert ist; `enabled = false` schaltet den automatischen
+  Abgleich für dieses Gerät ab. Steht in der A2L
+  eine **EPK** (`MOD_PAR` mit `EPK` und `ADDR_EPK`), liest QuickXCP die Kennung aus dem
+  Steuergerät und meldet im Log „EPK gleich“ oder „EPK ABWEICHEND“.
+  Der Abgleich läuft **nach dem DAQ-Start**: Die Messwerte kommen sofort, im Log steht
+  „ELF wird mit dem Steuergerät abgeglichen …“, in der Statusleiste läuft ein Balken, das
+  Ergebnis nennt die Dauer. Schreiben lässt sich erst nach dem Abgleich freigeben; passt
+  das ELF nicht, wird Schreiben gesperrt. **Kurzprüfung**: Wurde dasselbe ELF schon einmal
+  vollständig gegen ein Steuergerät mit derselben EPK geprüft, genügt beim nächsten
+  Verbinden eine Stichprobe von Blöcken über alle Sektionen (Bruchteil einer Sekunde).
+  Weicht dabei etwas ab, folgt der vollständige Abgleich. Ohne EPK in der A2L wird immer
+  vollständig geprüft. *Steuergerät → ELF mit Steuergerät abgleichen* prüft immer
+  vollständig.
 - **Neues ELF**: Wird das ELF neu gebaut, lädt QuickXCP es nach und löst alle Variablen
   neu auf. Variablen, die es nicht mehr gibt, bleiben ausgegraut mit ihren Einstellungen
   stehen.
@@ -289,6 +983,51 @@ einen Titel bietet Layout-Vorlagen. Die Anordnung wird je Messseite gemerkt.
 - **Buslast**: orange ab 60 %, rot ab 80 %.
 
 ---
+
+### Simulator-Szenarien
+
+Für Tests und Vorführungen ohne Steuergerät spielt der Simulator **Szenarien** ab:
+*Steuergerät → Simulator-Szenario* (wirkt beim nächsten Verbinden mit dem
+Simulator). Mitgeliefert sind: Timeout beim DAQ-Start, fremder Master auf der ID,
+Steuergerät ohne optionale Kommandos, Verbindungsabbruch, gestörter Bus, Seed & Key und
+Werteverläufe. Was das Szenario tut, steht orange im Log („SIM-Szenario 3.0 s: …“).
+
+Eigene Szenarien sind TOML-Dateien (*Szenario-Datei wählen …*):
+
+```toml
+name = "Timeout beim DAQ-Start"
+beschreibung = "Antwort auf START_STOP_SYNCH bleibt einmal aus"
+
+[[schritt]]
+bei = "verbunden"          # Auslöser: verbunden oder kommando:NAME …
+nach = 0.5                 # … plus Verzögerung in s; oder t = 5.0 (s seit Start)
+aktion = "antwort_auslassen"
+kommando = "START_STOP_SYNCH"
+anzahl = 1
+```
+
+| Aktion | Wirkung | Angaben |
+|---|---|---|
+| `antwort_auslassen` | Antwort fehlt (Kommando wird trotzdem ausgeführt) | `kommando` (leer = alle), `anzahl` (0 = immer), `dauer`, `ausfuehren` |
+| `antwort_verzoegern` | Antwort kommt später | `kommando`, `ms`, `anzahl`, `dauer` |
+| `fehlercode` | Antwort mit Fehlercode | `kommando`, `fehler` (z. B. `ERR_CMD_BUSY`, CCP `ERR_BUSY`), `anzahl`, `dauer` |
+| `unbekannt` | Kommando(s) künftig unbekannt (XCP `ERR_CMD_UNKNOWN`, CCP `ERR_UNKNOWN_COMMAND`) | `kommando` (auch Liste) |
+| `fremder_master` | Frames eines zweiten Masters auf der Master-ID | `anzahl`, `abstand_ms`, `daten`, `antworten` |
+| `abbruch` / `einschalten` | Steuergerät aus/an (wie Neustart) | `dauer` (danach wieder an) |
+| `busfehler` | Error-Frames, optional ohne Antworten | `anzahl`, `dauer` |
+| `seed_key` | Ressourcen sperren/entsperren | `ressourcen` (`CAL_PAG`, `DAQ` …; CCP `CAL`, `DAQ`), `sperren` |
+| `wert` | Werteverlauf einer Variablen (Rohwert) | `variable`, `verlauf` (`konstant`, `rampe`, `sinus`, `sprung`, `rauschen`), `von`, `bis`, `wert`, `dauer`, `periode` |
+| `meldung` | Text ins Log | `text` |
+
+Optional `name_en`/`beschreibung_en` für die englische Oberfläche. Kommandonamen wie in der
+XCP-Norm (`GET_STATUS`, `SHORT_UPLOAD`, `START_STOP_SYNCH` …).
+
+**CCP-Simulator** (A2L mit `ASAP1B_CCP`): Szenario mit `protokoll = "ccp"` beginnen; dann
+gelten die CCP-Namen – Kommandos `UPLOAD`, `DNLOAD`, `SET_MTA`, `GET_CCP_VERSION` …,
+Fehlercodes `ERR_BUSY`, `ERR_ACCESS_LOCKED`, `ERR_UNKNOWN_COMMAND` …, Ressourcen `CAL`, `DAQ`,
+`PGM`. Mitgeliefert: *CCP: UPLOAD antwortet zu spät* und *CCP: Kalibrieren und DAQ
+gesperrt*. Ein Szenario für das andere Protokoll wird beim Verbinden nur im Log gemeldet,
+nicht abgespielt.
 
 ## 7. Messseiten
 
@@ -306,10 +1045,49 @@ Aufzeichnung nicht.
 | Farbe, Duplizieren, Exportieren, Importieren, Löschen | Rechtsklick auf den Reiter |
 | Seite eines Kollegen übernehmen | `.qxpage`-Datei ins Fenster ziehen |
 | Rückgängig / Wiederholen | Strg+Z / Strg+Y |
+| neue Messtabelle auf der Seite | Strg+Umschalt+T, *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel oder Tabelle |
+| Messtabelle umbenennen | Klick auf den Titel (direkt in der Leiste), Doppelklick auf ihren Reiter, *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel oder Tabelle |
+| Messtabelle löschen | *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel, Reiter oder Tabelle |
+| Tabelle ↔ große Anzeige | Symbole im Titel (Tabelle / Kacheln), Rechtsklick auf Titel oder Reiter, Strg+Umschalt+A |
+| Variablen in andere Tabelle | Zeilen hinüberziehen (mit Strg: kopieren), Rechtsklick → *Verschieben in Tabelle* bzw. *Kopieren in Tabelle* |
+
+### Mehrere Messtabellen
+
+Eine Seite kann mehrere Messtabellen haben – z. B. „Eingänge“, „Ausgänge und Zustände“,
+„Parameter“. Jede steht in einem eigenen Bereich mit ihrem Namen als Titel; neue
+Tabellen erscheinen **rechts neben** der vorigen, alle gleich breit. Rechtsklick auf eine
+Titelleiste oder *Ansicht → Messtabelle → Tabellen dieser Seite*: **Messtabellen nebeneinander / untereinander /
+als Reiter**. Wie jeder Bereich lassen sie sich auch einzeln an der Titelleiste
+verschieben oder als eigenes Fenster lösen. Die Anordnung merkt sich die Seite;
+Layout-Vorlagen (Alt+1 … Alt+4) legen die Tabellen nebeneinander.
+
+- Doppelklick und Enter im Variablenbaum sowie Strg+P fügen in die **aktive** Tabelle ein:
+  die zuletzt angeklickte, über ihren Reiter gewählte oder neu angelegte. Ihr Titel ist
+  gedämpft blau, sobald die Seite mehrere Tabellen hat. Ziehen aus dem Baum fügt dort ein, wo man
+  ablegt.
+- Der Bereich, in dem die Tastatur gerade wirkt (zuletzt angeklickt: Plot, CAN-Trace, Log,
+  Variablen oder eine Tabelle), hat einen blau **unterstrichenen** Titel. Dorthin gehen
+  Leertaste, Strg+Plus/Minus und Strg+0. Hat eine Tabelle den Fokus, ist sie zugleich die
+  aktive.
+- Gemessen werden **alle Tabellen der aktiven Seite**. Steht eine Variable in mehreren
+  Tabellen, wird sie trotzdem nur einmal gemessen; Erfassung, Rate, Plotbereich, Format
+  und Grenzwerte gelten je Variable und sind in allen Tabellen gleich.
+- Entf oder Rücktaste entfernt die Zeile nur aus der aktiven Tabelle; gemessen wird die Variable, bis
+  sie in keiner Tabelle der Seite mehr steht.
+- Beim Löschen einer Tabelle fragt QuickXCP nach, wenn Variablen darin stehen. Was nur
+  dort stand, fällt aus der Seite; Strg+Z stellt Tabelle und Variablen wieder her.
+- Tabelle oder große Anzeige und die Zeilengröße stellt jede Tabelle selbst ein; die
+  Spalten gelten für alle.
+- Aus einer Tabelle in die große Anzeige einer anderen ziehen (oder umgekehrt)
+  verschiebt die Variable; mit Strg gedrückt wird sie kopiert.
+
+Neue, kopierte und importierte Seiten bekommen die erste noch freie Farbe der Palette
+(sind alle vergeben, die am seltensten benutzte). Bringt eine importierte Datei eine Farbe
+mit, die schon eine andere Seite hat, wird sie ebenfalls neu vergeben.
 
 Messseiten speichern nur **Namen** von Variablen, keine Adressen – sie funktionieren
 deshalb mit jedem neuen Build weiter. Das Dateiformat ist einfaches TOML und lässt sich
-auch von Hand oder vom [Claude-Skill](#13-claude-skill-messseite-aus-testplan) erzeugen:
+auch von Hand oder vom [Claude-Skill](#13-claude-skills) erzeugen:
 
 ```toml
 format = 1
@@ -319,9 +1097,36 @@ name = "Drehzahl"
 path = "g_motor.speed"
 event = 1          # DAQ-Event-Kanal, -1 = Polling
 period_ms = 100    # Polling-Rate
+prescaler = 10     # nur bei DAQ: jeder 10. Event-Zyklus (fehlt = jeder)
 plot = true
 area = 0           # Plotbereich 0..3
 fmt = "dec"        # dec | hex | bin
+```
+
+Mit mehreren Messtabellen stehen die Tabellen als `[[table]]`-Blöcke im Kopf, in ihrer
+Reihenfolge; jedes Signal nennt seine Tabelle (`table`, 0 = erste) und optional weitere
+(`also`). Je Tabelle optional `view = "tiles"`, `columns = "minimal"` (Minimaldarstellung) bzw.
+`columns = "param"` (Parametrieren; ältere Seiten mit `compact = true` werden als
+Minimaldarstellung gelesen),
+`header = false` (ohne Spaltenköpfe) und `names = "leaf"` (nur die Variable). Seiten älterer Versionen und Seiten mit nur einer Tabelle kommen ohne diese
+Angaben aus und werden unverändert gespeichert.
+
+```toml
+[[table]]
+name = "Eingänge"
+
+[[table]]
+name = "Ausgänge"
+view = "tiles"     # große Anzeige
+
+[[signal]]
+path = "g_motor.speed"
+table = 0
+also = [1]         # steht zusätzlich in „Ausgänge“, gemessen wird einmal
+
+[[signal]]
+path = "g_motor.limit_active"
+table = 1
 ```
 
 ---
@@ -330,17 +1135,35 @@ fmt = "dec"        # dec | hex | bin
 
 - **Plotbereiche**: Spalte *Plot* bzw. Tasten **1–4** legen markierte Variablen in Bereich
   1–4, **0** nimmt sie heraus. Alle Bereiche teilen die Zeitachse.
-- **Zeitfenster** in der Plot-Leiste oder mit **+ / −**.
+- **Kurven direkt im Plot umräumen**: einen Eintrag der Legende greifen und
+  - auf einen **anderen Plotbereich** ziehen = dorthin verschieben,
+  - auf den **Papierkorb** ziehen, der beim Ziehen unten mittig im untersten Plotbereich (über der Zeitachse) erscheint = aus dem
+    Plot nehmen (die Variable bleibt in der Messtabelle, Strg+Z holt die Kurve zurück),
+  - in eine Messtabelle ziehen = dort hinzufügen.
+
+  Rechtsklick auf einen Legendeneintrag bietet dasselbe als Menü (*Aus dem Plot
+  entfernen*, *In Plotbereich n*, auch einen neuen Bereich). Ein einfacher Klick blendet
+  die Kurve wie bisher aus und ein. Solange ein Cursor gesetzt ist, ersetzen die Cursorboxen
+  die Legenden – ihre Zeilen lassen sich genauso ziehen und per Rechtsklick bedienen.
+  An der Kurve selbst zu ziehen geht bewusst nicht: Links ziehen im Plot bleibt das
+  Zoom-Rechteck, so wird nie versehentlich eine Kurve verschoben.
+- **Zeitfenster** mit **+ / −**, oder hineinzoomen und mit **F5** weiterlaufen lassen –
+  der Zoom wird dann als Zeitfenster übernommen und mit der Messseite gespeichert.
 - **Zoomen**: links ziehen = Zoom-Rechteck, Mausrad (über einer Achse nur diese),
   rechts ziehen = Achsen strecken, Mitte ziehen = verschieben. Beim Zoomen bleibt die
-  Ansicht stehen; **F5** bzw. **Leertaste** = live folgen / anhalten, **F** = ganze
+  Ansicht stehen; **F5** bzw. **Leertaste** = live folgen / anhalten (die gezoomte
+  Breite bleibt dabei als Zeitfenster erhalten), **F** = ganze
   Messung, **Y** = Y-Achsen anpassen.
 - **Cursor**: Klick in den Plot setzt Cursor 1; **,** und **.** schalten Cursor 1/2 ein.
-  Die Cursorbox zeigt alle Kurven des Bereichs mit Werten an C1 und C2, Δy, Δt und 1/Δt.
+  Jeder Plotbereich bekommt eine Cursorbox mit seinen Kurven und ihren Werten an C1
+  und C2 samt Δy; Δt und 1/Δt stehen einmal oben in der Box des gewählten Bereichs.
 - **Marker**: **N** setzt einen nummerierten Marker – im Plot und als Kanal *Marker* in
   der Aufzeichnung.
 - Die ganze Messung bleibt im Plot (bis ca. 25 Mio. Messpunkte). Jede Spitze bleibt
   sichtbar; beim Hineinzoomen erscheinen die echten Messpunkte (**P**).
+- **Symbole in der Titelleiste des Plots**: Anhalten/Live folgen, Plot leeren, dann
+  die Umschalter Legende, Messpunkte (**P**) und Raster (**G**) – eingeschaltet
+  blau hinterlegt, wie die Ansicht-Umschalter der Messtabelle.
 
 ---
 
@@ -362,10 +1185,32 @@ fmt = "dec"        # dec | hex | bin
 
 ## 10. Parameter schreiben
 
-Schreiben ist nach jedem Start **gesperrt**.
+Schreiben ist nach jedem Start **gesperrt** und lässt sich erst **mit Verbindung** freigeben
+(nach dem ELF-Abgleich). Trennen, ein Verbindungsverlust oder ein nicht passendes ELF sperren
+es automatisch wieder.
 
-1. *Ansicht → Schreiben freigeben* (**Strg+W**).
-2. In der Spalte *Neuer Wert* tippen (oder **F2**), **Enter** schreibt.
+1. *Messung → Schreiben freigeben / sperren* (**Strg+W**). Das gibt ohne Rückfrage frei; das
+   Log sagt, was das heißt (nur RAM, Flash gesperrt). Nur wenn das ELF laut Abgleich nicht
+   zum Steuergerät passt, fragt QuickXCP vorher nach.
+2. In der Spalte *Neuer Wert* tippen (oder **F2**), **Enter** schreibt. Die Spalte zeigt die
+   Darstellung *Parametrieren* (Rechtsklick auf den Spaltenkopf); ist sie ausgeblendet,
+   schaltet **F2** die Tabelle dorthin um. Bei Enum-Variablen
+   und A2L-Texttabellen öffnet sich eine **Auswahlliste** „Name (Zahl)“ mit dem aktuellen
+   Wert vorausgewählt; Tippen filtert, ein Klick auf einen Eintrag schreibt sofort. Eine
+   freie Zahl geht weiterhin – ist sie kein definierter Wert, fragt QuickXCP nach.
+   **Schrittweise mit − / +**: In der Zeile unter der Maus bzw. in markierten Zeilen zeigt
+   *Neuer Wert* zwei Knöpfe (nur mit Schreibfreigabe), dazu **Strg+↑ / Strg+↓**. Umschalt
+   = ×10, Strg = ÷10 (Maus). Ohne Einstellung ist der Schritt automatisch: Ganzzahl 1,
+   Gleitkomma die letzte angezeigte Nachkommastelle (12,50 → 0,01), mit A2L-Umrechnung eine
+   Stufe der Umrechnung, Enum/Texttabelle/Ja-Nein der nächste Wert. Rechtsklick auf − / +
+   oder *Kontextmenü → Wert → Schrittweite …* stellt ihn je Variable ein (gespeichert in
+   der Seite). Wer viele Parameter einstellt, blendet in *Standard* die Spalte **Schritt**
+   ein (*Spalten ein-/ausblenden*): grau und kursiv = automatisch, eintippen setzt einen
+   eigenen, leer lassen = wieder automatisch. Ohne Schreibfreigabe zeigt
+   der Spaltenkopf *Neuer Wert* ein Schloss und die Zellen öffnen kein Eingabefeld. Schnelle Klicks werden gesammelt und nach 0,3 s Ruhe einmal geschrieben;
+   an den Grenzen (*min*/*max*, Typbereich) bleibt ± stehen – darüber hinaus nur per
+   Eintippen mit Rückfrage. Jeder Schritt läuft über denselben Weg wie das Eintippen
+   (Prüfung, Rücklesen, Schreib-Log).
 3. QuickXCP prüft vorher: nur skalare Werte, nur Adressen, die laut Geräteprofil im
    **RAM** liegen; Flash, Peripherie und unbekannte Bereiche sind gesperrt. Warnungen
    bei Werten außerhalb `min`/`max`, 64-Bit-Werten (nicht atomar) und Bitfeldern.
@@ -374,6 +1219,53 @@ Schreiben ist nach jedem Start **gesperrt**.
 
 Es gibt keine Seitenumschaltung (Referenz-/Arbeitsseite): geschrieben wird direkt in den
 RAM, nach einem Neustart des Steuergeräts gelten wieder die Werte aus dem Flash.
+
+### Parametersatz schreiben (DCM/CSV)
+
+*Kalibrierung → Parametersatz schreiben …* lädt eine Datei mit vielen Werten auf einmal und
+vergleicht sie mit dem Steuergerät. **Auch hier gilt: nur RAM, keine Seitenumschaltung –
+die Werte gehen beim Neustart verloren.** Einen EPROM-/Flash-Datensatz dauerhaft
+einspielen kann QuickXCP nicht (das wäre Flashen).
+
+**Formate** (Werte immer *physikalisch*, also wie angezeigt; ohne A2L als Rohwerte):
+
+- **DCM** (DAMOS-Format aus INCA, CANape, MATLAB): `FESTWERT` (Zahl oder Text einer
+  Texttabelle, z. B. `TEXT "EIN"`) und `FESTWERTEBLOCK` (Array). `KENNLINIE`, `KENNFELD`,
+  Stützstellen und `TEXTSTRING` erscheinen als „nicht unterstützt“ und werden nie geschrieben.
+- **CSV**: `Name;Wert;Einheit;Kommentar` (Kopfzeile optional, Dezimalpunkt oder -komma);
+  ein Array als Werte mit Leerzeichen, oder einzelne Elemente `g_tab[3]`.
+
+```
+FESTWERT cal_gain
+   EINHEIT_W "-"
+   WERT 1.5
+END
+```
+
+**Ablauf:**
+
+1. Verbinden (Schreiben muss dafür noch nicht freigegeben sein).
+2. Datei wählen. Namen werden über das ELF aufgelöst (A2L-Namen und `SYMBOL_LINK` gehen
+   auch), Werte mit der A2L-Umrechnung in Rohwerte umgerechnet.
+3. Die **Vergleichstabelle** zeigt je Parameter Datei, Steuergerät, Einheit und Status:
+   *gleich*, *abweichend*, *nicht im ELF*, *gesperrt* (Flash, Peripherie, außerhalb der
+   Speicherkarte), *nicht unterstützt*, *Fehler* (z. B. falsche Anzahl, Wert passt nicht in
+   den Typ). Vorausgewählt sind die abweichenden, schreibbaren Werte.
+4. Werte **außerhalb der A2L-Grenzen** (LOWER/UPPER_LIMIT) sind rot und nicht
+   vorausgewählt; sie werden nur geschrieben, wenn man sie ausdrücklich anhakt.
+5. *Ausgewählte schreiben …* – nur mit *Schreiben freigeben* (Strg+W). Eine Rückfrage nennt
+   die Anzahl der Werte und den Hinweis auf den Neustart.
+6. Vorher speichert QuickXCP automatisch eine **Sicherung** der aktuellen Werte
+   (`%APPDATA%\QuickXCP\Kalibrierung\Sicherung_<Datum>_<Zeit>.dcm`). Dann wird Wert für Wert
+   geschrieben, zurückgelesen und ins **Schreib-Log** eingetragen. Beim ersten harten Fehler
+   bricht der Vorgang ab; die übrigen Zeilen stehen auf *nicht geschrieben*.
+
+*Kalibrierung → Sicherung zurückschreiben …* öffnet den Sicherungsordner und führt durch
+denselben Dialog – so lässt sich ein Parametersatz rückgängig machen.
+
+*Kalibrierung → Parametersatz aus Steuergerät speichern …* liest alle Kenngrößen der A2L
+(CHARACTERISTIC VALUE/VAL_BLK) oder die Variablen der aktuellen Messseite und speichert sie
+als DCM oder CSV.
 
 ---
 
@@ -390,29 +1282,38 @@ Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 | **Strg+P** | Befehle und Variablen suchen |
 | **Strg+F** | Variablensuche |
 | **Strg+B** | Variablenbaum ein/aus |
-| **Strg+O** | ELF öffnen |
+| **Tab / ↓**, dann **Enter** | Variablenbaum: vom Suchfeld in die Trefferliste, Markierte in die Tabelle (Esc zurück ins Suchfeld); **Tab** danach: zur Zeile in der Tabelle |
+| **Strg+Umschalt+M / Strg+Umschalt+P / Strg+J** | Messtabellen / Plot / Log ein/aus |
+| **Strg+N / Strg+O** | neues Projekt / Projekt öffnen |
+| **Strg+S / Strg+Umschalt+S** | Projekt speichern / speichern unter |
+| **Strg+E** | ELF öffnen |
 | **Strg+M** | Aufzeichnung (MF4/CSV) anzeigen |
 | **Strg+T** | neue Messseite |
 | **Strg+Tab / Strg+Umschalt+Tab** | nächste / vorige Messseite |
 | **Strg+Z / Strg+Y** | Messseite rückgängig / wiederholen |
 | **Strg+W** | Schreiben freigeben / sperren |
 | **F2** | neuen Wert für die markierte Variable eingeben |
-| **Entf** | markierte Variablen entfernen |
+| **Entf / Rücktaste** | markierte Variablen aus der aktiven Messtabelle entfernen |
+| **Strg+Umschalt+T** | neue Messtabelle auf der aktiven Seite |
+| **Strg+Umschalt+B** | CAN-Trace ein/aus |
 | **Alt+↑ / Alt+↓** | Zeile verschieben |
+| **Strg+↑ / Strg+↓** | Wert der markierten Variablen einen Schritt ändern (mit Umschalt ×10; nur mit Schreibfreigabe) |
+| **Klick auf Spaltenkopf** | Messtabelle danach sortieren (nochmal: absteigend) |
 | **1–4 / 0** | markierte Variablen in Plotbereich 1–4 / aus dem Plot |
 | **H / D / B** | Anzeige Hex / Dezimal / Binär |
 | **F5 / Leertaste** | Plot: live folgen / anhalten |
 | **F** | Plot: ganze Messung |
 | **Y** | Plot: Y-Achsen anpassen |
 | **+ / −** | Zeitfenster halbieren / verdoppeln |
-| **Strg++ / Strg+−** | Y-Achsen strecken / stauchen |
+| **Strg++ / Strg+−** | Plot angewählt: Y-Achsen strecken / stauchen; Messtabelle angewählt: Schrift- und Zeilengröße größer / kleiner; Log angewählt: Schrift größer / kleiner |
 | **← → ↑ ↓** | Plot verschieben (nach Klick in den Plot) |
 | **, / .** | Cursor 1 / Cursor 2 |
 | **L / G / P** | Plot leeren / Raster / Messpunkte |
 | **Strg+K / Strg+Umschalt+K** | Mini-Kurven in Tabelle / Anzeige |
 | **Strg+Umschalt+A** | Tabelle ↔ große Anzeige |
-| **Strg+0**, Strg+Mausrad | Zeilengröße der Tabelle |
+| **Strg+0**, Strg+Mausrad | Zeilengröße der Tabelle (Strg+0 = Standard) |
 | **F11 / Umschalt+F11** | Bereich maximieren / Vollbild |
+| **Alt+1 … Alt+4** | Layout-Vorlage: 1 Standard, 2 drei Spalten, 3 Plot breit, 4 Plot groß |
 | **Strg+D** | dunkles Design |
 | **F1** | alle Tastenkürzel |
 
@@ -423,8 +1324,13 @@ Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 | Mausrad im Plot | zoomen (über einer Achse nur diese) |
 | Doppelklick im Variablenbaum | Variable in die Tabelle |
 | Variable auf einen Plotbereich ziehen | in Tabelle und diesen Plotbereich |
+| Legendeneintrag ziehen | auf anderen Plotbereich = verschieben, auf den Papierkorb = aus dem Plot |
+| Rechtsklick auf Legendeneintrag | aus dem Plot entfernen / in anderen Bereich |
 | Datei ins Fenster ziehen | ELF, A2L, Aufzeichnung, Messseite oder Projekt öffnen |
 | Titel eines Bereichs ziehen / doppelklicken | andocken / maximieren |
+| Klick auf den Titel einer Messtabelle | umbenennen (Enter übernimmt, Esc bricht ab) |
+| Doppelklick auf den Reiter einer Messtabelle | umbenennen |
+| Rechtsklick auf Titel/Reiter einer Messtabelle | Ansicht Tabelle/Anzeige, Darstellung, Anordnung |
 
 ---
 
@@ -477,25 +1383,50 @@ Umgebungsvariable `QUICKXCP_NO_BRIDGE=1` startet QuickXCP ohne diese Schnittstel
 
 ---
 
-## 13. Claude-Skill: Messseite aus Testplan
+## 13. Claude-Skills
 
-### Was der Skill kann
+Skills bringen dem KI-Assistenten Claude bei, typische Aufgaben rund um QuickXCP zu
+erledigen. Sie arbeiten nur mit Dateien (Quellcode, ELF, A2L, Messseiten,
+Aufzeichnungen, Parametersätze, Map-Dateien) – sie verbinden sich nie mit dem Steuergerät
+und schreiben keine Werte. Parametersätze, die ein Skill vorschlägt, schreibt man selbst in
+QuickXCP (*Kalibrierung → Parametersatz schreiben …*).
 
-Nach einer Code-Änderung muss man beim Test wissen, **welche Variablen** man beobachten
-und verstellen muss. Der Skill **„messseite-aus-testplan“** bringt dem KI-Assistenten
-Claude bei, das zu erledigen:
+| Skill | Wofür |
+|---|---|
+| `messseite-erstellen` | die passende Messseite zu einem Fehlerbild, einer Funktion, einer Code-Änderung oder einem Testplan bauen |
+| `messung-auswerten` | eine Aufzeichnung gegen Testplan oder Fehlervermutung prüfen, jede Aussage mit Beleg |
+| `xcp-fehlersuche` | Ursache finden, wenn Verbinden, Messen, DAQ oder Schreiben nicht klappt – aus Log, CAN-Trace und Diagnose |
+| `parametersatz-pruefen` | einen Parametersatz (DCM/CSV) vor dem Schreiben gegen ELF, A2L und Geräteprofil prüfen, jeden Befund mit Abhilfe |
+| `neuer-build` | beim Wechsel auf ein neues ELF: was an Messseiten und Parametersätzen anzupassen ist, Korrekturen als neue Dateien |
+| `geraeteprofil-erstellen` | Geräteprofil aus Map-Datei und A2L anlegen, jeden Speicherbereich begründen |
+| `testplan-erstellen` | Testplan mit messbaren Erwartungen aus einer Änderung, einem Ticket oder einer Vermutung – passend zu `messung-auswerten` |
+| `kalibrierung-vorschlagen` | aus Messung, Code und Ziel begründete Kenngrößen-Änderungen als Parametersatz zum Schreiben in QuickXCP |
 
-- liest die **Code-Änderung** (Diff, Commit, Ticket) und den **Testplan**; gibt es keinen,
-  leitet er die Testfälle aus der Änderung ab,
-- sucht die messbaren Größen: **Eingänge**, die die geänderte Logik speisen, **Ausgänge,
-  Zustände und Fehlerbits**, die das Ergebnis zeigen, und **Parameter**, mit denen man
-  im Test stimuliert; für lokale Variablen nimmt er die globale Quelle,
+> **Vertraulichkeit:** Was Claude liest, geht an den KI-Dienst. In claude.ai werden ELF,
+> A2L und Aufzeichnungen dafür hochgeladen; in Claude Code bleiben sie auf dem Rechner
+> und Claude sieht nur die Ausgaben der Befehle (Pfade, Kennwerte). Ob und mit welchem
+> Konto Firmen- oder Kundendaten verarbeitet werden dürfen, vorher im eigenen Haus klären.
+
+### Messseite erstellen
+
+Ob man einen Fehler eingrenzt, eine Funktion verstehen will oder eine Änderung testet –
+man muss wissen, **welche Variablen** man beobachten und verstellen muss. Der Skill
+**„messseite-erstellen“** bringt dem KI-Assistenten Claude bei, das zu erledigen:
+
+- nimmt, was gerade bekannt ist: das **Fehlerbild und die Vermutungen**, die man im
+  Gespräch mit Claude untersucht, die **Funktion**, um die es geht, eine
+  **Code-Änderung** (Diff, Commit, Ticket) oder einen **Testplan** – ein Testplan ist
+  nicht nötig,
+- sucht die messbaren Größen: **Eingänge**, die die Logik speisen, **Ausgänge, Zustände
+  und Fehlerbits**, die das Ergebnis zeigen, und **Parameter**, mit denen man stimuliert;
+  beim Fehler eingrenzen den Signalweg Stufe für Stufe und zu jeder Vermutung eine
+  Größe, die sie bestätigt oder widerlegt; für lokale Variablen die globale Quelle,
 - schlägt die **exakten Pfade im ELF** nach, statt sie zu raten,
 - wählt **Polling oder DAQ-Event** (aus der A2L), **Plotbereiche** (Analogwerte, Flags
   und Zustände getrennt), Hex-Anzeige für Bitmasken und `min`/`max` für Parameter,
 - schreibt eine importierbare **`.qxpage`**, **prüft** sie gegen ELF und A2L und
   korrigiert, bis keine Fehler mehr kommen,
-- liefert eine Tabelle **Variable | Rolle | Warum | Erwartung im Test** und sagt, was
+- liefert eine Tabelle **Variable | Rolle | Warum | Woran man es erkennt** und sagt, was
   nicht messbar ist.
 
 Der Skill erstellt nur die Datei – er verbindet sich nie mit dem Steuergerät und schreibt
@@ -503,37 +1434,47 @@ keine Werte.
 
 ### Installieren
 
-Der Skill liegt im Programmordner unter `skills\messseite-aus-testplan\` und als ZIP am
-[Release](https://github.com/kaemmers/QuickXCP-releases/releases/latest/download/messseite-aus-testplan.zip).
+Die Skills liegen im Programmordner unter `skills\` und als ZIP am
+[Release](https://github.com/kaemmers/QuickXCP-releases/releases/latest)
+(`messseite-erstellen.zip`, `messung-auswerten.zip`, `xcp-fehlersuche.zip`,
+`parametersatz-pruefen.zip`, `neuer-build.zip`, `geraeteprofil-erstellen.zip`,
+`testplan-erstellen.zip`, `kalibrierung-vorschlagen.zip`). Wer den früheren Skill
+`messseite-aus-testplan` installiert hat, löscht diesen Ordner bzw. Skill.
 
-- **Claude Code** (empfohlen, weil Claude dort die Prüfung selbst ausführen kann):
-  Ordner nach `%USERPROFILE%\.claude\skills\` kopieren (gilt für alle Projekte) oder
-  nach `.claude\skills\` im Repository der Firmware (gilt für dieses Projekt):
+- **Claude Code**: Ordner nach `%USERPROFILE%\.claude\skills\` kopieren (gilt für alle
+  Projekte) oder nach `.claude\skills\` im Repository der Firmware (gilt für dieses
+  Projekt). Claude benutzt dort `quickxcp-cli` aus dem Programmordner:
 
   ```powershell
-  Copy-Item -Recurse "$env:LOCALAPPDATA\Programs\QuickXCP\skills\messseite-aus-testplan" "$env:USERPROFILE\.claude\skills\"
+  Copy-Item -Recurse "$env:LOCALAPPDATA\Programs\QuickXCP\skills\*" "$env:USERPROFILE\.claude\skills\"
   ```
 
-- **claude.ai / Claude Desktop**: *Einstellungen → Fähigkeiten (Skills)* → die ZIP-Datei
-  hochladen. Dort kann Claude `quickxcp-cli` meist nicht ausführen; die Seite ist dann
-  ungeprüft (Claude sagt das dazu) und wird beim Import in QuickXCP geprüft – unbekannte
-  Variablen erscheinen ausgegraut.
+- **claude.ai / Claude Desktop**: *Einstellungen → Fähigkeiten (Skills)* → die ZIP-Dateien
+  hochladen. Die ZIPs bringen die Offline-Befehle von QuickXCP mit (`scripts\qx.py`:
+  `vars`, `page`, `a2l`, `a2lcheck`, `elfcheck`, `mdf`, `trace`, `params check`, `elfdiff`,
+  `profile new`), sodass Claude auch dort Pfade gegen das hochgeladene ELF prüfen,
+  Aufzeichnungen auswerten, CAN-Traces dekodieren, Parametersätze prüfen und Builds
+  vergleichen kann.
 
 ### Anwenden
 
-In Claude Code im Repository der Firmware, z. B.:
+In Claude Code im Repository der Firmware, z. B. mitten in einer Fehlersuche:
+
+> Mach mir eine Messseite, mit der ich am Fahrzeug sehe, welche der beiden Vermutungen
+> stimmt.
+
+oder für einen Test:
 
 > Erstelle mir eine Messseite für den Test von Commit `abc1234`. Testplan liegt in
 > `docs/testplan_drehzahl.md`, ELF ist `build/app.elf`, A2L `build/app.a2l`.
 
-oder einfach: „Welche Variablen brauche ich zum Testen dieser Änderung? Mach mir eine
-QuickXCP-Messseite daraus.“ Claude erkennt den Skill an solchen Formulierungen
-automatisch; ausdrücklich geht es mit `/messseite-aus-testplan`.
+Claude erkennt den Skill an solchen Formulierungen automatisch; ausdrücklich geht es mit
+`/messseite-erstellen`.
 
 Ergebnis: eine `.qxpage`-Datei plus Begründungstabelle. In QuickXCP die Datei **ins
 Fenster ziehen** (oder Rechtsklick auf einen Reiter → *Importieren …*), F9 – fertig.
 
-### Prüfbefehl (auch ohne Claude nutzbar)
+#### Prüfbefehl (auch ohne Claude nutzbar)
 
 ```
 quickxcp-cli page firmware.elf seite.qxpage --a2l projekt.a2l --write
@@ -544,24 +1485,171 @@ quickxcp-cli page firmware.elf seite.qxpage --a2l projekt.a2l --write
 - `--write`: löst Strukturen und Arrays in ihre Elemente auf, entfernt Doppelte,
   korrigiert ungültige Werte und speichert im Standardformat (`-o` = andere Zieldatei).
 
+### Messung auswerten
+
+Nach dem Test liegt eine Aufzeichnung vor (`.mf4` oder `.csv`). Der Skill
+**„messung-auswerten“** prüft sie gegen den Testplan:
+
+- verschafft sich eine Übersicht (Signale, Takt, Wertebereiche),
+- ordnet jedem Testschritt ein Signal und eine Prüfart zu: Zustand wechselt, Grenzwert
+  überschritten, Wert nach einem Ereignis, Reaktionszeit, bleibt im Bereich,
+- macht die Schritte an den Zeitpunkten fest, zu denen Parameter verstellt wurden,
+- liefert je Schritt **bestanden / nicht bestanden / nicht nachweisbar** mit Zeitpunkt
+  und Messwert als Beleg, weist auf zu grobe Erfassung hin (Polling-Takt) und sagt,
+  welches Signal auf der Messseite fehlt,
+- auf Wunsch Diagramme der entscheidenden Abschnitte und einen Testbericht.
+
+Beispiel: „Werte `Messung_0412.mf4` gegen `docs/testplan_drehzahl.md` aus.“
+
+#### Auswertebefehl (auch ohne Claude nutzbar)
+
+```
+quickxcp-cli mdf messung.mf4                          Übersicht aller Signale
+quickxcp-cli mdf messung.mf4 state flag --changes     Wertwechsel mit Zeit
+quickxcp-cli mdf messung.mf4 --when "speed > 3000"    Abschnitte, in denen das gilt
+quickxcp-cli mdf messung.mf4 --at 12.5 30             Werte zu Zeitpunkten
+quickxcp-cli mdf messung.mf4 speed --csv auszug.csv   Auswahl als CSV
+```
+
+`--from`/`--to` begrenzen auf ein Zeitfenster (Sekunden ab Aufzeichnungsbeginn).
+
+### XCP-Fehlersuche
+
+Verbindet QuickXCP nicht, bricht die Verbindung ab, bleiben DAQ-Werte leer oder wird
+Lesen/Schreiben verweigert, hilft der Skill **„xcp-fehlersuche“**. Claude nimmt, was
+vorliegt – Log von QuickXCP, CAN-Trace, Ausgabe von `quickxcp-cli diag`, A2L und
+Geräteprofil – und liefert:
+
+- die **Ursache** mit Beleg (Logzeile bzw. Zeitpunkt und Frame im Trace),
+- die **Abhilfe** konkret: welche Einstellung in Profil, A2L oder Sitzung, welcher
+  Handgriff an der Hardware,
+- bei unklarer Lage die Kandidaten und den nächsten Schritt, der entscheidet.
+
+In Claude Code kann Claude `quickxcp-cli diag` selbst ausführen – es fragt vorher, weil
+dabei ein CONNECT auf den Bus geht. Beispiel: „QuickXCP verbindet nicht, hier der Trace
+aus CANalyzer: `messung.asc`.“
+
+#### Trace-Befehl (auch ohne Claude nutzbar)
+
+```
+quickxcp-cli trace mitschnitt.asc                    XCP-IDs automatisch erkennen
+quickxcp-cli trace mitschnitt.blf --a2l projekt.a2l  IDs, Bitrate, T1 aus der A2L
+quickxcp-cli trace mitschnitt.asc --from 12 --to 14 --all
+```
+
+Liest Traces aus CANoe/CANalyzer (`.asc`, `.blf`), PCAN-View (`.trc`) und candump
+(`.log`) und zeigt: Buslast und Fehlerframes, jedes Kommando mit Antwortzeit und
+Ergebnis, **Befunde** mit Zeitpunkt und Erklärung (keine Antwort, Fehlercodes wie
+`ERR_ACCESS_LOCKED`, verspätete Antworten, zweiter Master, DAQ-Überlast, Lücken je DAQ-PID).
+
+### Parametersatz prüfen
+
+Vor dem Schreiben eines Parametersatzes prüft **„parametersatz-pruefen“** jede Zeile gegen
+ELF, A2L und Geräteprofil: Gibt es den Namen, passt die Anzahl der Werte, liegt der Wert in
+den A2L-Grenzen, ist die Adresse schreibbar (RAM)? Für jeden Befund nennt Claude Ursache und
+Abhilfe – z. B. „`cal_limit` heißt im neuen Build `cal_limit_max`“ oder „liegt im Flash,
+QuickXCP schreibt nur ins RAM“ – und legt auf Wunsch eine korrigierte Kopie an.
+
+### Neuer Build
+
+Kommt ein neues ELF, vergleicht **„neuer-build“** es mit dem alten, prüft alle Messseiten
+und Parametersätze dagegen und schlägt Korrekturen vor: entfernte und umbenannte Variablen
+(mit Vorschlag für den neuen Namen), geänderte Datentypen, geänderter Aufbau von
+Strukturen. Korrigierte Messseiten und Sätze entstehen als neue Dateien; was fachlich zu
+entscheiden ist (Typwechsel, Variable ohne Ersatz), steht als offene Frage im Ergebnis.
+
+### Geräteprofil erstellen
+
+**„geraeteprofil-erstellen“** baut aus der Linker-Map (Tabelle *Memory Configuration*) und
+der A2L ein Geräteprofil (siehe [4](#4-konfiguration-geräteprofil-anlegen)) und begründet
+jeden Speicherbereich: was RAM (schreibbar) ist, was Flash oder Peripherie (nie
+beschreiben). Im Zweifel bleibt ein Bereich gesperrt. Das Profil gehört in den eigenen
+Profilordner, nicht in ein Repository.
+
+### Testplan erstellen
+
+**„testplan-erstellen“** macht aus einer Code-Änderung, einem Ticket oder einer
+Fehlervermutung einen Testplan: Vorbedingungen, je Schritt ein Stimulus und eine messbare
+Erwartung (Signal, Bedingung, Grenzwert, Zeit), Grenzfälle, Gegenprobe und
+Abbruchkriterien. Dazu die Messseite (über `messseite-erstellen`). Nach dem Test wertet
+`messung-auswerten` die Aufzeichnung gegen genau diesen Plan aus.
+
+### Kalibrierung vorschlagen
+
+Mit Aufzeichnung, Quellcode und einem Ziel („Drehzahl schwingt über, höchstens 5 %“)
+bestimmt **„kalibrierung-vorschlagen“** die Ist-Kennzahl, verfolgt im Code, welche
+Kenngröße wie wirkt, und schlägt wenige, kleine Änderungen vor – als Parametersatz (DCM/CSV)
+mit altem Wert und Begründung, geprüft mit `params check`, plus Prüfschritt für die nächste
+Messung. Geschrieben wird in QuickXCP; die Sicherung davor entsteht automatisch.
+
+#### Offline-Befehle (auch ohne Claude nutzbar)
+
+```
+quickxcp-cli params check app.elf satz.dcm --a2l app.a2l        Parametersatz ohne Steuergerät prüfen
+quickxcp-cli elfdiff alt.elf neu.elf [Muster]                   zwei Builds vergleichen
+quickxcp-cli profile new "Mein Gerät" --map app.map -o p.toml   Geräteprofil vorschlagen
+```
+
+- `params check`: je Wert *schreibbar*, *nicht im ELF*, *gesperrt* (Flash, außerhalb der
+  Speicherkarte), *nicht unterstützt* oder *Fehler*, mit Begründung; Exit-Code 1 bei
+  Befunden. `--profile datei.toml` vor `params` prüft gegen ein bestimmtes Profil.
+- `elfdiff`: *entfernt* (mit „vielleicht: …“ für ähnliche neue Pfade gleichen Typs),
+  *Typ geändert*, *Lage geändert* (Member im Struct verschoben), *neu*, *Adresse geändert*;
+  Exit-Code 1 bei den ersten drei.
+- `profile new`: Bereiche aus der Map, Art geraten (beschreibbar → RAM, Flash-Namen →
+  Flash) – bitte prüfen; `--a2l … --events`/`--ids` übernimmt Events bzw. CAN-IDs fest ins
+  Profil, ohne `-o` wird nur angezeigt, vorhandene Dateien nur mit `--force` überschrieben.
+
 ---
 
 ## 14. Kommandozeile (`quickxcp-cli.exe`)
 
-Liegt im Programmordner (`%LOCALAPPDATA%\Programs\QuickXCP\`).
+Liegt im Programmordner (`%LOCALAPPDATA%\Programs\QuickXCP\`). Der Installer trägt ihn in den
+PATH des Benutzers ein (Aufgabe *Kommandozeile …*, vorgewählt): danach geht `quickxcp-cli` in
+jeder **neu geöffneten** Eingabeaufforderung. Ohne diesen Eintrag (portable Version aus dem
+ZIP, ältere Installation) den vollen Pfad angeben:
+`"%LOCALAPPDATA%\Programs\QuickXCP\quickxcp-cli.exe" …`
 
 | Befehl | Zweck |
 |---|---|
 | `quickxcp-cli vars app.elf "motor speed"` | Variablen suchen (Adresse, Größe, Typ, Pfad) |
+| `quickxcp-cli vars app.elf --regex "^g_motor[12]?\..*speed$"` | dasselbe mit regulärem Ausdruck (auch `"/muster"`); `--limit` = Anzahl, Exit-Code 2 bei ungültigem Ausdruck |
 | `quickxcp-cli elfcheck app.elf` | Prüfbericht: ist das DWARF vollständig? |
-| `quickxcp-cli a2l app.a2l` | Verbindungsdaten und Events aus der A2L |
+| `quickxcp-cli a2l app.a2l` | Verbindungsdaten und Events aus der A2L, Hinweise auf fehlende Angaben |
+| `quickxcp-cli a2l app.a2l --struktur` | Aufbau der IF_DATA-XCP-Blöcke, Texte und CAN-IDs ersetzt (zum Weitergeben); `--offen` ohne Ersetzen |
+| `quickxcp-cli a2lcheck app.elf app.a2l` | A2L/ELF-Abgleich: Adresse, Typ und Größe je MEASUREMENT/CHARACTERISTIC (`--limit` = Zeilen je Kategorie) |
 | `quickxcp-cli page app.elf seite.qxpage --a2l app.a2l` | Messseite prüfen (siehe [13](#prüfbefehl-auch-ohne-claude-nutzbar)) |
+| `quickxcp-cli page app.elf seite.qxpage --dbc bus.dbc` | dabei auch Bussignale (`can:…`) gegen die DBC prüfen; eine Botschaft wird in ihre Signale aufgelöst |
+| `quickxcp-cli vars app.elf "speed" --dbc bus.dbc` | gemeinsame Suche in ELF und DBC (`--dbc datei:2` = Kanal 2, mehrfach möglich) |
+| `quickxcp-cli mdf messung.mf4 --changes` | Aufzeichnung auswerten (siehe [13](#auswertebefehl-auch-ohne-claude-nutzbar)) |
+| `quickxcp-cli trace mitschnitt.asc --a2l app.a2l` | CAN-Trace als XCP dekodieren, Befunde (siehe [13](#trace-befehl-auch-ohne-claude-nutzbar)) |
 | `quickxcp-cli read app.elf g_motor.speed --iface profile --a2l app.a2l` | Werte einmalig lesen |
+| `quickxcp-cli params check app.elf satz.dcm --a2l app.a2l` | Parametersatz ohne Steuergerät prüfen: Namen, Anzahl, Grenzen, Schreibschutz (Exit-Code 1 bei Befunden) |
+| `quickxcp-cli elfdiff alt.elf neu.elf [Muster]` | zwei Builds vergleichen: entfernt, Typ/Lage geändert, neu, Adresse geändert |
+| `quickxcp-cli profile new "Name" --map app.map [--a2l app.a2l] -o p.toml` | Geräteprofil aus der Map-Datei vorschlagen (ohne `-o` nur anzeigen) |
+| `quickxcp-cli params diff app.elf satz.dcm --iface profile --a2l app.a2l` | Parametersatz mit dem Steuergerät vergleichen (Exit-Code 1, wenn Werte abweichen); geschrieben wird nur in der Oberfläche |
+| `quickxcp-cli params save app.elf satz.dcm --iface profile --a2l app.a2l [NAME …]` | Werte aus dem Steuergerät als DCM/CSV speichern (ohne Namen: alle CHARACTERISTIC) |
+| `quickxcp-cli read app.elf g_temp --sim-scenario szenario.toml` | mit dem Simulator (`--iface sim`, Standard) ein Szenario abspielen |
+| `quickxcp-cli doctor app.elf --a2l app.a2l --iface profile` | Inbetriebnahme-Prüfung mit Bericht (siehe [6](#inbetriebnahme-prüfung-doctor)); `--offline` nur Dateien, `--var` Probe-Variable, `--out` Bericht speichern; Exit-Code 1 bei ✗ |
 | `quickxcp-cli diag --vn-channel 1 --a2l app.a2l` | CAN/XCP-Diagnose am Vector-Interface |
 | `quickxcp-cli diag --scan --bitrate all` | alle Vector-Kanäle und Standard-Bitraten nach XCP absuchen |
+| `quickxcp-cli license` | Lizenz bzw. Beta-Ablauf anzeigen (Exit-Code 3, wenn abgelaufen) |
+| `quickxcp-cli license --install datei.qxlic` | Lizenzdatei prüfen und übernehmen |
 
-Gemeinsame Optionen: `--profile datei.toml` (Geräteprofil), `--bitrate 500k`,
-`--iface sim|profile|vector|pcan|kvaser|ixxat`, `--channel`, `--vn-channel`, `-v`.
+Sprache der Ausgaben: wie in der Oberfläche gewählt, sonst die Windows-Sprache;
+`--lang en` bzw. `--lang de` vor dem Befehl wählt sie für diesen Aufruf
+(`quickxcp-cli --lang en elfcheck app.elf`).
+
+Nach Ablauf der Beta bzw. der Lizenz sind `read`, `params diff|save`, `diag` und `doctor`
+gesperrt (Meldung „GESPERRT …“, Exit-Code 3); `vars`, `elfcheck`, `a2lcheck`, `a2l`, `page`,
+`mdf`, `trace`, `params check`, `elfdiff`, `profile`, `doctor --offline` und `license` gehen
+weiter.
+
+Gemeinsame Optionen: `--profile datei.toml` (Geräteprofil), `--license datei.qxlic`,
+`--bitrate 500k`, `--master-id 7F0 --slave-id 7F1` (`--extended` = 29 Bit; überschreibt die
+A2L), `--iface sim|profile|vector|pcan|kvaser|ixxat`, `--channel`, `--vn-channel`, `-v`.
+`read`, `params` und `doctor` nutzen Seed & Key aus dem Geräteprofil, bei CCP sonst die DLL
+aus `SEED_KEY` der A2L.
 
 ---
 
@@ -570,34 +1658,430 @@ Gemeinsame Optionen: `--profile datei.toml` (Geräteprofil), `--bitrate 500k`,
 | Was | Wo |
 |---|---|
 | Programm, `quickxcp-cli.exe`, Handbuch, Skill, VS-Code-Erweiterung | `%LOCALAPPDATA%\Programs\QuickXCP\` |
-| Vector-DLL (optional) | `…\QuickXCP\vector\vxlapi64.dll` |
+| Vector-DLL (optional) | `%APPDATA%\QuickXCP\vector\vxlapi64.dll` oder `vector\` neben der exe |
 | Geräteprofile | `%APPDATA%\QuickXCP\profiles\*.toml` oder `profiles\` neben der exe |
-| Persönliche Einstellungen | `%APPDATA%\QuickXCP\session.json` |
+| Persönliche Einstellungen, Hardware je Bus | `%APPDATA%\QuickXCP\session.json` |
+| Ungespeicherte Projektänderungen (Absturzschutz) | `%APPDATA%\QuickXCP\recovery.json` – nur solange etwas ungespeichert ist |
+| Demo-Projekt | `%LOCALAPPDATA%\QuickXCP\cache\demo\` (wird beim Öffnen neu erzeugt) |
 | Standardprojekt | `%APPDATA%\QuickXCP\Projekt\` |
 | Schreib-Log, Programm-Log (`quickxcp.log`) | `%APPDATA%\QuickXCP\` |
+| Sicherungen vor dem Schreiben eines Parametersatzes | `%APPDATA%\QuickXCP\Kalibrierung\` – *Kalibrierung → Ordner mit Sicherungen öffnen* |
+| Detail-Log (alles inkl. Debug-Hinweise, rotierend 4 × 2 MB) | `%APPDATA%\QuickXCP\logs\detail.log` – *Werkzeuge → Detail-Log öffnen* |
+| Verlauf vor einem Steuergerät-Neustart (letzte 50 XCP-Kommandos) | `%APPDATA%\QuickXCP\logs\reset_*.txt` |
 | Verbindungsdaten für VS Code | `%APPDATA%\QuickXCP\bridge.json` |
+| Lizenz, bestätigte Lizenzbedingungen, zuletzt gesehenes Datum | `%APPDATA%\QuickXCP\license.qxlic`, `license_state.json` |
+| Lizenzbedingungen | `LIZENZ.txt` im Programmordner |
 | ELF-Cache (darf gelöscht werden) | `%LOCALAPPDATA%\QuickXCP\cache\` |
 | Projekte, Messseiten, Aufzeichnungen | frei wählbar (Projektordner, `Messungen\`) |
+| Busse, DBC-Zuordnung, Geräteprofil-Verweis | in der Projektdatei (`.qxp`, Abschnitte `[[bus]]`, `[[dbc]]`, Schlüssel `profile`) |
 
 ---
 
 ## 16. Fehlersuche
 
+Erster Schritt bei einem neuen Steuergerät oder wenn nichts geht: **`doctor`** in der Konsole
+bzw. `quickxcp-cli doctor` (Abschnitt *Inbetriebnahme-Prüfung*) – der Bericht nennt je
+Befund die Abhilfe.
+
 | Problem | Lösung |
 |---|---|
-| CAN-Interface erscheint nicht | Herstellertreiber aktualisieren; unter Windows 11 Speicher-Integrität prüfen. Vector: `vxlapi64.dll` installiert oder in `vector\`? |
-| Verbinden schlägt fehl (Timeout) | Kanal und Bitrate prüfen (Statusleiste), Steuergerät an? `quickxcp-cli diag --scan --bitrate all` sucht XCP auf allen Kanälen. CANape beendet? |
+| CAN-Interface erscheint nicht | Herstellertreiber aktualisieren; unter Windows 11 Speicher-Integrität prüfen. Vector: `vxlapi64.dll` vorhanden? Der Vector-Treiber bringt sie nicht mehr mit – *XL Driver Library* von vector.com holen und nach `%APPDATA%\QuickXCP\vector\` legen (Abschnitt *Voraussetzungen*). |
+| Verbinden schlägt fehl („antwortet nicht auf CONNECT“) | Die Ursachen stehen im Log (Abschnitt *Verbindung*): Bitrate (erkannt/A2L), IDs vertauscht, 11/29 Bit, anderer Master, kein Verkehr. Vorschlag übernehmen oder Kanal, Bitrate und CAN-IDs (Klick in der Statusleiste) prüfen. `quickxcp-cli diag --scan --bitrate all` sucht XCP auf allen Kanälen. Mit einem CAN-Trace zeigt `quickxcp-cli trace` (oder der Skill `xcp-fehlersuche`), was auf dem Bus passiert. |
+| „A2L: in der A2L nicht gefunden: XCP_ON_CAN …“ | Der Block fehlt oder hat einen ungewöhnlichen Aufbau. Es gelten die Werte des Profils. `quickxcp-cli a2l app.a2l --struktur` zeigt den Aufbau (anonymisiert). Liegt der Block in einer `/include`-Datei, muss sie neben der A2L liegen. |
+| „DAQ-Überlast: das Steuergerät hat …× Messdaten verworfen“ | Das Steuergerät schafft die DAQ-Last nicht (oder der Bus). Weniger Variablen auf schnelle Events, langsamere Events, einzelne Variablen auf Polling. Lücken im Plot sind dann echte fehlende Abtastungen. |
+| „Steuergerät hat nicht genug DAQ-Speicher für …“ (ERR_MEMORY_OVERFLOW) | Die DAQ-Konfiguration passt nicht in den DAQ-Speicher des Steuergeräts. Weniger Variablen per DAQ, Variablen auf weniger Events verteilen (jedes Event braucht eine eigene Liste) oder einzelne auf Polling stellen. |
+| Log: „ERR_DAQ_ACTIVE – laufende DAQ-Listen gestoppt“ | Das Steuergerät sendete noch DAQ einer früheren Sitzung (z. B. nach einem Absturz des PCs). QuickXCP stoppt diese Listen und konfiguriert neu – kein Handlungsbedarf. |
+| Log: „Block-UPLOAD/Block-DOWNLOAD gestört …“ | Das Steuergerät meldet den Block-Modus, beherrscht ihn aber nicht zuverlässig. QuickXCP liest bzw. schreibt für diese Verbindung ohne ihn weiter (langsamer, sonst gleich). |
+| ERR_ACCESS_LOCKED, „Steuergerät sperrt … (Seed & Key)“ | Seed & Key im Geräteprofil eintragen (`[xcp] seed_key`, Abschnitt 4). „nicht entsperrt“: falscher Schlüssel bzw. DLL-Fehler; „kein 32-Bit-Hilfsprozess gefunden“: 32-Bit-Python installieren oder `seed_key_helper` setzen. |
+| „App-Kanal … keinem Hardware-Kanal zugeordnet“ | Der App-Kanal ist im *Vector Hardware Manager* nicht zugeordnet. QuickXCP nimmt dann den direkten Kanal mit derselben Nummer und meldet das im Log. Dauerhaft: direkten Kanal wählen oder die Zuordnung im Hardware Manager setzen (QuickXCP ändert die Vector-Konfiguration nie selbst). |
+| Log: „0 mit Faktor/Offset“ | Die Größen haben in der A2L 1:1-Umrechnungen oder Methoden, die QuickXCP nicht auswertet – das Log nennt Anzahl und Art („ohne Umrechnung: FORM: …“). *Steuergerät → A2L/ELF-Abgleich* zeigt, ob Namen und Typen zum ELF passen. |
 | Warnung „anderer XCP-Master“ | Ein anderes Programm spricht auf denselben IDs – beenden. |
 | Warnung beim ELF-Abgleich | Das ELF passt nicht zur Software im Steuergerät: passendes ELF laden oder flashen. |
-| Variable ausgegraut („nicht im ELF“) | Im geladenen ELF gibt es sie nicht (umbenannt, entfernt, `#ifdef`). Passendes ELF laden oder mit Entf entfernen. |
+| „EPK ABWEICHEND“ | Die Software-Kennung im Steuergerät ist eine andere als im ELF – passendes ELF laden. „A2L nennt eine andere EPK“: die A2L gehört zu einem anderen Build. |
+| Abgleich meldet Prolog/Epilog/Prüfsummen-Sektionen als abweichend | Eigene Namen solcher Sektionen im Geräteprofil unter `[fwcheck] expected_diff` eintragen. |
+| Variable ausgegraut („nicht im ELF“) | Im geladenen ELF gibt es sie nicht (umbenannt, entfernt, `#ifdef`). Passendes ELF laden oder entfernen: Zeile markieren, Entf oder Rechtsklick → *Aus Messtabelle entfernen*. |
+| Hauptleiste passt nicht auf den Bildschirm | Sie wird von selbst kompakter (Suchfeld schmaler, Knöpfe als Symbol). Ist das Fenster schmaler als ca. 800 px, stehen die letzten Knöpfe hinter » am rechten Rand. Statt Klick ins Suchfeld geht immer Strg+P. |
+| Spalten in der Messtabelle zu schmal/breit | Rechtsklick auf den Spaltenkopf → *Spaltenbreiten automatisch anpassen* (vergisst von Hand gezogene Breiten). Für schmale Tabellen: *Minimaldarstellung*. |
+| Kurve soll aus dem Plot | Legendeneintrag oder Zeile der Cursorbox auf den Papierkorb ziehen (erscheint beim Ziehen unten mittig über der Zeitachse), Rechtsklick auf den Eintrag → *Aus dem Plot entfernen*, oder Zeile markieren und **0**. |
 | DAQ-Variable bleibt bei „–“ | Event in der A2L prüfen, Buslast prüfen; zum Test auf Polling stellen. |
+| Zeile mit ⚠ „DAQ nicht möglich … per Polling gemessen“ | Die Variable lässt sich nicht per DAQ messen (z. B. Struktur/Array, unbekannter Event-Kanal). Sie wurde auf Polling gestellt, alle anderen laufen weiter per DAQ. Grund im Tooltip und im Log. |
 | Schreiben verweigert | Strg+W gedrückt? Adresse im Geräteprofil als `ram` eingetragen? |
+| Zeile rot mit ⚠ „liegt in keinem Speicherbereich … nicht gelesen“ | Die Adresse steht in keinem `[[memory]]`-Bereich des Geräteprofils; QuickXCP liest sie absichtlich nicht. Fehlt der Bereich im Profil, dort nachtragen (Werte aus Map-Datei/Linker-Skript). |
+| „Steuergerät neu gestartet – letzter Befehl: …“ | Das Steuergerät hat während der Messung neu gestartet. Der genannte Befehl ist der wahrscheinlichste Auslöser (z. B. Lesen einer ungültigen Adresse, lange Prüfsumme). Verlauf der letzten 50 Kommandos: `logs\reset_*.txt`. Tritt es beim ELF-Abgleich auf: `[fwcheck] block_size` verkleinern, `pause_ms` erhöhen oder `enabled = false`. |
+| Beim Start erscheint ein zweites Taskleisten-Symbol neben dem angehefteten | Ältere Verknüpfung ohne App-Kennung: QuickXCP einmal starten (trägt die Kennung nach) und neu starten. Hilft das nicht, das angeheftete Symbol lösen und QuickXCP neu anheften. |
+| „Beta-Version abgelaufen“ / Schloss in der Statusleiste | *Hilfe → Nach Updates suchen* (neue Beta) oder *Hilfe → Lizenz …* eine Lizenzdatei laden. Öffnen, Ansehen und Exportieren gehen weiter. |
+| „Sitzung nicht lesbar … gesichert als …session.json.bak“ (rot im Log) | `session.json` war beschädigt; QuickXCP startet mit Standardeinstellungen. Die Original-Datei liegt daneben als `.bak` (*Werkzeuge → Ordner mit Schreib-Log/Sitzung öffnen*) – zur Fehlersuche aufheben oder Hardware/Bitrate neu einstellen. |
+| „Lizenz nicht übernommen: Signatur ungültig“ | Die Datei wurde verändert (z. B. Zeilen umgebrochen) oder stammt nicht vom Herausgeber – Originaldatei verwenden bzw. den Text vollständig von `-----BEGIN` bis `-----END` einfügen. |
+| Bussignal bleibt grau / „kein Empfang“ | Die Botschaft kommt auf dem Kanal der DBC nicht an: DBC dem falschen Bus zugeordnet (*Busse & Datenbanken*, dort zeigt jede DBC, wie viele IDs des Busses sie kennt), anderer Bus (Kanal/Bitrate), Teilnehmer aus, falsche DBC (ID). Im CAN-Trace nach der ID filtern. FD-Botschaften nur, wenn der Bus in *Busse & Datenbanken* als CAN FD eingestellt ist. |
+| Zusatzkanal: keine Frames, Error-Frames im Buslast-Tooltip | Läuft CANalyzer o. Ä. sauber: niemand bestätigt (ACK) – *Nur lesen* für diesen Bus ausschalten. Sonst Bitrate falsch, oder der Kanal hängt an keinem Bus. Im Nur-Lesen-Modus stört das den Bus nicht. |
+| CAN-Trace bleibt leer | Hardware-Filter aktiv (nur XCP-IDs) oder Beta/Lizenz abgelaufen (Mitlesen gesperrt). |
+| „DBC … nicht lesbar“ | Syntaxfehler in der DBC; Datei in einem DBC-Editor prüfen. Doppelte Botschaften auf demselben Kanal werden übersprungen (Hinweis im Log). |
 | Update lässt sich nicht installieren | QuickXCP-Fenster schließen, Installer von der Release-Seite von Hand starten. |
-| Sonstiges | Log-Bereich im Fenster und `%APPDATA%\QuickXCP\quickxcp.log` ansehen. |
+| Sonstiges | Log-Bereich im Fenster und `%APPDATA%\QuickXCP\quickxcp.log` ansehen. Mehr Einzelheiten: *Werkzeuge → Details im Log anzeigen* (Debug-Hinweise grau im Log-Bereich) bzw. *Werkzeuge → Detail-Log öffnen*. |
+| Hinweis zu fehlenden optionalen Befehlen (GET_DAQ_PROCESSOR_INFO …) | Harmlos: das Steuergerät kennt diese optionalen XCP-Befehle nicht, die DAQ-Eckdaten kommen dann aus der A2L. Steht nur noch im Detail-Log. |
 
 ---
 
 ## 17. Änderungshistorie
+
+### 0.3.0
+
+**Beim Update von 0.2.2 beachten:** einmal die Lizenzbedingungen bestätigen; 0.3.0 läuft als
+0.x-Version 90 Tage nach dem Bau ab (Hinweis 14 Tage vorher); eigene Projekte speichern mit
+Strg+S; ein mit 0.3.0 gespeichertes Projekt nicht mehr mit 0.2.2 öffnen; aktive
+`master_id`/`slave_id` in einem eigenen Geräteprofil gelten vor der A2L (QuickXCP warnt).
+
+- **Schrittweise verstellen**: − / + in *Neuer Wert*, Strg+↑ / Strg+↓, Umschalt ×10,
+  Strg ÷10; Schrittweite automatisch oder je Variable (Rechtsklick → *Wert → Schrittweite …*,
+  einblendbare Spalte **Schritt**, gespeichert in der Seite).
+- **Enum-Parameter** (auch A2L-Texttabellen) schreiben über eine Auswahlliste „Name (Zahl)“;
+  Tippen filtert, eine freie Zahl bleibt möglich.
+- **Schreiben freigeben ohne Dialog**: Strg+W gibt sofort frei, der Hinweis steht im Log;
+  gesperrt zeigt der Spaltenkopf *Neuer Wert* ein Schloss und die Spalte öffnet keinen
+  Editor. Nur wenn das ELF laut Abgleich nicht passt, fragt QuickXCP nach.
+- **Bussignale aus dem CAN-Trace** in Messtabelle oder Plot ziehen.
+- **CAN-Trace sortierbar** (Klick auf den Spaltenkopf); Variablenbaum ganz per Tastatur
+  (Tab/↓ in die Trefferliste, Enter übernimmt, Esc zurück ins Suchfeld).
+- **Aktiver Bereich sichtbar**: Der Bereich mit dem Tastaturfokus hat einen blau
+  unterstrichenen Titel, die Messtabelle, in die neue Variablen gehen, einen gedämpft
+  blauen.
+- **Verschieben/Kopieren in eine andere Messtabelle** als getrennte Untermenüs;
+  Menü-Überschriften (z. B. *Polling*, *DAQ*) sind jetzt sichtbar und erklären die Werte.
+- **Busse erkennen mit ACK**: *Erkennen* beachtet *Nur lesen* des Busses (bisher immer
+  Nur-Lesen – ein Steuergerät allein am Kanal wurde so nie erkannt); nur Error-Frames heißt
+  jetzt nicht mehr „kein Verkehr“.
+- **CAN-Trace zeigt den Hardware-Kanal**: Spalte *Bus* und Kanalfilter „CAN4 · XCP“,
+  „CAN1 · Antrieb“ statt der Projektnummer („CAN 2“ klang wie ein Hardware-Kanal).
+- **Aufnahme-Knopf** startet bei Bedarf erst die Messung; *Aufzeichnen unter …* fragt erst
+  nach dem Verbinden.
+- *Datei → Projekt schließen* beginnt leer im Standardprojekt.
+- **Sitzung nicht lesbar**: Die Datei wird als `session.json.bak` gesichert und im Log
+  gemeldet, statt dass die Einstellungen still verschwinden.
+- `ccp events`/`doctor`: Die Profilzeilen rasten auf übliche Raster ein (z. B. 10 ms statt
+  gemessener 9,7 ms).
+- **Warnung bei abweichenden CAN-IDs**: Legt das Geräteprofil `master_id`/`slave_id` fest
+  und nennt die A2L andere, meldet QuickXCP das beim Laden deutlich (einmal je Kombination,
+  mit beiden Werten und dem Weg zum Ändern). Die CONNECT-Diagnose und `doctor` nennen die
+  Abweichung als erste Ursache; nach einem Fehlversuch bietet QuickXCP an, die A2L-IDs für
+  das Projekt zu übernehmen –
+  wichtig bei älteren Profilen, deren Vorlage noch aktive IDs hatte.
+- **Messtabelle sortieren**: Klick auf einen Spaltenkopf sortiert einmalig auf- bzw.
+  absteigend (Zahlen numerisch, Text natürlich, leere Werte ans Ende); die Reihenfolge
+  bleibt in der Messseite, Strg+Z nimmt sie zurück.
+- **Darstellung „Parametrieren“** je Messtabelle (Variable, Wert, Neuer Wert). Die
+  Standarddarstellung zeigt ab Werk nur noch Variable, Wert, Erfassung, Rate und Plot;
+  *Ist [Hz]*, *Typ*, *Adresse* und *Neuer Wert* lassen sich wieder einblenden. Seiten
+  speichern die Darstellung als `columns = "minimal" | "param"`, `compact = true` wird
+  weiter gelesen.
+- **Bedienung**: Strg+A markiert das ganze Log, Zeilenumbruch im Log umschaltbar
+  (Rechtsklick); Strg+P kürzt lange Namen, statt sie unter Typ/Adresse laufen zu lassen; ein
+  gelöstes Fenster (z. B. Plot) maximiert auf seinem eigenen Bildschirm; veraltete Werte sind
+  gedämpft statt grau/kursiv.
+- **Wiederholung nach Timeout korrigiert**: Kam die Antwort auf UPLOAD, DOWNLOAD (CCP:
+  DNLOAD) oder WRITE_DAQ zu spät oder gar nicht, hatte das Steuergerät Adresse bzw.
+  DAQ-Zeiger schon weitergezählt – die Wiederholung las still einen falschen Wert, schrieb
+  an die Nachbaradresse oder verschob DAQ-Einträge. Jetzt werden sie vorher neu gesetzt.
+- **Simulator-Szenarien für CCP** (`protokoll = "ccp"`), siehe
+  [Simulator-Szenarien](#simulator-szenarien).
+- **Offline-Befehle** `params check`, `elfdiff`, `profile new` und fünf neue
+  **Claude-Skills** (siehe [13](#13-claude-skills)).
+- **Handbuch**: Übersicht *Unterstützte XCP- und CCP-Funktionen* in Abschnitt 1.
+- **XCP-Block-Modus**: Bietet das Steuergerät ihn an (CONNECT bzw. GET_COMM_MODE_INFO,
+  sonst `COMMUNICATION_MODE_SUPPORTED` der A2L), liest QuickXCP große Bereiche mit einem
+  UPLOAD je 252 Byte (Slave-Block) und schreibt mit DOWNLOAD + DOWNLOAD_NEXT, eine Antwort
+  je Block (Master-Block, MAX_BS/MIN_ST). Schneller vor allem beim Polling großer Strukturen,
+  beim Lesen und Schreiben von Parametersätzen und Kennfeldern. Gestörte Blöcke werden wiederholt, danach geht es ohne
+  Block-Modus weiter. Konsole `info` zeigt, ob er genutzt wird.
+- **Fehlertabelle der XCP-Norm**: ERR_PGM_ACTIVE → warten und wiederholen; ERR_DAQ_ACTIVE
+  bei der DAQ-Konfiguration → alte DAQ-Listen stoppen und wiederholen; ERR_ACCESS_LOCKED
+  mitten in der Sitzung → erneut per Seed & Key entsperren; ERR_MEMORY_OVERFLOW beim
+  Anlegen der DAQ-Listen → verständliche Meldung mit Listen/ODTs/Einträgen. Behobenes
+  steht im Log.
+- **Gangkorrektur der ECU-Uhr** (GET_DAQ_CLOCK) für lange DAQ-Messungen mit Zeitstempel.
+- **DAQ-Prioritäten**: schnellere DAQ-Listen bekommen die höhere Priorität.
+- **Inbetriebnahme-Prüfung** `doctor` (Konsole und `quickxcp-cli doctor`): A2L, ELF, Profil,
+  Busse, CONNECT, Seed & Key, Lese- und DAQ-Probe in einem Bericht mit ✓/⚠/✗ und Abhilfe –
+  erkennt u. a. falsche Stationsadresse, hängende Sitzung, nicht ladbare (32-Bit-)Seed&Key-
+  DLL, fehlendes ACK, A2L ohne `RASTER` (mit Profilzeilen) und Steuergeräte ohne DAQ.
+- CLI `read`/`params` (CCP): Seed & Key auch aus `SEED_KEY` der A2L wie in der Oberfläche.
+- Installer: `quickxcp-cli` steht im PATH des Benutzers (abwählbar, beim Deinstallieren entfernt).
+
+- **CCP ohne RASTER** in der A2L: nur Polling (wie CANape) – die geratenen Events des
+  eingebauten Profils gelten nicht mehr; Events eines eigenen Profils schon. Ein anderes
+  Profil wirkt sofort, ohne die A2L neu zu laden.
+- **CCP-DAQ**: vor dem ersten DAQ-Start sendet QuickXCP SET_S_STATUS (DAQ, RUN) – manche
+  Steuergeräte nehmen den Start sonst an, senden aber nichts.
+- **Neues Geräteprofil …** (Menü *Steuergerät*): Speicherkarte aus der Map-Datei, Events,
+  XCP-CAN-IDs; *Geräteprofil bearbeiten* öffnet es im Editor.
+- **`ccp events`** zeigt zusätzlich, welche DAQ-PIDs ankommen, welche CAN-IDs nur während
+  DAQ auftauchen und ob erst START_STOP_ALL sendet.
+- **Kanalstatistik**: nur Error-Frames im Nur-Lesen-Modus → Hinweis auf fehlendes ACK.
+- **CCP am Fahrzeug nachgebessert**: Seed & Key mit 32-Bit-DLL ohne Profileintrag
+  (Hilfsprozess liegt bei), je Ressource die DLL aus `SEED_KEY`; hängende Sitzung wird mit
+  DISCONNECT gelöst, nach einem Fehler beim Verbinden wird die Sitzung beendet; DAQ startet
+  Listen direkt, wenn das Steuergerät PREPARE ablehnt, und erklärt Ablehnungen; Konsole
+  `ccp events` ermittelt Event-Kanäle und Takte; Verbindungsdiagnose spricht CCP.
+- **CCP-Steuergeräte** (CCP 2.1, `IF_DATA ASAP1B_CCP` in der A2L): Verbinden mit
+  Stationsadresse, Messen per Polling und DAQ (feste DAQ-Listen), Schreiben mit Rücklesen,
+  Seed & Key über die DLL aus der A2L bzw. dem Profil (auch die CCP-Schnittstelle
+  `ASAP1A_CCP_ComputeKeyFromSeed`), Simulator und Kommandozeile ebenso.
+- **CONNECT-Antwort wird geprüft**: Ist sie keine gültige XCP-Antwort (MAX_CTO/MAX_DTO unter
+  8), meldet QuickXCP das statt „Verbunden“ – bei einem CCP-Steuergerät mit dem Hinweis
+  auf CCP. Bisher galt eine CCP-Antwort als Verbindung, danach schlug jedes Lesen fehl
+  („bytes must be in range(0, 256)“).
+- **XCP-CAN-IDs je Steuergerätetyp und Projekt**: IDs im Geräteprofil (`[xcp] master_id/
+  slave_id`) gelten jetzt vor der A2L, von Hand gesetzte IDs stehen im Projekt statt für
+  alle Projekte in der Sitzung (frühere werden einmal im Log genannt und nicht mehr
+  übernommen). Statusleiste und Verbindungsdiagnose nennen die Quelle der IDs.
+- **DLC 8 auf klassischem CAN** wieder als Standard (wie vor 0.2.2.2 und wie CANape);
+  kürzere Frames nur mit `short_frames = true` im Profil. Behebt fehlende Antworten auf
+  CONNECT bei Steuergeräten, die kurze Frames verwerfen.
+- **A2L ohne IF_DATA XCP** (typisch für CANape) wird geladen: Messgrößen und Umrechnungen
+  gelten, Verbindungsdaten kommen aus Profil bzw. Projekt. Schlägt das Laden einer A2L
+  fehl, bleibt nichts von der vorher geladenen A2L aktiv (bisher galten deren IDs und
+  Bitrate weiter).
+- **XCP-Bus frei wählbar, ohne dass Busse ihre Identität tauschen**: Welcher Bus der
+  XCP-Bus ist, steht als eigenes Merkmal im Projekt (`xcp = true` unter `[[bus]]`). Beim
+  Wechsel behält jeder Bus Nummer und ID – damit bleiben DBC-Zuordnung, Bussignal-Pfade
+  und die Hardware je Bus bei ihm, auch an anderen Arbeitsplätzen (bisher hätte dort der
+  neue XCP-Bus die Hardware des alten bekommen). Ältere Projekte: Bus 1 ist der XCP-Bus.
+- **Seed & Key**: ASAM-DLL (32 oder 64 Bit, 32 Bit über Hilfsprozess) oder Python-Plugin
+  im Geräteprofil; entsperrt nur CAL/PAG und DAQ, Meldung im Log. Der Simulator kann es.
+- **MAX_DLC_REQUIRED** aus der A2L wird ausgewertet (CAN FD: Auffüllen auf MAX_DLC);
+  XCP über CAN FD mit gültigen FD-Längen.
+- **XCP-CAN-IDs überschreibbar** (Statusleiste, *Steuergerät → XCP-CAN-IDs …*, CLI
+  `--master-id/--slave-id/--extended`), auch 29-Bit-IDs.
+- **A2L-Auswertung robuster**: `/include`-Dateien, XCP_ON_CAN mit eigenem PROTOCOL_LAYER/DAQ,
+  IF_DATA an Messgrößen werden übergangen, CAN_FD-Block; Fehlendes wird gemeldet und durch
+  Profilwerte ersetzt statt durch feste Standardwerte. `quickxcp-cli a2l … --struktur`.
+- **Diagnose bei „keine Antwort auf CONNECT“**: Ursachen im Log, Bitrate erkennen, Versuch
+  mit vertauschten IDs, Lösung mit einem Klick übernehmen.
+- **Befehlszeile im Log**: `read`, `write`, `vars`, `info`, rohe XCP-Kommandos, CAN-Frames –
+  über die laufende Sitzung, Schreiben nur mit Freigabe und in der Speicherkarte.
+- Lückenanalyse XCP 1.1–1.5: `docs/XCP_LUECKEN.md`.
+- **DAQ-Untersetzung (Prescaler)**: in *Rate [ms]* bei DAQ ein Vielfaches des Event-Takts
+  wählen (z. B. 10-ms-Event, jeder 10. Zyklus) – weniger Buslast ohne Polling; in der
+  Messseite `prescaler`, geprüft von `page`. Ohne Unterstützung im Steuergerät verwirft
+  QuickXCP die Zwischenwerte selbst.
+- **Konsole**: der Log-Bereich heißt jetzt so; ein Klick ins Log setzt den Cursor in die
+  Befehlszeile; neue Befehle `page`, `a2l --struktur [--offen]` und `license` wie in der CLI.
+- **Befehlszeile direkt im Log tippen** wie in einem Terminal; neue Befehle `watch`,
+  `check`, `wait`, `pause`, `mark`, `run` (Prüfabläufe aus Textdateien), `ids` und
+  `scan ids` (XCP-Steuergeräte am Bus finden, GET_SLAVE_ID).
+- **Meldungen des Steuergeräts** (EV_*/SERV_*) im Log, Neuverbinden nach Sitzungsende,
+  längeres Warten bei EV_CMD_PENDING; **DAQ-Überlast** wird erkannt und gemeldet
+  (Statusleiste, Plot, Aufzeichnung).
+- **Parametersätze** (*Kalibrierung*): DCM und CSV mit dem Steuergerät vergleichen, Auswahl
+  je Parameter, automatische Sicherung, Schreiben mit Rücklesen und Schreib-Log (nur RAM);
+  Werte aus dem Steuergerät als DCM/CSV speichern. CLI `params diff` / `params save`.
+- **Simulator-Szenarien** (*Steuergerät → Simulator-Szenario*, CLI `--sim-scenario`):
+  Timeouts, Fehlercodes, unbekannte Kommandos, fremder Master, Abbruch, Busfehler,
+  Seed & Key und Werteverläufe als TOML-Ablauf; sieben Beispiele mitgeliefert.
+- **A2L/ELF-Abgleich** (*Steuergerät*, CLI `a2lcheck`): MEASUREMENT und CHARACTERISTIC gegen
+  Adresse, Typ und Größe im ELF – übereinstimmend, abweichende Adresse, abweichender Typ,
+  nur in A2L, nur in ELF; als Dialog und im Log.
+- **A2L-Umrechnungen im Log genauer**: getrennt nach Faktor/Offset, 1:1 und Texttabellen,
+  dazu, wofür es keine Umrechnung gibt und warum. Bisher zählte eine RAT_FUNC mit Faktor 1
+  nirgends mit, daher „0 mit Faktor/Offset“. `SYMBOL_LINK` wird als ELF-Name genutzt.
+- **Speichern wie in einem Editor**: Projektdateien ändern sich nur bei *Projekt
+  speichern* (Strg+S) bzw. *Speichern unter*; ungespeichert = „•“ im Titel, beim
+  Schließen/Wechseln die Frage „Speichern / Verwerfen / Abbrechen“. Absturzschutz über
+  eine Wiederherstellungsdatei. *Werkzeuge → Projekt automatisch speichern* stellt das
+  bisherige Verhalten wieder her. Standard- und Demo-Projekt speichern weiter selbst.
+- **Busse im Projekt, Hardware am Arbeitsplatz**: Busname, Bitrate, CAN FD, mitlesen und
+  welcher Bus der XCP-Bus ist, stehen jetzt im Projekt (`[[bus]]`), die Hardware je Bus
+  in der Sitzung. Ein Kollege ordnet nur seine Hardware zu. Bestehende Sitzungen werden
+  beim ersten Start übernommen. Das Geräteprofil liefert `[can]` nur noch als Ersatz.
+- **Geräteprofil im Projekt**: *Steuergerät → Geräteprofil …*, das aktive Profil steht
+  immer in der Statusleiste.
+- **Neue Menüs**: Datei (Projekt, Projektdateien, Demo, Messseiten, Aufzeichnung),
+  Bearbeiten (Rückgängig, Suche), Ansicht (Bereiche, Messtabelle, Plot, Layout, Design,
+  Sprache, Vollbild), Messung (inkl. Schreiben freigeben), neu **Steuergerät** (Busse &
+  Datenbanken, Geräteprofil, ELF-Abgleich), Werkzeuge, Hilfe (mit Handbuch).
+- **Hauptleiste**: Statt Schnittstelle | Kanal | Bitrate ein Bus-Chip („3× CAN · VN1630A“,
+  orange mit ⚠, wenn Hardware fehlt; Klick öffnet Busse & Datenbanken) und rechts Symbolknöpfe
+  zum Ein-/Ausblenden von Variablen, Messtabellen, Plot, Konsole (Log) und CAN-Trace.
+- **Demo-Projekt** (*Datei → Demo-Projekt öffnen*, auch auf der Startseite) ersetzt
+  „Demo-ELF erzeugen“ und „Demo-DBC laden“.
+- **Titelzeile** nur noch „Projektname • — QuickXCP <Version>“.
+- **Projektwechsel** setzt Log, CAN-Trace, Plot und Messzustand zurück.
+- Entfallen: Übernahme alter Sitzungen (JSON) als Messseite; alte Dateien laden weiter
+  fehlerfrei. CAN FD ist jetzt eine Eigenschaft des Busses (nicht mehr im Menü).
+
+- **Schreiben nur mit Verbindung**: Der Schreiben-Knopf ist ohne Verbindung gesperrt;
+  Trennen, Verbindungsverlust und ein nicht passendes ELF sperren automatisch.
+- **Schneller zu den ersten Messwerten**: Der ELF-Abgleich läuft erst nach dem DAQ-Start,
+  mit Meldung im Log, Balken in der Statusleiste und Dauer im Ergebnis. Beim erneuten
+  Verbinden mit demselben ELF und derselben EPK genügt eine Kurzprüfung (Stichprobe).
+- **Laden sichtbar**: Beim Laden von ELF und A2L erscheinen sofort Meldung, Balken in der
+  Statusleiste und (A2L) Wartecursor.
+- **Papierkorb im Plot** deutlicher: mit Text, unten mittig im untersten Bereich über
+  der Zeitachse, deren Beschriftung frei bleibt.
+- Zahnrad *Busse & Datenbanken* bleibt beim Darüberfahren im Rahmen des Verbindungsblocks.
+- „n Variable(n) nicht im ELF“ erscheint je ELF und Seite nur einmal, nicht bei jedem
+  Seitenwechsel.
+- Zusatzkanal ohne angeschlossene Hardware: verständliche Meldung („Hardware nicht
+  angeschlossen – übersprungen“) statt Treiber-Fehlercode.
+- **Busse & Datenbanken**: neuer Dialog statt *Werkzeuge → CAN-Kanäle* und *Datei →
+  DBC-Dateien*. Busse mit Namen statt Nummern, Haken = mitlesen, XCP-Bus per Rechtsklick,
+  *Erkennen* findet Vector-Kanäle samt Bitrate, DBCs per Ziehen auf den Bus und
+  automatische Zuordnung über die gesehenen IDs. Erreichbar über das Zahnrad in der
+  Werkzeugleiste und im CAN-Trace.
+- **CAN-Trace**: Pause/Play als Symbol mit Leertaste, Ansicht „je Botschaft eine Zeile“
+  mit fett gedruckten und aufleuchtenden Änderungen, Spalte *Δt*, Busname statt Nummer,
+  aufklappbare Signale (Wert und Rohwert), Zoom mit Strg+Mausrad.
+- **Leertaste** hält den Bereich an, in den zuletzt geklickt wurde (Plot oder CAN-Trace).
+
+- **Englische Oberfläche**: *Ansicht → Sprache / Language* schaltet Menüs, Dialoge,
+  Tooltips und Meldungen auf Englisch um (wirkt nach einem Neustart). Die Kommandozeile
+  folgt dieser Wahl; `--lang en`/`--lang de` wählt die Sprache für einen Aufruf. Weitere
+  Sprachen lassen sich als eigene Sprachdatei ergänzen.
+- **Papierkorb im Plot**: nur noch ein kleines Symbol unten mittig über der Zeitachse,
+  mit durchgezogenem Rahmen; der Text erscheint erst, wenn die Kurve darüber ist.
+- **Cursorbox in jedem Plotbereich**: Mit gesetztem Cursor zeigt jeder Bereich seine
+  Kurven mit Werten (statt der Legende); t und Δt stehen einmal in der Box des gewählten
+  Bereichs. Die Zeilen aller Boxen lassen sich wie die Legende ziehen.
+- **Zeilengröße je Messtabelle**: Strg+Mausrad bzw. Strg+Plus/Minus ändert nur die
+  angewählte Tabelle; die Größe wird in der Messseite gemerkt.
+- **Ziehen in die große Anzeige** aus einer anderen Messtabelle verschiebt die Variable
+  (wie umgekehrt), statt sie zusätzlich anzulegen; mit Strg wird kopiert.
+- **Spaltenbreiten zittern nicht mehr**, wenn Tabellen niedrig untereinander stehen und
+  die Scrollleiste kommt und geht.
+- **Log läuft zuverlässig mit**: steht man unten, bleibt die neueste Zeile sichtbar –
+  auch wenn sich der Bereich danach noch ändert.
+- **Zoom bleibt nach Play**: Play übernimmt die gerade sichtbare Zeitbreite als
+  Zeitfenster – egal ob per Mausrad, Rechteck, Achse, +/− oder F gezoomt wurde, auch im
+  Live-Betrieb. Wer angehalten das Feld *Zeitfenster* ändert, behält diesen Wert.
+- **Leichter zu greifende Trenner**: Die Fugen zwischen den Bereichen bleiben 4 px
+  schmal, aber die ganze Fuge ist jetzt Zieh-Fläche (bisher nur 2 px in der Mitte).
+- **Maximieren mit offenem CAN-Trace**: Der Trace wird wie die anderen Bereiche
+  ausgeblendet, der maximierte Bereich nutzt die ganze Fläche. Der Trace selbst lässt
+  sich jetzt auch maximieren (Knopf in seiner Titelleiste oder Kürzel, wenn er
+  angewählt ist).
+- **Log-Schrift**: etwas kleiner (8 pt); mit Strg+Plus/Minus größer oder kleiner, wenn
+  das Log angewählt ist (wird gemerkt).
+- *Ansicht → Fenster und Layout* zeigt beim Variablenbaum das Kürzel Strg+B.
+- **Plotbereiche fluchten**: Übereinanderliegende Bereiche beginnen links an derselben
+  Stelle, auch wenn ihre Y-Achsen verschieden lange Zahlen zeigen.
+- **Menü *Ansicht* aufgeräumt**: oben Suchen und Variablenbaum, dann die Untermenüs
+  *Messtabelle* (Tabelle/Anzeige, Mini-Kurven, Zeilengröße, *Tabellen dieser Seite*),
+  *Plot* (Folgen, Cursor, Marker, Zeitfenster, Y-Achsen, Raster …) und *Markierte
+  Variablen*, darunter *Fenster und Layout*, *Dunkles Design* und *Schreiben freigeben*.
+- **Ruhigere Fugen**: einheitliche Abstände zwischen den Bereichen und ein gleich
+  breiter Rand außen herum, beides in der Farbe der aktiven Messseite (auch im dunklen Design);
+  der Reiter der Messseite geht nahtlos in diesen Rand über.
+- **Umbenennen per Titelklick**: Ein Klick daneben (auch auf die Titelleiste) beendet die
+  Bearbeitung sofort und übernimmt den Namen.
+- **Messtabellen anordnen**: Aus *als Reiter* geht es jetzt direkt zu *nebeneinander* oder
+  *untereinander* (bisher landeten die Tabellen teils wieder in Reitern).
+- **Cursorbox**: Über ihren Zeilen zeigt der Mauszeiger die Greifhand wie in der Legende.
+- **Hauptleiste auf schmalen Bildschirmen** (Laptop): Sie passt sich der Fensterbreite
+  an, statt Knöpfe hinter » zu verstecken – erst wird das Suchfeld schmaler, dann fallen
+  die Beschriftungen *Schnittstelle/Kanal/Bitrate* weg und lange Kanalnamen werden
+  gekürzt, zuletzt zeigen *Aufzeichnen* und *Schreiben freigeben* nur ihr Symbol
+  (Tooltip mit vollem Text) und der Messknopf heißt kurz *Messen (F9)*.
+- **Namen je Messtabelle**: Rechtsklick auf den Spaltenkopf → *Namen: Ganzer Pfad* oder
+  *Nur die Variable* (ohne Strukturpfad, bei Bedarf mit Index, z. B. `[1].speed`).
+- **Name und Wert immer im Bild**: auch in kleinen Tabellen und bei von Hand breit
+  gezogener Namensspalte; reicht der Platz nicht, teilen sich Name und Wert die Breite.
+  Die Minimaldarstellung passt die Spalten beim Einschalten neu ein.
+- **Entfernen** mit Entf oder Rücktaste.
+- **Plot**: Mit gesetztem Cursor lassen sich die Zeilen der Cursorbox wie die Legende
+  ziehen (anderer Bereich, Papierkorb) und per Rechtsklick bedienen.
+- **Aufgeräumte Menüs**: Rechtsklick auf Zeilen zeigt *Plot*, *Erfassung* (mit
+  Polling-Rate), *Wert* (Format und Umrechnung), *Verschieben/Kopieren in Tabelle*, *Entfernen* und
+  unten alles zur Tabelle; aktuelle Einstellungen sind abgehakt. Der Spaltenkopf zeigt die
+  Darstellung direkt, die Spaltenauswahl als Untermenü.
+- **Ruhigere Optik**: Bereiche, Kacheln, Legende und Statusleiste ohne Rahmenlinien,
+  Spaltenköpfe ohne Trennstriche; Tabelle/Anzeige als Symbole im Titel; Namen in der
+  großen Anzeige größer und kräftiger.
+- **Strg+Plus/Minus** wirkt auf das, was zuletzt angewählt war: in der Messtabelle
+  Schrift- und Zeilengröße, im Plot wie bisher die Y-Achsen.
+- **Plot**: Kurven per Legende umräumen – Eintrag auf einen anderen Bereich ziehen
+  verschiebt, auf den Papierkorb (erscheint beim Ziehen) nimmt ihn aus dem Plot;
+  Rechtsklick auf den Eintrag bietet dasselbe als Menü.
+- **Messtabellen umbenennen**: einfacher Klick auf den Titel (Name direkt in der Leiste
+  ändern), Doppelklick auf den Reiter. Rechtsklick auf Titel oder Reiter bietet Ansicht
+  (Tabelle/Anzeige), Darstellung und Anordnung.
+- **Messtabelle**: Spaltenbreiten passen sich selbst an (Name und Wert zuerst), lange
+  Namen werden vorne gekürzt, die Variable selbst bleibt lesbar. Je Tabelle
+  *Minimaldarstellung* (nur Variable und Wert) und Spaltenköpfe ein-/ausblendbar,
+  Mini-Kurven im Rechtsklick-Menü. Ausgegraute Zeilen haben wieder ein Kontextmenü und
+  lassen sich entfernen.
+
+- **Bussignale aus DBC-Dateien und CAN-Trace**: DBC laden (*Datei*), dem Projekt
+  zugeordnet; Signale erscheinen in Variablenbaum und Strg+P neben den ELF-Variablen
+  (Kennzeichen „Bus“) und laufen in Tabelle, Plot, Mini-Kurven und Aufzeichnung mit
+  (Pfad `can:Botschaft.Signal`, nur lesbar, Zykluszeit und gemessene Rate, grau bei
+  Timeout). CAN-Trace-Bereich (Strg+Umschalt+B) mit Filter, Pause und Export als ASC/BLF.
+  CAN FD optional (*Werkzeuge*). Mitgelesen auf dem XCP-Kanal, ohne zu senden.
+  Simulator sendet Beispielbotschaften (*Datei → Demo-DBC laden*). CLI: `page --dbc`,
+  `vars --dbc`. Neue Abhängigkeit: cantools (MIT).
+- **Mehrere CAN-Kanäle**: *Werkzeuge → CAN-Kanäle (Mitlesen)* (heute *Busse &
+  Datenbanken*) richtet bis zu 7 weitere
+  Kanäle neben dem XCP-Kanal ein (oder `[[bus]]` im Geräteprofil). Sie werden beim
+  Verbinden nur lesend geöffnet (Vector, PCAN, Kvaser: kein ACK), DBCs werden einem Kanal
+  zugeordnet (Abfrage beim Laden, ändern unter *Datei → DBC-Dateien*). Trace mit
+  Kanalfilter, Buslast je Kanal im Tooltip, alle Kanäle auf derselben Zeitbasis wie XCP.
+- **Projekt speichern unter** übernimmt jetzt alle Einstellungen der Seiten (mehrere
+  Messtabellen, Anordnung, Ansicht).
+
+- **Vector-Kanalauswahl**: kurze Namen („VN1630A · CH4“, „App CAN1 → VN1630A CH1“),
+  Liste so breit wie der längste Eintrag, Trennlinie zwischen direkten und App-Kanälen,
+  voller Name als Tooltip. Nicht zugeordnete App-Kanäle sind ausgegraut; ist trotzdem einer
+  gewählt (Profil, Sitzung), weicht QuickXCP auf den direkten Kanal aus statt mit
+  „xlGetApplConfig failed“ abzubrechen.
+- **Mini-Kurven**: Y-Skala robust gegen einzelne Ausreißer, Mindestspanne gegen
+  aufgeblasenes Rauschen, konstanter Wert mittig. Mit A2L-Umrechnung rechnet der Verlauf
+  mit dem physikalischen Wert statt mit dem Anzeigetext.
+- **Pfade mit `@datei`**: `name@datei.c.member`, `name@src/datei.c` und ein unnötiges
+  `@datei` bei eindeutigem Namen werden aufgelöst (bisher „nicht im ELF“).
+  `quickxcp-cli page --write` schreibt die kanonische Schreibweise zurück. Skill
+  „messseite-aus-testplan“: Pfade wie von `vars` ausgegeben, Prüfung mit `page --write`
+  ist Pflicht, ungeprüfte Seiten werden gekennzeichnet.
+- **DAQ bricht nicht mehr wegen einer Zeile ab**: Strukturen/Arrays einer importierten
+  Seite werden beim Laden in Elemente aufgelöst (wie `page --write`, max. 64). Was trotzdem
+  nicht per DAQ geht, wird auf Polling gestellt und in Log und Zeile (⚠) gemeldet; der
+  Rest läuft per DAQ.
+- **Detail-Log**: harmlose Hinweise (z. B. optionale DAQ-Befehle, die das Steuergerät
+  nicht kennt) nicht mehr im normalen Log, sondern als eine zusammengefasste Zeile in
+  `logs\detail.log`; im Log-Bereich mit *Werkzeuge → Details im Log anzeigen*.
+- **Farben der Messseiten**: neue, kopierte und importierte Seiten bekommen eine freie
+  Palettenfarbe; eine schon vergebene mitgebrachte Farbe wird ersetzt.
+- **ELF-Abgleich**: nach dem Build gepatchte Sektionen (Prolog, Epilog, Prüfsummen;
+  Muster im Geräteprofil) gelten als erwartet abweichend und werden nicht mehr geprüft.
+  Neu: **EPK-Prüfung** aus der A2L („EPK gleich/abweichend“). Behoben: `//` in
+  A2L-Strings wurde als Kommentar gelesen.
+- **Regex-Suche** für Variablen: Schalter **.\*** im Suchfeld oder `/` am Anfang,
+  im vollen Pfad (Member, Index, `@datei`), Trefferzahl „500 von …“, ungültiger Ausdruck
+  rot mit Tooltip. Kommandozeile: `quickxcp-cli vars app.elf --regex "…"`.
+- **Taskleiste**: kein zweites Symbol mehr neben dem angehefteten. Prozess und
+  Verknüpfungen tragen dieselbe feste App-Kennung (AppUserModelID); vorhandene
+  Verknüpfungen werden beim Start nachgezogen.
+- **Tastenkürzel für die Layout-Vorlagen**: Alt+1 … Alt+4 (*Ansicht → Fenster und
+  Layout*, Rechtsklick auf eine Titelleiste, Befehlssuche Strg+P).
+- **Steuergerät-Neustart erkennen**: nach dem Wiederverbinden unterscheidet QuickXCP
+  Neustart und Busunterbrechung und meldet „Steuergerät neu gestartet – letzter Befehl: …“;
+  die letzten 50 XCP-Kommandos landen in `logs\reset_*.txt`. Der ELF-Abgleich wird danach
+  nicht sofort wiederholt.
+- **Lesen nur innerhalb der Speicherkarte**: Variablen außerhalb der Bereiche des
+  Geräteprofils werden nicht gelesen (weder Polling noch DAQ), die Zeile wird markiert.
+- **ELF-Abgleich in kleinen Blöcken** (Standard 4 KB, 2 ms Pause; bisher 64 KB am Stück),
+  Blockgröße, Pause und Ein/Aus im Geräteprofil unter `[fwcheck]`.
+- **Beta-Ablauf und Lizenzdatei**: Beta-Versionen laufen 90 Tage nach dem Build ab
+  (Hinweis ab 14 Tage vorher); danach sind Verbinden, Messen, Aufzeichnen und Schreiben
+  gesperrt, Ansehen und Updates bleiben frei. Lizenzdateien (`*.qxlic`, Ed25519-Signatur,
+  ohne Server) unter *Hilfe → Lizenz …* oder `quickxcp-cli license --install`. Die
+  Lizenzbedingungen sind beim ersten Start und nach Textänderungen zu bestätigen
+  (`LIZENZ.txt`, derzeit Platzhalter). Editionen sind vorbereitet, alle Funktionen frei.
+- **Mehrere Messtabellen je Seite**: eigene Bereiche mit Titel, anlegen mit
+  Strg+Umschalt+T, umbenennen, löschen (mit Rückfrage), Variablen per Ziehen verschieben
+  (Strg = kopieren). Gemessen werden alle Tabellen der Seite, jede Variable einmal. Je
+  Tabelle eigener Umschalter Tabelle/Anzeige; Rückgängig für alle Tabellenaktionen.
+  Neue Tabellen liegen nebeneinander; umschaltbar auf untereinander oder Reiter.
+  Dateiformat: `[[table]]` im Kopf, `table`/`also` je Signal; alte Seiten laden als eine
+  Tabelle. `quickxcp-cli page` prüft die Tabellenverweise; der Skill kann nach Rolle
+  aufteilen.
 
 ### 0.2.2
 
