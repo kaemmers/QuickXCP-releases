@@ -2214,6 +2214,9 @@ eingeschränkten Modus dem Ordner vertrauen); 0.4.0 läuft 90 Tage nach dem Bau 
   die Messung jetzt auch, wenn der Fokus in der Trefferliste oder im Suchfeld steht.
   Bisher sprang das erste Esc zurück ins Suchfeld und das zweite leerte die Suche – erst
   das dritte und vierte stoppten. Ohne Messung bleibt Esc dort Navigation.
+- **Statusspalte mit Obergrenze:** Eine lange Meldung (z. B. „nicht geöffnet: PEAK-Adapter
+  nicht angeschlossen …“) macht die Schublade nicht mehr fast fensterbreit; sie wird gekürzt,
+  ganz steht sie im Tooltip.
 - **Simuliert wird nur, wo „Simulator“ steht:** Lief der XCP-Bus auf dem Simulator, zeigten
   bisher alle Mitlese-Busse simulierte Botschaften – auch ein Bus mit PEAK oder Vector ohne
   angesteckten Adapter. Jetzt öffnet ein solcher Bus seine echte Hardware.
