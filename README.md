@@ -2202,6 +2202,20 @@ selbst kommen nicht ins Paket.
 
 ## 17. Änderungshistorie
 
+### 0.4.1
+
+**Beim Update von 0.4.0 beachten:** nichts Besonderes – Projektformat 4 bleibt, Projekte
+lassen sich zwischen 0.4.0 und 0.4.1 hin und her öffnen; 0.4.1 läuft 90 Tage nach dem Bau ab.
+
+- **Behoben:** Kurze Eingaben als Karte im Fenster (z. B. Messseite oder Messtabelle
+  umbenennen) nahmen unter Windows keine Buchstaben an; Esc, Enter und Tab wirkten weiter.
+- **Behoben:** Plot › Rechtsklick › *Weitere Plot-Einstellungen* › *Exportieren …* öffnete
+  keinen Dialog. Jetzt öffnet der Export für den Bereich unter der Maus.
+- **Behoben:** *Neues Projekt* zeigt ELF- und A2L-Pfad einheitlich mit Backslash.
+- **Behoben:** *Busse & Datenbanken*: Die Bitrate des Simulator-Busses ist sichtbar gesperrt
+  (grau, Tooltip „Simulator: Bitrate aus der A2L“) und verspricht keinen Klick mehr.
+- **Geändert:** Der grüne Messpunkt auf dem Taskleistensymbol ist kleiner und sitzt in der Ecke.
+
 ### 0.4.0
 
 **Beim Update von 0.3.0 beachten:** vorher `%APPDATA%\QuickXCP` und die Projektordner sichern;
@@ -2214,9 +2228,6 @@ eingeschränkten Modus dem Ordner vertrauen); 0.4.0 läuft 90 Tage nach dem Bau 
   die Messung jetzt auch, wenn der Fokus in der Trefferliste oder im Suchfeld steht.
   Bisher sprang das erste Esc zurück ins Suchfeld und das zweite leerte die Suche – erst
   das dritte und vierte stoppten. Ohne Messung bleibt Esc dort Navigation.
-- **Statusspalte mit Obergrenze:** Eine lange Meldung (z. B. „nicht geöffnet: PEAK-Adapter
-  nicht angeschlossen …“) macht die Schublade nicht mehr fast fensterbreit; sie wird gekürzt,
-  ganz steht sie im Tooltip.
 - **Simuliert wird nur, wo „Simulator“ steht:** Lief der XCP-Bus auf dem Simulator, zeigten
   bisher alle Mitlese-Busse simulierte Botschaften – auch ein Bus mit PEAK oder Vector ohne
   angesteckten Adapter. Jetzt öffnet ein solcher Bus seine echte Hardware.
