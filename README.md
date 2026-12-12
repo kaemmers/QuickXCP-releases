@@ -39,13 +39,13 @@ anzulegen und keine A2L zu pflegen: Variable suchen, auf die Messseite ziehen, *
 | **Messen** | ein Knopf: **F9** verbindet und misst, **2× Esc** stoppt. Polling (Rate je Variable) und **Dynamic DAQ** (Events aus der A2L, bis 1 ms). Automatisches Wiederverbinden nach Steuergeräte-Neustart. |
 | **Anzeige** | Messtabelle mit erreichter Rate und Mini-Kurven, alternativ große **Anzeige-Kacheln**; Dezimal/Hex/Binär; physikalische Werte, Einheiten und Texttabellen aus der A2L. |
 | **Bussignale** | Signale aus **DBC-Dateien** stehen neben den ELF-Variablen in Suche, Tabelle, Plot und Aufzeichnung (`can:Botschaft.Signal`); **CAN-Trace** mit Filter und Export als Vector-ASC/BLF. Mitgelesen auf dem XCP-Kanal und bis zu 7 **weiteren CAN-Kanälen** (nur lesen), DBC je Kanal. Auch **ganz ohne Steuergerät** nutzbar (Projekt ohne XCP-Bus; antwortet das Steuergerät nicht, läuft die Messung mitlesend weiter). |
-| **Plot** | bis zu 9 Plotbereiche (P1–P9, einzeln ausblendbar) mit gemeinsamer Zeitachse, Zoom, zwei Cursor mit Δt/Δy, Marker, ganze Messung im Speicher. |
+| **Plot** | bis zu 9 Plotbereiche (P1–P9, einzeln ausblendbar) mit gemeinsamer Zeitachse, Zoom, zwei Cursor mit Δt/Δy und Statistik dazwischen, Stufenspur, Marker mit Text, ganze Messung im Speicher. |
 | **Aufzeichnung** | MDF4 (`.mf4`, in CANape/asammdf lesbar) oder CSV; eigene und fremde Aufzeichnungen wieder anzeigen. |
-| **Schreiben** | Parameter im RAM schreiben – standardmäßig gesperrt, mit Prüfung gegen die Speicherkarte, Rücklesen und Schreib-Log. Flash und Peripherie werden nie beschrieben. |
-| **Organisation** | **Projekte** mit mehreren **Messseiten** (farbige Reiter), eine Datei pro Seite, Git-tauglich; Seiten im- und exportierbar. |
+| **Schreiben** | Parameter im RAM schreiben – standardmäßig gesperrt, mit Prüfung gegen die Speicherkarte, Rücklesen, Haltecheck und Schreib-Log. Flash und Peripherie werden nie beschrieben. |
+| **Organisation** | **Projekte** mit mehreren **Messseiten** (farbige Reiter), eine Datei pro Seite, Git-tauglich; alle Seiten in einer Liste (suchen, ausblenden, gruppieren), Kopie speichern und Seite aus Datei hinzufügen, Beschreibung, Schutz und *Geändert am* (mit Git-Stand) je Seite; Versionsangaben (Software-Stand beim Verbinden geprüft, im Kopf der Aufzeichnung). |
 | **Sicherheit** | ELF/Firmware-Abgleich per Prüfsumme, Warnung bei anderem XCP-Master auf dem Bus, Warnung ab 60 % Buslast. |
-| **Werkzeuge** | **VS-Code-Erweiterung** (messen, Live-Werte und Plots direkt im C-Code), **Claude-Skills** (Messseite erstellen, Messung auswerten, XCP-Fehlersuche), Kommandozeile. |
-| **Bedienung** | helles/dunkles Design, frei andockbare Bereiche mit Layout-Vorlagen, Befehlssuche (Strg+P), Rückgängig für die Messseite, automatische Updates. |
+| **Anbindung** | **VS-Code-Erweiterung** (messen, Live-Werte und Plots direkt im C-Code), **Claude-Skills** (u. a. Messseite erstellen, Messung auswerten, XCP-Fehlersuche, siehe Kapitel 13), Kommandozeile. |
+| **Bedienung** | Einstellungen auf einer Seite (Strg+,), Erklärungen `[?]` im Log mit Ursache und Abhilfe, helles/dunkles Design, frei andockbare Bereiche mit Layout-Vorlagen, Befehlssuche (Strg+P), Rückgängig für die Messseite, automatische Updates. |
 
 ### Unterstützte XCP- und CCP-Funktionen
 
@@ -110,12 +110,12 @@ Die ausführliche Bewertung mit Nutzen und geplanter Reihenfolge steht im Quellc
 ### Updates
 
 QuickXCP prüft beim Start, ob es eine neue Version gibt (abschaltbar unter
-*Hilfe → Beim Start nach Updates suchen*; von Hand: *Hilfe → Nach Updates suchen …*).
+*Datei → Einstellungen …*; von Hand: *Hilfe → Nach Updates suchen …*).
 Ein Update lädt den Installer, prüft dessen SHA-256-Prüfsumme, installiert still und
 startet QuickXCP neu. Profile, Projekte, Einstellungen und der Ordner `vector\` bleiben
 erhalten; die VS-Code-Erweiterung wird mit aktualisiert.
 
-**Testversionen** (*Hilfe → Testversionen erhalten*, Standard aus): Eingeschaltet bietet der
+**Testversionen** (*Datei → Einstellungen … → Testversionen erhalten*, Standard aus): Eingeschaltet bietet der
 Updater zusätzlich Testbuilds an (vierstellige Nummern wie 0.3.0.1) – immer die neuere aus
 fertiger Version und Testversion; der Hinweis nennt sie „Testversion“. Testversionen sind
 weniger erprobt und laufen wie alle 0.x-Versionen nach einiger Zeit ab. Wer auf einer
@@ -178,15 +178,14 @@ Lizenzbedingungen* oder in `LIZENZ.txt` im Programmordner.
 
 **Mit Steuergerät:**
 
-Die Checkliste **Erste Messung** auf der Startseite und danach als Leiste über der
-Messtabelle führt durch diese Schritte: **ELF · A2L (optional) · Hardware · Variablen · Messen (F9)**.
+Die Checkliste **Erste Messung** auf der Startseite führt durch diese Schritte: **ELF · A2L (optional) · Hardware · Variablen · Messen (F9)**.
 Erledigte Punkte tragen einen Haken (aus dem echten Zustand), der nächste offene ist farbig
 hervorgehoben – auf der Startseite ist *ELF* dabei nur markiert, weil „ELF öffnen …“ als
 Hauptknopf direkt darüber steht;
 ein Klick öffnet den passenden Dialog (bei *A2L* mit einer gefundenen A2L vorgewählt,
-*Variablen* öffnet die Suche Strg+P, *Messen* startet wie F9). Die Leiste verschwindet,
-sobald alles erledigt ist; ✕ blendet sie bis zum nächsten Projekt aus. Im Demo-Projekt
-erscheint sie nicht. Legt das Geräteprofil CAN-IDs und Bitrate fest, gilt *A2L* als erledigt.
+*Variablen* öffnet die Suche Strg+P, *Messen* startet wie F9). Sie verschwindet,
+sobald alles erledigt ist; im Demo-Projekt erscheint sie nicht. Eine leere Messtabelle nennt
+den nächsten Schritt, solange er fehlt (noch kein ELF, noch keine Hardware für den Bus). Legt das Geräteprofil CAN-IDs und Bitrate fest, gilt *A2L* als erledigt.
 
 Wer gleich ein eigenes Projekt möchte, beginnt mit *Datei → Neues Projekt …* (Strg+N, siehe
 [Projekt anlegen](#5-projekt-anlegen)) und wählt ELF und A2L dort; sonst geht es im
@@ -342,7 +341,7 @@ kind = "flash"
 | | `seed_key_call` | Aufrufkonvention der DLL: `cdecl` (Standard) oder `stdcall` |
 | `[[memory]]` | `name`, `start`, `size`, `kind` | Speicherbereiche aus Map-Datei/Linker-Skript |
 | `[fwcheck]` | `expected_diff` | Sektionen, die nach dem Build gepatcht werden (Platzhalter `*`, Groß/klein egal); Standard `["*prolog*", "*epilog*", "*chksum*", "*checksum*", "*_crc*"]` |
-| | `enabled` | ELF-Abgleich automatisch beim Verbinden (Standard `true`; von Hand über *Werkzeuge* geht er immer) |
+| | `enabled` | ELF-Abgleich automatisch beim Verbinden (Standard `true`; von Hand über *Steuergerät → ELF mit Steuergerät abgleichen* geht er immer) |
 | | `block_size` | Byte je BUILD_CHECKSUM (Standard `0x1000`, erlaubt `0x100` … `0x1000000`) |
 | | `pause_ms` | Pause zwischen zwei Blöcken (Standard `2`, 0 … 1000) |
 
@@ -404,12 +403,12 @@ eigenes Projekt arbeitet QuickXCP im Standardprojekt unter `%APPDATA%\QuickXCP\P
 
 **Speichern:** Die Projektdateien ändern sich nur bei *Projekt speichern* (Strg+S) bzw.
 *Projekt speichern unter …* (Strg+Umschalt+S). Ungespeicherte Änderungen zeigt ein **•**
-im Titel („MeinProjekt • — QuickXCP“). Beim Schließen, beim Wechsel des Projekts und bei
+im Titel („MeinProjekt • — QuickXCP“), dazu ein Punkt hinter dem Namen jeder geänderten Messseite im Reiter. Beim Schließen, beim Wechsel des Projekts und bei
 *Neues Projekt*/*Projekt öffnen* fragt QuickXCP „Speichern / Verwerfen / Abbrechen“. Die
 Anordnung der Bereiche und das Plot-Zeitfenster werden mitgespeichert, zählen aber nicht
 als Änderung. Stürzt QuickXCP ab, bietet der nächste Start die ungespeicherten Änderungen
-zur Wiederherstellung an. Wer es wie früher möchte: *Werkzeuge → Projekt automatisch
-speichern* (gilt für diesen Arbeitsplatz). Das **Standardprojekt** speichert immer
+zur Wiederherstellung an. Wer es wie früher möchte: *Datei → Einstellungen … → Projekt
+automatisch speichern* (gilt für diesen Arbeitsplatz). Das **Standardprojekt** speichert immer
 automatisch, das **Demo-Projekt** wird bei jedem Öffnen neu erzeugt – beide haben keinen
 selbst gewählten Ort, eine Nachfrage wäre dort nur lästig. Aus dem Standardprojekt wird mit *Projekt speichern
 unter …* ein eigenes Projekt; das Standardprojekt ist danach leer. Woran man gerade arbeitet, zeigt die Statusleiste rechts:
@@ -455,7 +454,9 @@ relativen Pfade auf jedem Rechner. Jede Seite ist eine eigene Datei – legen zw
 Kollegen gleichzeitig Seiten an, gibt es keinen Merge-Konflikt. Dateien werden nur
 geschrieben, wenn sich ihr Inhalt ändert. Persönliches steht nicht im Projekt, sondern
 am Arbeitsplatz (`session.json`): **welche Hardware zu welchem Bus gehört** (über die
-Bus-ID bzw. den Busnamen), Design, Fenster, Spaltenbreiten. Öffnet ein Kollege das
+Bus-ID bzw. den Busnamen), Design, Fenster, Spaltenbreiten und die zuletzt aktive
+Messseite je Projekt – jedes Projekt öffnet wieder dort (ein Seitenwechsel ist keine
+Änderung am Projekt). Öffnet ein Kollege das
 Projekt, sieht er die Busse mit ihren Namen und ordnet nur seine Hardware zu – fehlt
 sie, ist der Bus-Chip orange und der Bus im Dialog mit *Hardware wählen* markiert.
 
@@ -581,6 +582,41 @@ Aufzeichnung. In der Aufzeichnung ist das nicht von einer Steuergeräte-Überlas
 unterscheiden; das Log nennt die Ursache. Abhilfe: weniger Signale im Plot oder auf
 schnellen Events.
 
+### Versionsangaben
+
+Damit jede Aufzeichnung sagt, mit welchem Software-Stand gemessen wurde, nennt das Projekt
+die Variablen, die den Stand enthalten: *Datei → Projektdateien → Versionsangaben …* – je Zeile eine
+**Bezeichnung** (z. B. „SW-Version“, „Commit“) und eine **Variable** aus dem ELF (z. B. ein
+Versionsstring oder `fw_git_hash`; beim Tippen schlägt QuickXCP Variablen vor).
+
+- **Beim Verbinden** liest QuickXCP jede Variable einmal: Zeichenketten als Text, Zahlen als
+  Zahl, andere Bytes hexadezimal (höchstens 64 Byte). Das Ergebnis steht im Log
+  („Version SW-Version: 1.4.2“) und kurz in der Statusleiste; der Dialog zeigt den zuletzt
+  gelesenen Wert.
+- **Abgleich mit dem ELF**: Steht der Wert auch im ELF (initialisierte Variable oder
+  Konstante), vergleicht QuickXCP. Weicht er ab, meldet das Log „⚠ … Steuergerät hat einen
+  anderen Stand als das ELF“ – Adressen und Typen des ELF passen dann womöglich nicht.
+  Eine fehlende oder nicht lesbare Variable ist nur ein Hinweis („Versionsangabe „Commit“:
+  fw_git_hash fehlt im ELF“); die Messung läuft weiter.
+- **Aufzeichnung**: Die gelesenen Werte stehen im Kopf jeder Aufzeichnung („SW-Version:
+  1.4.2“, MF4 zusätzlich als `common_properties`, CSV als `#`-Zeile). In der CSV nur, wenn
+  sie beim Start der Aufzeichnung schon gelesen sind (Aufzeichnung gleich beim Verbinden
+  gestartet: CSV ohne Versionsangaben); MF4 trägt sie nach.
+- Gespeichert wird die Liste im Projekt (`[[version]]` in der `.qxp`, Format 5; QuickXCP 0.4.0
+  und 0.4.1 warnen bei solchen Projekten aus 0.4.2).
+
+**Tipp – Commit-Hash ins ELF bauen:** Ein Build-Schritt erzeugt eine `version.c`, z. B.
+
+```c
+/* von der Build-Umgebung erzeugt: git describe --always --dirty --abbrev=12 */
+const char fw_git_hash[24] __attribute__((used)) = "a1b2c3d4e5f6-dirty";
+```
+
+`__attribute__((used))` verhindert, dass der Linker die unbenutzte Konstante entfernt; 24 Byte
+fassen 12 Zeichen Hash, „-dirty“ und das Ende-Zeichen. Dann
+in den Versionsangaben „Commit“ → `fw_git_hash` eintragen: QuickXCP vergleicht den Hash im
+Steuergerät mit dem im ELF.
+
 ### Konsole (Log mit Befehlszeile)
 
 Der Bereich **Konsole** zeigt das Log; seine letzte Zeile (hinter `»`) ist eine
@@ -609,7 +645,7 @@ Befehlszeile. Rechtsklick ins Log: *Kopieren*, *Alles markieren*, *Zeilenumbruch
 | `watch g_counter g_motor.speed 100ms` | Werte laufend in der Zeile über der Eingabe zeigen, ohne Messtabelle; `watch` listet, `unwatch g_counter` bzw. `unwatch all` beendet |
 | `check g_state==2`, `check g_motor.speed>1000` | einmal lesen und vergleichen (`==`, `!=`, `<`, `<=`, `>`, `>=`; Enum-Namen wie `ST_RUN` erlaubt) |
 | `wait g_state==2 5s` | warten, bis die Bedingung gilt (Zeitlimit, Standard 10 s) |
-| `mark Ventil auf` | Marker in Plot und Aufzeichnung, Text an der Linie und im Log |
+| `mark Ventil auf` | Marker mit Text in Plot und Aufzeichnung (ohne Textfeld), Text an der Linie und im Log |
 | `pause 500ms` | im Ablauf warten |
 | `run pruefung.txt` | Ablauf ausführen (Pfad relativ zum Projektordner); `stop` bricht ab |
 | `ids 7F0 7F1`, `ids 18DA00F1 18DAF100 x`, `ids a2l` | XCP-CAN-IDs für dieses Projekt setzen bzw. zurück auf Profil/A2L (nur getrennt) |
@@ -808,11 +844,12 @@ ganz zu sehen** sind (mindestens 700 px; braucht der Inhalt mehr, z. B. ein lang
 *Erkennen*, wird sie breiter), höchstens so breit, dass rechts 560 px für Messtabelle und Plot
 bleiben. Die **rechte Kante** ist ein Griff: Ziehen ändert die Breite (mindestens 440 px),
 QuickXCP merkt sie sich am Arbeitsplatz, auch über einen Neustart; **Doppelklick** auf den
-Griff holt die Standardbreite zurück. In einem schmalen Fenster füllt sie den Arbeitsbereich
-(„← Zurück zur Messung“). Der Bus-Chip ist
+Griff holt die Standardbreite zurück. Ist daneben zu wenig Platz (schmales Fenster, viele
+Bereiche nebeneinander), liegt sie in ihrer Breite über der Messseite – mit Griff und
+„← Zurück zur Messung“; das Fenster wird nie breiter. Der Bus-Chip ist
 umrandet, solange sie offen ist; derselbe Klick, **Esc**, × oder **Strg+B** (zeigt dann den
 Baum) schließen sie. Jede Änderung gilt **sofort**, ein OK gibt es nicht; **Strg+Z** nimmt sie
-zurück, solange der Fokus in der Schublade liegt. Während einer Messung gelten Hardware und
+zurück – auch nach einem Klick in die Messseite, bis dort etwas geändert wird. Während einer Messung gelten Hardware und
 Bitrate ab dem **nächsten Messen**: der geänderte Wert trägt einen Punkt in der Akzentfarbe,
 der Tooltip nennt den Wert, mit dem noch gemessen wird. Busse und DBCs lassen sich erst nach
 dem Stopp entfernen. Die Schublade gehört nicht zur Anordnung: nach Seitenwechsel, Layout-
@@ -953,9 +990,23 @@ erscheint ein Warndreieck und das Feld wird orange, ab 80 % rot. Ein Klick auf d
 oben, Error-Frames nur, wenn welche gezählt wurden. Esc oder ein Klick daneben schließt die
 Liste. Der Tooltip nennt ebenfalls jeden Kanal mit Last, Frames und Error-Frames.
 Warnungen der übrigen Statusleistenfelder (CAN-IDs, Profil, Beta-Ablauf) sehen genauso aus:
-orange hinterlegt mit Warndreieck. Warnungen und Fehler aus dem Log stehen 15 s in der
-Statusleiste; normale Meldungen ersetzen sie in dieser Zeit nicht, nur eine neuere Warnung
-(laufend wiederkehrende wie die DAQ-Überlast lassen die Messzeile durch, Trennen räumt auf).
+orange hinterlegt mit Warndreieck.
+
+**Wo welche Meldung steht**:
+
+- **Log** = Protokoll: alles, was später noch zählt (Vorgang fertig oder gescheitert,
+  Warnung, Fehler), mit Uhrzeit.
+- **Statusleiste links** = letzte Meldung, im selben Wortlaut wie im Log (zu lange Zeilen
+  enden mit „…“). Warnungen und Fehler stehen 15 s in Warnfarbe, Ergebnisse (grün im Log,
+  z. B. „Projekt gespeichert“, „Verbunden“) 5 s; normale Meldungen ersetzen eine Warnung in
+  dieser Zeit nicht, nur eine neuere Warnung (laufend wiederkehrende wie die DAQ-Überlast
+  lassen die Messzeile durch, Trennen räumt auf). Kurze Rückmeldungen auf eine Bedienung
+  („P3 ist leer“, „Rückgängig: …“) stehen nur hier, wenige Sekunden, nicht im Log.
+  Kommen mehrere Meldungen kurz nacheinander (beim Verbinden „Verbunden“, „DAQ gestartet“,
+  „ELF passt …“), steht jede mindestens 1 s, die nächste folgt der Reihe nach.
+  Während der Messung erscheint dazwischen die Messzeile „Verbunden | DAQ läuft …“.
+- **Statusleiste rechts** = Zustand (Verbindung, Empfang, Buslast, CAN-IDs, Profil), im
+  Warnfall orange mit Warndreieck.
 
 #### Messen ohne Steuergerät
 
@@ -989,7 +1040,7 @@ Drei Werkzeuge, die nichts senden, liefern Rohdaten zum Weitergeben:
 
 1. **Beim Messen** schreibt QuickXCP 3 s nach dem Verbinden und danach alle 30 s eine
    Kanalstatistik ins Detail-Log (`%APPDATA%\QuickXCP\logs\detail.log`; grau im Log mit
-   *Werkzeuge → Details im Log anzeigen*). Bleibt ein Mitlese-Kanal nach 3 s ohne
+   *Datei → Einstellungen … → Debug-Meldungen im Log anzeigen*). Bleibt ein Mitlese-Kanal nach 3 s ohne
    Verkehr, steht eine Warnung mit Befund im Log. Empfangsfehler des Treibers werden
    gezählt und gemeldet statt verschluckt.
 2. **Befehl `bus`** in der Konsole (verbunden): je Kanal Frames, Error-Frames, IDs mit
@@ -1095,7 +1146,8 @@ und mit „Angehalten“ beschriftet (Klick oder Leertaste: weiter).
   vorigen Treffer, die Liste zeigt die Frames um ihn herum.
 - **Tastatur**: **Strg+5** springt in die Liste, **Strg+L** in den Filter (dort führt **Strg+F** in die Trace-Suche, nicht in die Variablensuche), **Enter** übernimmt
   Signal bzw. Botschaft der markierten Zeile in die aktive Messtabelle, **Strg+C** kopiert die
-  markierten Zeilen als Text (sichtbare Spalten, mit Tabulatoren; mehrere untereinander). Ansicht, Zeitbasis,
+  markierten Zeilen als Text (sichtbare Spalten, mit Tabulatoren; mehrere untereinander),
+  **Strg+Umschalt+C** setzt von Hand gezogene Spaltenbreiten zurück (wie in der Messtabelle). Ansicht, Zeitbasis,
   Hervorhebung, Leeren und Export gibt es auch in der Befehlspalette (**Strg+P**, „CAN-Trace“).
 - **J1939**: Botschaften, die die DBC als J1939 kennzeichnet, werden über die PGN
   zugeordnet – auch wenn Priorität oder Source Address am Fahrzeug abweichen („Name
@@ -1156,35 +1208,45 @@ fremden Botschaften an – dann bleiben Trace und Bussignale leer.
   zwischen *Standard* (zum Messen: Variable, Wert, Erfassung, Rate, Plot), *Minimal* (nur
   Variable und Wert), *Parametrieren* (Variable, Wert, Neuer Wert) und der *Anzeige*
   (große Kacheln) um; ein Satz-Symbol holt die Tabelle auch aus der Anzeige zurück. Das
-  geht auch mit Rechtsklick auf den Spaltenkopf (oder in der Tabelle → *Messtabelle „…“ →
-  Darstellung*) und in **Strg+P** (*Spalten: Minimal* usw.). Jeder Satz hat seine **eigene
-  Spaltenauswahl** (*Spalten für „…“* im selben Menü): z. B. in *Parametrieren* zusätzlich
+  geht auch mit Rechtsklick auf den Spaltenkopf, auf den Titel oder in die Tabelle (*Ansicht*)
+  und in **Strg+P** (*Spalten: Minimal* usw.). Jeder Satz hat seine **eigene
+  Spaltenauswahl** (*Spalten für „…“*, nur im Menü des Spaltenkopfs): z. B. in *Parametrieren* zusätzlich
   *Typ* oder *Schritt*. Sie gilt für alle Tabellen mit diesem Satz; Variable und Wert (in
   *Parametrieren* auch Neuer Wert) bleiben immer. *Zurücksetzen* stellt die Spalten des
-  Satzes ab Werk wieder her. Dazu *Spaltenköpfe zeigen* an/aus, Mini-Kurven an/aus, und die
-  **Namen**: *ganzer Pfad*
-  (`g_motor.limits.max_speed`) oder *nur die Variable* (`max_speed`). Bei „nur die
-  Variable“ bleibt so viel vom Pfad stehen, wie nötig ist, um Zeilen zu unterscheiden
+  Satzes ab Werk wieder her. Dazu *Spaltenköpfe zeigen* an/aus und die
+  **Namen**: ganzer Pfad
+  (`g_motor.limits.max_speed`) oder mit Haken *Namen ohne Strukturpfad* nur die Variable
+  (`max_speed`). Dann bleibt so viel vom Pfad stehen, wie nötig ist, um Zeilen zu unterscheiden
   (`[0].speed`, `[1].speed`); der volle Pfad steht im Tooltip. Die Seite merkt sich das
   je Tabelle.
-  Sind die Spaltenköpfe ausgeblendet, holt der Rechtsklick in die Tabelle sie zurück.
+  Sind die Spaltenköpfe ausgeblendet, holt der Rechtsklick in die Tabelle sie zurück
+  (*Spaltenköpfe zeigen*). Die Mini-Kurven schaltet *Ansicht → Messtabelle* (Strg+K) für alle
+  Tabellen.
 - **Große Anzeige** (Strg+Umschalt+A): Kacheln mit großen Werten, z. B. für den
   Prüfstand; Vollbild mit Umschalt+F11. Jede Messtabelle hat im Titel ihren eigenen
   Umschalter (Symbole Tabelle / Kacheln).
 - **Mehrere Messtabellen** je Seite (Strg+Umschalt+T), siehe [Messseiten](#7-messseiten).
-- **Rechtsklick** auf Zeilen/Kacheln: Erfassung, Plotbereich, Anzeige Dez/Hex/Bin,
-  physikalisch/roh (A2L-Umrechnung), Darstellung, *Aus Messtabelle entfernen*. Auf
-  ausgegrauten Zeilen („nicht im ELF/DBC“) bietet das Menü Entfernen und die Darstellung
-  der Tabelle.
+- **Rechtsklick** – je nach Stelle ein eigenes Menü, keins tiefer als zwei Ebenen:
+  - *Zeile/Kachel* (die markierten Variablen): Plotbereich (Tasten 1–9, 0), Erfassung,
+    Zahlenformat Dez/Hex/Bin (D/H/B), physikalisch/roh (A2L-Umrechnung), Schrittweite für ±,
+    *In Tabelle* (verschieben/kopieren), *Aus Messtabelle entfernen* und als letzte Zeile
+    *Tabelle „…“* mit dem Tabellenmenü. Auf ausgegrauten Zeilen („nicht im ELF/DBC“)
+    Entfernen und das Tabellenmenü.
+  - *Spaltenkopf*: Spaltensatz, Spaltenauswahl, Namen, Spaltenköpfe, Spaltenbreiten.
+  - *Titel, Reiter oder freie Fläche* (die Tabelle): Ansicht (Standard / Minimal /
+    Parametrieren / Große Anzeige), Namen ohne Strukturpfad, Spaltenköpfe, Spaltenbreiten,
+    Neu / Umbenennen / Löschen, alle Tabellen anordnen. Fensterbefehle (Bereiche, Maximieren,
+    Einpassen, Layout) stehen unter *Ansicht* und im Knopf *Layout ▾*.
 
 ### Anordnung
 
 Variablen, Tabelle, Plot und Konsole (Log) sind Bereiche, die sich frei andocken lassen (Titel
 ziehen), auch als eigenes Fenster. F11 maximiert den aktiven Bereich – ein gelöster Bereich
 (eigenes Fenster) füllt dabei den Bildschirm, auf dem er liegt. Rechtsklick auf
-einen Titel bietet Layout-Vorlagen (auch per **Alt+1 … Alt+4** oder mit den vier
-Layout-Knöpfen in der Werkzeugzeile, direkt rechts neben den Knöpfen für Variablen,
-Messtabelle, Plot, Log und Trace). Die Anordnung wird je Messseite gemerkt.
+einen Titel bietet Layout-Vorlagen (bei Messtabellen unter *Fenster*; auch per **Alt+1 … Alt+4** oder mit dem Knopf **Layout ▾**
+in der Werkzeugzeile, direkt rechts neben den Knöpfen für Variablen, Messtabelle, Plot, Log und
+Trace: Vorlagen mit Bild, darunter *Bereich maximieren* (F11) und *An Bildschirm einpassen*).
+Die Anordnung wird je Messseite gemerkt.
 
 **Reitergruppen:** Lässt man einen Bereich mitten auf einem anderen fallen, liegen beide als
 Reiter übereinander. Wieder lösen: den Reiter aus der Reiterleiste herausziehen (dann wird er
@@ -1209,12 +1271,22 @@ Menü. Das **Suchfeld** in der Mitte zeigt in Ruhe den Projektnamen („Demo •
 Befehls- und Variablensuche. Bei schmalem Fenster wird das Feld stufenweise kürzer, zuletzt
 bleibt nur die Lupe; reicht auch dafür der Platz nicht, fällt es weg (Strg+P wirkt weiter).
 Links und rechts davon lässt sich das Fenster ziehen, Doppelklick maximiert. Wer die
-Windows-Titelleiste lieber behält: *Ansicht → Fenster und Layout → Kompakte Titelzeile*
-abschalten (wirkt nach einem Neustart); das Suchfeld steht dann rechts neben dem Menü.
+Windows-Titelleiste lieber behält (z. B. bei Remote Desktop, Citrix oder gemischter
+Bildschirm-Skalierung): *Datei → Einstellungen … → Windows-Fensterrahmen verwenden*
+(wirkt nach einem Neustart); das Suchfeld steht dann rechts neben dem Menü.
 
-**Sprache der Oberfläche**: *Ansicht → Sprache / Language* – Deutsch oder Englisch. Die
-Wahl gilt nach einem Neustart; QuickXCP bietet ihn gleich an (nicht während einer Messung
-oder Aufzeichnung). Ohne eigene Wahl richtet sich die Sprache nach Windows. Namen, die
+**Einstellungen** (*Datei → Einstellungen …*, **Strg+,**): Was man einmal einstellt, steht
+auf einer Seite der Schublade links – Sprache, Dunkles Design (auch *Ansicht*, Strg+D),
+Projekt automatisch speichern, Debug-Meldungen im Log, Update-Suche beim Start,
+Testversionen und ganz unten der Windows-Fensterrahmen. Änderungen gelten sofort und für
+diesen Arbeitsplatz; es gibt kein OK. Sprache und Fensterrahmen wirken erst nach einem
+Neustart: Dann steht unten „Nach einem Neustart: …“ mit dem Knopf *Jetzt neu starten*
+(gesperrt während Messung oder Aufzeichnung). Derselbe Weg, Esc oder × schließt die Seite.
+Schalter für die tägliche Arbeit (Mini-Kurven, Aufzeichnungsformat, ECU-Zeitstempel,
+Schreibwünsche aus dem Editor …) bleiben bei ihrem Thema im Menü.
+
+**Sprache der Oberfläche**: *Datei → Einstellungen … → Sprache / Language* – Deutsch oder
+Englisch. Die Wahl gilt nach einem Neustart (*Jetzt neu starten* auf derselben Seite). Ohne eigene Wahl richtet sich die Sprache nach Windows. Namen, die
 im Projekt stehen (Messseiten, Messtabellen), Ordner wie *Messungen* und die Kanalnamen
 in Aufzeichnungen bleiben beim Umschalten unverändert.
 
@@ -1291,8 +1363,9 @@ quadratische RAT_FUNC.
 Für Tests und Vorführungen ohne Steuergerät spielt der Simulator **Szenarien** ab:
 *Steuergerät → Simulator-Szenario* (wirkt beim nächsten Verbinden mit dem
 Simulator). Mitgeliefert sind: Timeout beim DAQ-Start, fremder Master auf der ID,
-Steuergerät ohne optionale Kommandos, Verbindungsabbruch, gestörter Bus, Seed & Key und
-Werteverläufe. Was das Szenario tut, steht orange im Log („SIM-Szenario 3.0 s: …“).
+Steuergerät ohne optionale Kommandos, Verbindungsabbruch, gestörter Bus, Seed & Key,
+Werteverläufe und ein Eingang, der geschriebene Werte überschreibt. Was das Szenario tut,
+steht orange im Log („SIM-Szenario 3.0 s: …“).
 
 Eigene Szenarien sind TOML-Dateien (*Szenario-Datei wählen …*):
 
@@ -1319,6 +1392,7 @@ anzahl = 1
 | `busfehler` | Error-Frames, optional ohne Antworten | `anzahl`, `dauer` |
 | `seed_key` | Ressourcen sperren/entsperren | `ressourcen` (`CAL_PAG`, `DAQ` …; CCP `CAL`, `DAQ`), `sperren` |
 | `wert` | Werteverlauf einer Variablen (Rohwert) | `variable`, `verlauf` (`konstant`, `rampe`, `sinus`, `sprung`, `rauschen`), `von`, `bis`, `wert`, `dauer`, `periode` |
+| `ueberschreiben` | Steuergerät setzt eine Variable nach jedem Schreiben von außen zurück (wie ein Eingang; zeigt den Haltecheck) | `variable`, `wert` (Rohwert; ohne = Wert beim Start), `verzoegerung` (s, Standard 0.1) |
 | `meldung` | Text ins Log | `text` |
 
 Optional `name_en`/`beschreibung_en` für die englische Oberfläche. Kommandonamen wie in der
@@ -1340,28 +1414,142 @@ Aufzeichnung nicht.
 
 | Aktion | |
 |---|---|
-| neue Seite | **+** am Reiter oder Strg+T |
-| wechseln | Klick, Strg+Tab / Strg+Umschalt+Tab |
+| neue Seite | **+** am Reiter, Strg+T oder Rechtsklick neben die Reiter |
+| wechseln | Klick, Strg+Tab / Strg+Umschalt+Tab (überspringt ausgeblendete Seiten) |
+| alle Seiten auflisten, suchen | **▾** rechts neben **+** oder Strg+Umschalt+L (siehe unten) |
 | umbenennen | Doppelklick auf den Reiter |
-| Reihenfolge | Reiter ziehen |
-| Farbe, Duplizieren, Exportieren, Importieren, Löschen | Rechtsklick auf den Reiter |
+| Reihenfolge | Reiter ziehen; in der Liste ziehen oder Alt+↑/↓ |
+| ausblenden | Rechtsklick auf den Reiter → *Ausblenden* (Strg+Z macht es rückgängig) oder Haken in der Liste |
+| gruppieren | in der Liste (siehe unten) oder Rechtsklick auf den Reiter → *In Gruppe* |
+| Seite schützen / Schutz aufheben | Rechtsklick auf den Reiter → Haken *Seite schützen* oder *Bearbeiten → Messseite schützen* (siehe unten) |
+| Beschreibung | Rechtsklick auf den Reiter → *Beschreibung …* oder *Bearbeiten → Beschreibung der Messseite …* (siehe unten) |
+| Farbe, Duplizieren, Löschen | Rechtsklick auf den Reiter |
+| Kopie an einen anderen Ort (z. B. für ein anderes Projekt oder einen Kollegen) | *Datei → Kopie der Messseite speichern unter …*: aktueller, auch ungespeicherter Stand als ungeschützte `.qxpage`; das Projekt bleibt unverändert. Die Seite selbst liegt ohnehin im Projektordner (`qxpages`), gespeichert wird sie mit *Projekt speichern* |
 | im Editor bearbeiten | Rechtsklick auf den Reiter → *Öffnen mit* (VS Code, Notepad++, Windows-Editor – soweit installiert – oder Standardprogramm); ungespeicherte Änderungen vorher speichern lassen |
 | nach dem Bearbeiten übernehmen | automatisch, sobald im Editor gespeichert wird (Seite ohne eigene Änderungen, keine Messung); sonst Knopf *neu laden* in der Statusleiste oder Rechtsklick → *Aus Datei neu laden* |
-| Seite eines Kollegen übernehmen | `.qxpage`-Datei ins Fenster ziehen |
+| Seite eines Kollegen übernehmen | `.qxpage`-Datei ins Fenster ziehen, Rechtsklick neben die Reiter → *Seite aus Datei hinzufügen …* oder *Datei → Messseite aus Datei hinzufügen …* |
 | Rückgängig / Wiederholen | Strg+Z / Strg+Y |
 | neue Messtabelle auf der Seite | Strg+Umschalt+T, *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel oder Tabelle |
 | Messtabelle umbenennen | Klick auf den Titel (direkt in der Leiste), Doppelklick auf ihren Reiter, *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel oder Tabelle |
 | Messtabelle löschen | *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel, Reiter oder Tabelle |
 | Tabelle ↔ große Anzeige | Symbole im Titel (Tabelle / Kacheln), Rechtsklick auf Titel oder Reiter, Strg+Umschalt+A |
-| Variablen in andere Tabelle | Zeilen hinüberziehen (mit Strg: kopieren), Rechtsklick → *Verschieben in Tabelle* bzw. *Kopieren in Tabelle* |
+| Variablen in andere Tabelle | Zeilen hinüberziehen (mit Strg: kopieren), Rechtsklick → *In Tabelle* → *Verschieben nach* bzw. *Kopieren nach* |
+
+### Alle Seiten: suchen, ausblenden, gruppieren
+
+Bei vielen Messseiten bleibt die Reiterzeile übersichtlich: Der Knopf **▾** rechts neben
+**+** (oder **Strg+Umschalt+L**) öffnet die Liste aller Seiten; die Zahl am Knopf nennt die
+ausgeblendeten. Die Liste ist kein Dialog – Esc oder ein Klick daneben schließt sie.
+
+- **Suchen:** Das Suchfeld hat sofort den Fokus; Tippen filtert, **Enter** öffnet die erste
+  passende Seite, ↓ springt in die Liste.
+- **Ausblenden:** Haken = Reiter sichtbar (Leertaste schaltet). Graue Namen haben keinen
+  Reiter. Öffnet man eine ausgeblendete Seite (Liste, Strg+P), erscheint ihr Reiter
+  vorübergehend in kursiver Schrift, bis man zu einer anderen Seite wechselt. Eine Seite
+  bleibt immer sichtbar.
+- **Sortieren:** Einträge ziehen oder **Alt+↑/↓**; die Reiterzeile folgt sofort.
+- **Gruppen** bilden eine zweite Ebene der Liste: mehrere Seiten wählen (Strg/Umschalt),
+  Rechtsklick → *Neue Gruppe aus Auswahl*, Namen eintippen. Seiten per Ziehen hinein und
+  heraus (oder Rechtsklick auf den Reiter → *In Gruppe*), **F2** oder Doppelklick benennt die
+  Gruppe um, **Entf** löst sie auf (die Seiten bleiben). Der Haken der Gruppe blendet alle
+  ihre Reiter aus und ein; der eigene Haken jeder Seite bleibt dabei erhalten. Die Seiten
+  einer Gruppe stehen in der Reiterzeile immer zusammen – zieht man einen Reiter aus seiner
+  Gruppe, springt er an ihren Rand. Der Tooltip am Reiter nennt die Gruppe.
+- **Rechtsklick** auf eine Seite in der Liste zeigt dasselbe Menü wie am Reiter.
+- **Strg+Z** nimmt Ausblenden, Gruppieren und Sortieren zurück.
+
+Ausgeblendet heißt nicht gelöscht: Die Seite bleibt im Projekt und wird weiter gespeichert.
+Ausgeblendete Seiten und Gruppen stehen in der Projektdatei (`hidden_pages`, `[[group]]`)
+und gelten für alle, die das Projekt öffnen.
+
+### Beschreibung
+
+Jede Messseite kann einen kurzen Text tragen: was mit ihr geprüft oder beobachtet wird,
+woher die Aufgabe kommt, woran man ein gutes Ergebnis erkennt. Das Feld ist freiwillig –
+eine Seite muss keinem Test gehören („alles zum Lageregler“ ist ebenso gut).
+
+- **Öffnen**: Rechtsklick auf den Reiter → *Beschreibung …* (auch über Strg+P).
+  Die Schublade links zeigt den Text **formatiert**.
+- **Bearbeiten**: Stift oben rechts oder Klick in den Text → Quelltext (Markdown: `**fett**`,
+  `*kursiv*`, Listen, `` `Code` ``, Tabellen, Links, `#` Überschriften). Zurück zur
+  formatierten Ansicht mit dem Haken, Esc oder einem Klick daneben. Es gibt keinen OK-Knopf:
+  jede Änderung gilt sofort. Strg+Z/Strg+Y (und die Pfeile in der Titelzeile) nehmen
+  Textänderungen zurück, auch in der formatierten Ansicht; jede Seite hat ihren eigenen
+  Verlauf, das Schützen der Seite leert ihn. Esc in der formatierten Ansicht schließt die
+  Schublade.
+- **Seitenwechsel**: Die Schublade bleibt offen und zeigt die Beschreibung der neuen Seite.
+  Sie schließt mit ×, Esc oder wenn eine andere Schublade aufgeht.
+- **Schriftgröße**: Strg+Mausrad bzw. Strg+Plus/Minus im Text, Strg+0 zurück; die Größe
+  bleibt über den Neustart erhalten.
+- **Sehen**: Der Tooltip am Reiter zeigt Name und Anfang der Beschreibung (Überschriften
+  verkleinert, gekürzt; Links dort nicht klickbar).
+- **Aufzeichnung**: Beim Start einer Aufzeichnung kommt der Text unverändert in den Kopf der
+  Datei (MF4: Dateikommentar, den auch CANape und asammdf zeigen; CSV: `#`-Zeilen am Anfang),
+  darunter wie bisher das ELF. Änderungen während einer Aufzeichnung gelten ab der nächsten.
+  `quickxcp-cli mdf Datei.mf4` zeigt den Kopf, der Skill *Messung auswerten* liest ihn.
+- **Datei**: `description` in der `.qxpage` (mehrzeilig). Seiten mit Beschreibung haben
+  Format 5; QuickXCP bis 0.4.1 würde den Text beim Speichern verlieren und warnt deshalb
+  (0.4.0 und 0.4.1 warnen bei Projekten und Seiten aus 0.4.2).
+  Der Skill *Messseite erstellen* füllt das Feld aus dem Gespräch.
+- Nicht unterstützt: Bilder, Mermaid, Formeln, Fußnoten, Syntaxfarben, Emoji-Kürzel,
+  eingebettetes HTML (bleibt als Text stehen).
+
+**Geändert am und Git** (INT-08): Unter dem Text steht „Geändert am *Datum, Uhrzeit*“ – der
+Zeitpunkt, zu dem die Seite zuletzt **inhaltlich** gespeichert wurde (Variablen, Tabellen,
+Beschreibung …; Anordnung der Bereiche, Zeitfenster und Reihenfolge der Reiter zählen nicht).
+Die Zeit stammt von der Uhr des Rechners, der gespeichert hat; sie steht als `modified` in der
+`.qxpage`, ein Name nie. Auch der Tooltip am Reiter zeigt sie.
+
+Liegt die Seite in einem **Git-Ordner**, kommt eine zweite Zeile dazu: „Eingecheckt von
+*Autor* · *Datum*“, im Tooltip Kurz-Hash und Commit-Nachricht. Weicht die Datei vom letzten
+Commit ab oder ist sie noch gar nicht eingecheckt, steht hinter dem Datum „• nicht
+eingecheckt“ (dann „Zuletzt eingecheckt von …“). Das erledigt, wer Git verwaltet – für das
+Messen spielt es keine Rolle. Der Name wird nur aus der vorhandenen Git-Historie gelesen,
+nicht in der Datei gespeichert und nicht übertragen. QuickXCP fragt Git nur lesend und im
+Hintergrund (höchstens 2 s); ohne Git oder außerhalb eines Repositorys erscheint nur das
+Datum. Ausschalten: *Datei → Einstellungen … → Git-Angaben an Messseiten anzeigen*
+(persönlich, nicht im Projekt).
+
+*Warum sehe ich keinen Autor?* Git ist nicht installiert bzw. nicht im Pfad, die Seite liegt
+nicht in einem Repository oder auf einem Netzlaufwerk, das Git als fremd ablehnt („dubious
+ownership“), oder die Seite wurde noch nie eingecheckt.
+
+### Seite schützen
+
+Eine fertige Referenzseite lässt sich vor versehentlichem Ändern schützen – auch vor
+Kollegen, die das Projekt öffnen: Rechtsklick auf den Reiter → Haken **Seite schützen** (für
+die aktive Seite auch *Bearbeiten → Messseite schützen*, über Strg+P findbar). Der
+Reiter zeigt dann einen durchgestrichenen Stift (das Schloss bedeutet weiterhin „während der
+Aufzeichnung nicht wechselbar“). Aufheben geht genauso, ohne Passwort und ohne Rückfrage.
+
+- **Geschützt** ist der Aufbau: Variablen hinzufügen oder entfernen, Messtabellen anlegen,
+  umbenennen oder löschen, Reihenfolge und Sortierung, Plotbereiche, Erfassung (Polling/DAQ,
+  Rate, Untersetzung), Zahlenformat, Umrechnung, Schrittweite, Name und *Ziel und
+  Beschreibung*. Ein Versuch bewirkt nichts; die Statusleiste sagt „Seite ist geschützt –
+  Rechtsklick am Reiter: Schutz aufheben“.
+- **Frei** bleiben Messen, Aufzeichnen, Marker und Kalibrieren (das hat seine eigene
+  Schreibsperre), Farbe und Reihenfolge der Reiter. Zoom, Spalten, Kacheln und die Lage der
+  Cursorbox lassen sich zum Ansehen umstellen, werden aber nicht in die Seite übernommen.
+- **Datei**: Der Schalter steht in der `.qxpage` (`protected = true`, Format 5) und wirkt mit
+  dem nächsten Speichern. Zusätzlich setzt QuickXCP das Windows-Schreibschutzattribut der
+  Datei – VS Code und Notepad++ melden dann „schreibgeschützt“. Das eigene Speichern (auch
+  automatisch und *Speichern unter*) hebt das Attribut kurz auf und setzt es wieder; da Git
+  das Attribut nicht speichert, setzt QuickXCP es beim Öffnen des Projekts neu. Wird die
+  Datei im Editor bewusst überschrieben, lädt QuickXCP sie wie gewohnt neu.
+- **Kopien sind nie geschützt**: *Duplizieren*, *Seite aus Datei hinzufügen* und *Kopie speichern unter* liefern eine
+  frei bearbeitbare Seite. *Projekt speichern unter* behält den Schutz (dasselbe Projekt an
+  anderem Ort).
+- `quickxcp-cli page … --write` (auch in der Konsole) überschreibt keine geschützte Seite;
+  mit `-o andere.qxpage` entsteht eine ungeschützte Kopie. Die VS-Code-Erweiterung kann auf
+  einer geschützten Seite keine Variablen hinzufügen oder entfernen.
 
 ### Mehrere Messtabellen
 
 Eine Seite kann mehrere Messtabellen haben – z. B. „Eingänge“, „Ausgänge und Zustände“,
 „Parameter“. Jede steht in einem eigenen Bereich mit ihrem Namen als Titel; neue
 Tabellen erscheinen **rechts neben** der vorigen, alle gleich breit. Rechtsklick auf eine
-Titelleiste oder *Ansicht → Messtabelle → Tabellen dieser Seite*: **Messtabellen nebeneinander / untereinander /
-als Reiter**. Wie jeder Bereich lassen sie sich auch einzeln an der Titelleiste
+Titelleiste (*Alle Tabellen anordnen*) oder *Ansicht → Messtabelle → Tabellen dieser Seite*:
+**Messtabellen nebeneinander / untereinander / als Reiter**. Wie jeder Bereich lassen sie sich auch einzeln an der Titelleiste
 verschieben oder als eigenes Fenster lösen. Die Anordnung merkt sich die Seite;
 Layout-Vorlagen (Alt+1 … Alt+4) legen die Tabellen nebeneinander.
 
@@ -1453,18 +1641,25 @@ table = 1
   Bereichen wird aus den Ziffern ein Knopf *Bereiche ▾* mit Häkchen. Die Maus über einer
   Ziffer oder über der Plot-Auswahl einer Tabellenzeile tönt den Bereich im Plot leicht.
   Beim Wechsel der Messseite sind wieder alle Bereiche sichtbar.
-- **Kurven direkt im Plot umräumen**: einen Eintrag der Legende greifen und
+- **Legende**: Jeder belegte Plotbereich hat oben links eine kleine Box mit Farbstrich, Name
+  und (gedämpft) Einheit seiner Kurven; ab acht Kurven stehen die Namen in Spalten
+  nebeneinander. Dieselbe Box zeigt bei gesetztem Cursor die Werte (siehe *Cursor*) – Legende
+  und Cursorwerte sind ein Element, mit einer Lage und einem Rechtsklickmenü. Der
+  Legenden-Knopf in der Titelleiste schaltet genau diese Box ein und aus (Cursorlinien und
+  Punkte am Cursor bleiben).
+- **Kurven direkt im Plot umräumen**: eine Zeile der Legende greifen und
   - auf einen **anderen Plotbereich** ziehen = dorthin verschieben,
   - auf den **Papierkorb** ziehen, der beim Ziehen unten mittig im untersten Plotbereich (über der Zeitachse) erscheint = aus dem
     Plot nehmen (die Variable bleibt in der Messtabelle, Strg+Z holt die Kurve zurück),
   - in eine Messtabelle ziehen = dort hinzufügen.
 
-  Rechtsklick auf einen Legendeneintrag bietet dasselbe als Menü (*Aus dem Plot
-  entfernen*, *In Plotbereich n*, auch einen neuen Bereich). Ein einfacher Klick auf das
-  Linienstück blendet die Kurve aus und ein, ein Klick auf den **Namen** (bei gesetztem
-  Cursor: auf die Zeile der Cursorbox) wählt sie für Cursor und Messtabelle (die Zeile wird
-  markiert und ins Bild gescrollt). Solange ein Cursor gesetzt ist, ersetzen die Cursorboxen
-  die Legenden – ihre Zeilen lassen sich genauso ziehen und per Rechtsklick bedienen.
+  Rechtsklick auf eine Zeile bietet dasselbe als Menü (*Aus dem Plot entfernen*, *In
+  Plotbereich n*, auch einen neuen Bereich), dazu – auch per Rechtsklick auf den Griff bzw.
+  die Kopfzeile – *Statistik zwischen den Cursorn* (mit Cursor), *Lage zurücksetzen* (wenn
+  verschoben) und *Legende ausblenden*. Ein einfacher Klick auf den **Farbstrich** blendet
+  die Kurve aus und ein (die Zeile wird grau), ein Klick auf den **Namen** (oder die Werte
+  dahinter) wählt sie für Cursor und Messtabelle (die Zeile wird markiert und ins Bild
+  gescrollt). Das alles geht mit und ohne Cursor gleich.
   An der Kurve selbst zu ziehen geht bewusst nicht: Links ziehen im Plot bleibt das
   Zoom-Rechteck, so wird nie versehentlich eine Kurve verschoben.
 - **Zeitfenster** mit **+ / −**, oder hineinzoomen und mit **F5** weiterlaufen lassen –
@@ -1480,22 +1675,84 @@ table = 1
   **F** holt die ganze Messung bis jetzt, *Weiter* den Live-Betrieb. Leeren (**L**) oder
   ein Seitenwechsel ändern daran nichts: Der Plot bleibt leer, bis er weiterläuft.
 - **Cursor**: Klick in den Plot setzt Cursor 1; **,** und **.** schalten Cursor 1/2 ein.
-  Jeder Plotbereich bekommt eine Cursorbox mit seinen Kurven und ihren Werten an C1
-  und C2 samt Δy; Δt und 1/Δt stehen einmal oben in der Box des gewählten Bereichs.
+  Die Legende jedes Bereichs wird dann zur Cursorbox: Hinter den Namen kommen die Werte an C1
+  und C2 samt Differenz (Spalte *Δ*) dazu, die Namensspalte bleibt, wie sie war, und die Box
+  wächst nur von ihrer Ecke weg. Die Einheit steht beim Namen, die Werte ohne. In der Box des
+  gewählten Bereichs steht unter den Spaltenköpfen einmal die Zeile *t (s)* mit den Zeiten
+  von C1 und C2 und Δt in der Spalte *Δ*; 1/Δt (Hz) erscheint bei aufgeklappter Statistik
+  daneben. Mit nur einem Cursor ist der Aufbau derselbe, nur mit der Spalte C1. Mit Cursor
+  zeigt die Box höchstens zehn Kurven, darunter „… n weitere“.
   Enums, A2L-Texttabellen und DBC-Wertetabellen erscheinen dort wie in der Messtabelle
   als „Text (Wert)“, z. B. `ST_RUN (1)`.
+  **Statistik zwischen den Cursorn**: Mit beiden Cursorn steht oben links in jeder Cursorbox,
+  rechts neben dem Griff ⠿, ein kleines umrahmtes **+**. Ein Klick hängt in dieser Box hinter
+  einem dünnen Trennstrich die Spalten *Δy/Δt* (mittlere Steigung zwischen C1 und C2,
+  (y(C2) − y(C1)) / (t2 − t1) in Einheit pro Sekunde), *Min*, *Max* und *Ø* (Mittelwert)
+  an; aus dem **+** wird **−**, ein weiterer Klick klappt sie wieder zu. Derselbe Schalter
+  steht im Rechtsklickmenü der Box (*Statistik zwischen den Cursorn einblenden/ausblenden*).
+  Mit nur einem Cursor fehlt das Kästchen. Jeder Plotbereich klappt für sich auf. Gerechnet wird über alle
+  gemessenen Punkte im Intervall (einschließlich der Punkte genau am Cursor), nicht über die
+  ausgedünnten Zeichenpunkte – live, angehalten (bis zum Anhaltezeitpunkt) und bei einer
+  geladenen Aufzeichnung. Enums und Texttabellen zeigen Min/Max als „Text (Wert)“ und keinen
+  Mittelwert, Schalter (bool, 1-Bit-Bitfeld) statt des Mittelwerts den Anteil „ein“
+  (`25 % ein`); bei beiden steht unter *Δy/Δt* „–“, ebenso bei Δt = 0. Liegt kein Punkt
+  zwischen den Cursorn, steht „–“.
+  **Nachkommastellen**: je Zeile gleich viele für alle Zahlen (C1, C2, Δy, Δy/Δt, Min, Max,
+  Ø), nach dem Wertebereich zwischen den Cursorn (Max − Min, mit einem Cursor der Betrag):
+  ab 100 keine, ab 10 eine, ab 1 zwei, darunter drei; z. B. Drehzahl 800–2500 → `1650`,
+  Spannung 12,1–13,9 → `12.95`; ändert sich ein großer Wert kaum (Spanne unter 0,001),
+  drei Stellen. Ganzzahlen, Schalter und Enums ohne Nachkommastellen (Ø und Δy/Δt bekommen
+  dort eigene Stellen nach derselben Regel, z. B. `0.667 /s`), sehr kleine Werte (unter
+  0,001) mit drei gültigen Ziffern.
   Die Cursor sind in der Schriftfarbe gezeichnet (C1 gestrichelt, C2 Strich-Punkt), damit sie
   sich von keiner Kurve abheben müssen.
+- **Legende bzw. Cursorbox verschieben**: Über der Box erscheint oben links der Griff **⠿**
+  (nur, solange die Maus darüber ist). Daran bzw. an der Kopfzeile (Spaltenköpfe, Zeitzeile)
+  lässt sich jede Box an eine andere Stelle ihres Bereichs ziehen; Zeilen mit Kurven ziehen
+  weiterhin die Kurve. Das geht auch während der laufenden Messung: Die
+  Werte in der Box laufen weiter, die Box bleibt unter der Maus. Die Box bleibt immer ganz im Bereich und behält den
+  Abstand zur nächsten Ecke, auch wenn der Bereich kleiner wird oder die Box durch Aufklappen
+  breiter. Doppelklick auf Griff oder Kopfzeile (oder *Lage zurücksetzen* im Menü) stellt
+  wieder auf automatische Platzierung: ohne Cursor oben links, mit Cursor die Ecke, die beim
+  Setzen der Cursor am wenigsten Cursorpunkte verdeckt – sie wird nur neu gewählt, wenn
+  Cursor dazukommen oder wegfallen, nicht beim Ziehen eines Cursors oder während der Messung.
+  Seit 0.4.2 gilt eine verschobene Lage für die Box mit und ohne Cursor, also auch für
+  die Legende. Aufgeklappte Bereiche und Positionen gehören zur
+  **Messseite** (seit 0.4.2; vorher je Arbeitsplatz): Jede Seite hat ihre eigene Lage, sie wird
+  mit *Projekt speichern* gespeichert und gilt für alle, die das Projekt öffnen (auf einer
+  geschützten Seite nur zum Ansehen). Nach dem Update übernehmen die Seiten ohne eigene Lage
+  die bisher gemerkte, bis das Projekt einmal gespeichert ist.
 - **Marker**: **N** setzt einen nummerierten Marker – im Plot (grau gepunktet) und als Kanal
-  *Marker* in der Aufzeichnung. *Überlast* und *Verlust* (DAQ) erscheinen als orange
+  *Marker* in der Aufzeichnung. Der Zeitpunkt ist der Tastendruck; direkt am Marker öffnet
+  sich ein kleines Textfeld: Text tippen, **Enter** übernimmt, **Esc** lässt den Marker ohne
+  Text (nur mit Nummer), ein Klick woanders übernimmt ebenfalls; N im noch leeren Feld setzt
+  gleich den nächsten Marker (schnell N, N, N). Messung, Plot und
+  Aufzeichnung laufen währenddessen weiter. **Doppelklick auf einen Marker** (Linie oder
+  Beschriftung) ändert den Text später; solange dieselbe Aufzeichnung läuft, landet die
+  Änderung auch in der Datei. In der MF4 stehen die Marker als Ereignisse (Name „M3 Text“,
+  Kommentar = Text), wie sie MF4-Werkzeuge (z. B. asammdf) anzeigen; in der CSV stehen alle Marker
+  als Zeilen `# Marker;Zeit [s];Name;Text` am Dateiende, sobald einer davon Text hat (ohne
+  Markertext nur die Nummern im Kanal *Marker*, Dateiformat wie bisher; beim Einlesen mit eigenen
+  Skripten `#`-Zeilen als Kommentar überspringen, z. B. pandas `comment='#'`). Beim *Ansehen* einer Aufzeichnung erscheinen
+  sie wieder im Plot (dort nur lesbar). *Überlast* und *Verlust* (DAQ) erscheinen als orange
   gepunktete Linie.
+- **Stufenspur**: Ganzzahlen, Schalter (bool, 1-Bit-Bitfelder) und Enums werden als Stufen
+  gezeichnet – der Wert gilt bis zum nächsten Messpunkt, schräge Zwischenwerte, die es nie
+  gab, entstehen so nicht. Das richtet sich nach dem Datentyp aus ELF bzw. DBC, einen Schalter
+  je Kurve gibt es nicht. Als Linie bleiben Kommazahlen und umgerechnete Werte (A2L-Formel bei
+  physikalischer Anzeige, DBC-Signale mit Faktor oder Offset, außer Schaltern und
+  Wertetabellen). Zwischen zwei Messpunkten steht der zuletzt gemessene Wert, auch in der
+  Cursorbox. Ändert sich ein Wert so oft, dass mehrere Wechsel auf ein Pixel fallen (z. B. ein
+  ADC-Rohwert), zeichnet der Plot je Pixelspalte Minimum und Maximum wie bei einer Linie –
+  Spitzen bleiben sichtbar. Beim *Ansehen* einer Aufzeichnung gilt die Einstellung der
+  aktuellen Messseite (Kanäle, die nicht auf der Seite stehen, bleiben Linien).
 - **Kurvenfarben**: gedämpfte Farben, die sich auch bei Farbfehlsichtigkeit unterscheiden; die
   ersten vier (Petrol, Ocker, Himbeere, Indigo) erinnern an keine Zustandsfarbe (Rot, Grün,
   Orange).
 - Die ganze Messung bleibt im Plot (bis ca. 25 Mio. Messpunkte). Jede Spitze bleibt
   sichtbar; beim Hineinzoomen erscheinen die echten Messpunkte (**P**).
 - **Symbole in der Titelleiste des Plots**: Anhalten/Live folgen, Plot leeren, dann
-  die Umschalter Legende, Messpunkte (**P**) und Raster (**G**) – eingeschaltet
+  die Umschalter Legende (mit und ohne Cursor dieselbe Box), Messpunkte (**P**) und Raster (**G**) – eingeschaltet
   hinterlegt, wie die Ansicht-Umschalter der Messtabelle.
 
 ---
@@ -1532,8 +1789,19 @@ table = 1
   Laufende Aufzeichnungen eines zweiten QuickXCP-Fensters werden dabei nie angeboten.
 - **Ansehen**: *Datei → Aufzeichnung anzeigen …* (Strg+M) oder Datei ins Fenster ziehen.
   Auch fremde MF4- und CSV-Dateien (CSV: erste Spalte Zeit in s, Einheit aus
-  `Name [Einheit]`). Cursor und Zoom wie live; F9 kehrt zur Live-Messung zurück.
+  `Name [Einheit]`). Cursor und Zoom wie live; F9 kehrt zur Live-Messung zurück. Marker
+  mit Text aus der Datei (auch Ereignisse/Marker anderer MF4-Werkzeuge) stehen im Plot.
+- **Kopf der Datei**: Beschreibung der Messseite (siehe *Beschreibung* in Kapitel 7),
+  ELF und Versionsangaben des Steuergeräts (siehe *Versionsangaben* in Kapitel 6) stehen im
+  Dateikommentar (MF4) bzw. in den `#`-Zeilen am Anfang (CSV).
 - Optional *Messung → ECU-Zeitstempel verwenden*, wenn die A2L DAQ-Zeitstempel vorsieht.
+- **Lange Messungen**: Im Simulator getestet sind 8 Stunden am Stück mit 5 Signalen auf
+  einem 1-ms-Event, Plot und MF4-Aufzeichnung (CAN-Trace geschlossen; rund 26 Mio.
+  Abtastungen je Signal, MF4 gut 2 GB). Alles Gesendete kam an, nichts wurde verworfen, die
+  Datei war vollständig; der Speicherbedarf blieb nach dem Füllen der Plot-Puffer bei etwa
+  1,3 GB. Die Anzeige kann zwischendurch kurz stehen (meist unter 0,2 s, selten bis etwa
+  0,6 s). Verwirft QuickXCP dabei Messwerte, sagt es das Log („DAQ-Werte verworfen“, siehe
+  *Messen*). Ein gleich langer Lauf am Steuergerät steht noch aus.
 
 ---
 
@@ -1569,7 +1837,49 @@ es automatisch wieder.
    **RAM** liegen; Flash, Peripherie und unbekannte Bereiche sind gesperrt. Warnungen
    bei Werten außerhalb `min`/`max`, 64-Bit-Werten (nicht atomar) und Bitfeldern.
 4. Nach dem Schreiben wird zurückgelesen; jeder Schreibvorgang landet im **Schreib-Log**
-   (*Werkzeuge → Ordner mit Schreib-Log/Sitzung öffnen*).
+   (*Kalibrierung → Ordner mit Schreib-Log öffnen*, Datei `write_log.csv`).
+   Ist `write_log.csv` in einem anderen Programm geöffnet (z. B. Excel), wird nicht
+   geschrieben – Datei schließen und erneut schreiben.
+5. **Haltecheck**: 300 ms nach dem Schreiben liest QuickXCP den Wert im Hintergrund noch
+   einmal. Hat das Steuergerät ihn inzwischen selbst überschrieben, steht im Log (orange)
+   „ÜBERSCHRIEBEN *Variable*: *geschrieben* -> *gelesen* nach 300 ms – das Steuergerät setzt
+   den Wert selbst (Eingang?) …“, die Zeile bekommt ein ⚠ mit Hinweis im Tooltip, und das
+   Schreib-Log einen Eintrag mit `ÜBERSCHRIEBEN` in der Spalte *OK*. Es gibt keinen
+   Dialog; Messung und DAQ laufen weiter. Das gilt für jeden Schreibweg: Messtabelle, ± ,
+   Konsole (`write`), VS-Code-Erweiterung und Parametersatz (dort gebündelt, siehe unten).
+   Ein erneutes Schreiben derselben Variable nimmt das ⚠ wieder weg. Typische Ursache: Die
+   Variable ist ein **Eingang** oder ein Zwischenwert, den das Programm jeden Zyklus neu
+   berechnet – siehe [Betriebszustände stimulieren](#betriebszustände-stimulieren).
+
+### Betriebszustände stimulieren
+
+Wer einen Betriebszustand nachstellen will (Sensorwert, Schalterstellung, Zustand einer
+Ablaufsteuerung), schreibt oft auf eine Variable, die das Steuergerät selbst jeden Zyklus
+neu setzt. Der Wert wirkt dann höchstens einen Zyklus lang – der Haltecheck meldet das.
+Abhilfe schafft ein **Override-Schalter** im eigenen Steuergeräte-Code:
+
+```c
+volatile uint8  ovr_speed_on;     /* Schalter: 1 = Vorgabewert verwenden */
+volatile float  ovr_speed_val;    /* Vorgabewert */
+volatile uint16 ovr_speed_ticks;  /* Selbstrückfall: so viele Zyklen, dann aus */
+
+speed = read_speed_sensor();
+if (ovr_speed_on) {
+    speed = ovr_speed_val;
+    if (ovr_speed_ticks == 0 || --ovr_speed_ticks == 0) ovr_speed_on = 0;
+}
+```
+
+Geschrieben werden dann `ovr_speed_val`, `ovr_speed_ticks` und zuletzt `ovr_speed_on` – das
+sind Parameter im RAM, die das Programm nicht selbst überschreibt. Der **Selbstrückfall**
+sorgt dafür, dass das Steuergerät nach Ablauf (oder nach einem Neustart: RAM-Wert 0) wieder
+mit dem echten Eingang arbeitet. Solche Schalter gehören hinter einen Build-Schalter, der in
+Serien-Software aus ist. Ein KI-Assistent (z. B. Claude Code im Firmware-Projekt) kann sie
+auf Wunsch einbauen; ob und wo, entscheidet der Anwender.
+
+Im Simulator nachstellen: *Steuergerät → Simulator-Szenario → Eingang überschreibt
+geschriebenen Wert* – dann setzt der Simulator `g_motor.mode` 100 ms nach jedem Schreiben
+zurück auf 0; `cal_gain` bleibt stehen.
 
 Es gibt keine Seitenumschaltung (Referenz-/Arbeitsseite): geschrieben wird direkt in den
 RAM, nach einem Neustart des Steuergeräts gelten wieder die Werte aus dem Flash.
@@ -1613,6 +1923,10 @@ END
    (`%APPDATA%\QuickXCP\Kalibrierung\Sicherung_<Datum>_<Zeit>.dcm`). Dann wird Wert für Wert
    geschrieben, zurückgelesen und ins **Schreib-Log** eingetragen. Beim ersten harten Fehler
    bricht der Vorgang ab; die übrigen Zeilen stehen auf *nicht geschrieben*.
+7. 300 ms nach dem letzten Wert liest der **Haltecheck** alle geschriebenen Werte auf einmal
+   nach (benachbarte Adressen in einem Block). Was das Steuergerät überschrieben hat, steht
+   in der Tabelle auf *vom Steuergerät überschrieben* (orange) und im Log; mehr als acht
+   Werte fasst das Log zu „… und N weitere“ zusammen.
 
 *Kalibrierung → Sicherung zurückschreiben …* öffnet den Sicherungsordner und führt durch
 denselben Dialog – so lässt sich ein Parametersatz rückgängig machen.
@@ -1632,7 +1946,7 @@ Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 |---|---|
 | **F9 / Esc Esc** | Messung starten / stoppen und trennen (Esc zweimal innerhalb 1,5 s) |
 | **M** | Aufzeichnung starten/stoppen |
-| **N** | Marker setzen |
+| **N** | Marker setzen (Textfeld am Marker: Enter übernimmt, Esc ohne Text) |
 | **Strg+P** | Befehle und Variablen suchen (Befehlspalette) |
 | **Strg+F** | Variablensuche |
 | **Strg+B** | Variablenbaum ein/aus |
@@ -1647,12 +1961,14 @@ Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 | **Strg+Umschalt+O** | Ablageordner der Aufzeichnungen im Explorer öffnen |
 | **Strg+T** | neue Messseite |
 | **Strg+Tab / Strg+Umschalt+Tab** | nächste / vorige Messseite |
+| **Strg+Umschalt+L** | Liste aller Messseiten (suchen, ausblenden, sortieren, gruppieren) |
 | **Strg+Z / Strg+Y** | Messseite rückgängig / wiederholen |
 | **Strg+Umschalt+W** | Schreiben freigeben / sperren |
 | **F2** | neuen Wert für die markierte Variable eingeben; auf einem Messseiten-Reiter (anklicken): Seite umbenennen, dort wechseln **←/→** die Seite; auf einem Messtabellen-Reiter: Tabelle umbenennen |
 | **Entf / Rücktaste** | markierte Variablen aus der aktiven Messtabelle entfernen |
 | **Strg+Umschalt+T** | neue Messtabelle auf der aktiven Seite |
 | **Strg+Umschalt+B** | CAN-Trace ein/aus |
+| **F3** | Schublade *Busse & Datenbanken* öffnen / schließen (im CAN-Trace: weitersuchen) |
 | **Alt+↑ / Alt+↓** | Zeile verschieben |
 | **Strg+↑ / Strg+↓** | Wert der markierten Variablen einen Schritt ändern (mit Umschalt ×10; nur mit Schreibfreigabe) |
 | **Klick auf Spaltenkopf** | Messtabelle danach sortieren (nochmal: absteigend) |
@@ -1663,17 +1979,20 @@ Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 | **F** | Plot: ganze Messung |
 | **Y** | Plot: Y-Achsen anpassen |
 | **+ / −** | Zeitfenster halbieren / verdoppeln |
-| **Strg++ / Strg+−** | Plot angewählt: Y-Achsen strecken / stauchen; Messtabelle angewählt: Schrift- und Zeilengröße größer / kleiner; Log angewählt: Schrift größer / kleiner |
+| **Strg++ / Strg+−** | Plot angewählt: Y-Achsen strecken / stauchen; Messtabelle angewählt: Schrift- und Zeilengröße größer / kleiner; Log, Variablenbaum oder Beschreibung angewählt: Schrift größer / kleiner |
 | **← → ↑ ↓** | Plot verschieben (nach Klick in den Plot) |
 | **, / .** | Cursor 1 / Cursor 2 |
 | **Umschalt+← / →** | Plot angeklickt: aktiven Cursor zum vorigen / nächsten Messpunkt (mit Strg: große Schritte); ohne Cursor setzt es Cursor 1 |
 | **L / G / P** | Plot leeren / Raster / Messpunkte |
 | **Strg+K / Strg+Umschalt+K** | Mini-Kurven in Tabelle / Anzeige |
 | **Strg+Umschalt+A** | Tabelle ↔ große Anzeige |
-| **Strg+0**, Strg+Mausrad | Zeilengröße der Tabelle (Strg+0 = Standard) |
+| **Strg+0**, Strg+Mausrad | Zeilengröße der Tabelle (Strg+0 = Standard); im Variablenbaum und in der Beschreibung die Schriftgröße |
+| **Strg+Umschalt+C** | Spaltenbreiten aller Messtabellen wieder automatisch (von Hand gezogene vergessen); im CAN-Trace die des Trace |
 | **F11 / Umschalt+F11** | Bereich maximieren / Vollbild |
+| **Strg+Umschalt+F** | An Bildschirm einpassen (Messtabellen als Reiter stapeln, Fenster auf den Monitor) |
 | **Alt+1 … Alt+4** | Layout-Vorlage: 1 Standard, 2 drei Spalten, 3 Plot breit, 4 Plot groß |
-| **Strg+D** | dunkles Design |
+| **Strg+,** | Einstellungen (Sprache, Design, automatisch speichern, Updates …) öffnen/schließen |
+| **Strg+D** | dunkles Design (beim allerersten Start wie in Windows eingestellt) |
 | **F1** | alle Tastenkürzel |
 | **Enter / Esc / Tab** | in Rückfragen: gefüllter Knopf / Abbrechen / nächster Knopf |
 
@@ -1691,7 +2010,7 @@ Datenbanken* (siehe dort): *Neues Projekt*, *Neues Geräteprofil*, *XCP-CAN-IDs*
 *Parametersatz schreiben*. Messtabelle und Plot bleiben daneben sichtbar; **Esc** und ×
 brechen ab. *Neues Projekt* und *Neues Geräteprofil* gelten erst mit **Anlegen**, die
 CAN-IDs mit *OK*. Es ist immer nur eine Seite offen. Wie *Busse & Datenbanken* schließt sie
-auch bei Seitenwechsel, Layout-Vorlage, Projektwechsel und **Strg+B** – bei diesen Seiten gilt
+auch bei Seitenwechsel (nur die *Beschreibung* bleibt dabei offen), Layout-Vorlage, Projektwechsel und **Strg+B** – bei diesen Seiten gilt
 das als **Abbrechen**, Eingaben gehen verloren. *XCP-CAN-IDs* schließt sich, sobald eine
 Messung startet; *Parametersatz schreiben* beim Trennen und wenn ELF oder A2L neu geladen
 werden (dann neu öffnen, damit die Adressen stimmen).
@@ -1703,16 +2022,18 @@ werden (dann neu öffnen, damit die Adressen stimmen).
 | Mausrad im Plot | zoomen (über einer Achse nur diese) |
 | Doppelklick im Variablenbaum | Variable in die Tabelle |
 | Variable auf einen Plotbereich ziehen | in Tabelle und diesen Plotbereich |
-| Legendeneintrag ziehen | auf anderen Plotbereich = verschieben, auf den Papierkorb = aus dem Plot |
-| Klick auf Namen in der Legende oder Zeile der Cursorbox | Kurve für Cursor und Messtabelle wählen |
-| Klick auf Linienstück in der Legende | Kurve aus- / einblenden |
-| Rechtsklick auf Legendeneintrag | aus dem Plot entfernen / in anderen Bereich |
+| Zeile der Legende ziehen | auf anderen Plotbereich = verschieben, auf den Papierkorb = aus dem Plot |
+| Klick auf Namen in der Legende | Kurve für Cursor und Messtabelle wählen |
+| Ziehen am Griff ⠿ (erscheint über der Box) bzw. an der Kopfzeile | Legende/Cursorbox verschieben (Doppelklick: wieder automatisch) |
+| **+** / **−** oben links in der Box neben dem Griff (zwei Cursor) oder Rechtsklick auf die Box | Δy/Δt, Min, Max, Ø zwischen den Cursorn ein-/ausblenden |
+| Klick auf Farbstrich in der Legende | Kurve aus- / einblenden |
+| Rechtsklick in der Legende | aus dem Plot entfernen / in anderen Bereich, Statistik, Lage zurücksetzen, Legende ausblenden |
 | Datei ins Fenster ziehen | ELF, A2L, Aufzeichnung, Messseite oder Projekt öffnen |
 | Titel eines Bereichs ziehen / doppelklicken | andocken / maximieren |
 | Reiter eines Bereichs herausziehen / Rechtsklick → *aus Reitergruppe lösen* | aus der Reitergruppe lösen |
 | Klick auf den Titel einer Messtabelle | umbenennen (Enter übernimmt, Esc bricht ab) |
 | Doppelklick auf den Reiter einer Messtabelle | umbenennen |
-| Rechtsklick auf Titel/Reiter einer Messtabelle | Ansicht Tabelle/Anzeige, Darstellung, Anordnung |
+| Rechtsklick auf Titel/Reiter einer Messtabelle | Ansicht (Spaltensatz/Anzeige), Namen, Spaltenköpfe, Anordnung; am Titel *Fenster* |
 
 ---
 
@@ -1874,7 +2195,7 @@ Claude erkennt den Skill an solchen Formulierungen automatisch; ausdrücklich ge
 `/messseite-erstellen`.
 
 Ergebnis: eine `.qxpage`-Datei plus Begründungstabelle. In QuickXCP die Datei **ins
-Fenster ziehen** (oder Rechtsklick auf einen Reiter → *Importieren …*), F9 – fertig.
+Fenster ziehen** (oder Rechtsklick auf einen Reiter → *Seite aus Datei hinzufügen …*), F9 – fertig.
 
 #### Prüfbefehl (auch ohne Claude nutzbar)
 
@@ -1974,7 +2295,9 @@ Profilordner, nicht in ein Repository.
 Fehlervermutung einen Testplan: Vorbedingungen, je Schritt ein Stimulus und eine messbare
 Erwartung (Signal, Bedingung, Grenzwert, Zeit), Grenzfälle, Gegenprobe und
 Abbruchkriterien. Dazu die Messseite (über `messseite-erstellen`). Nach dem Test wertet
-`messung-auswerten` die Aufzeichnung gegen genau diesen Plan aus.
+`messung-auswerten` die Aufzeichnung gegen genau diesen Plan aus. Soll ein Stimulus auf eine
+Variable geschrieben werden, die das Steuergerät selbst setzt (Eingang), gehört ein
+Override-Schalter in den Plan – siehe [Betriebszustände stimulieren](#betriebszustände-stimulieren).
 
 ### Kalibrierung vorschlagen
 
@@ -2121,7 +2444,7 @@ aus `SEED_KEY` der A2L.
 | Standardprojekt | `%APPDATA%\QuickXCP\Projekt\` |
 | Schreib-Log, Programm-Log (`quickxcp.log`) | `%APPDATA%\QuickXCP\` |
 | Sicherungen vor dem Schreiben eines Parametersatzes | `%APPDATA%\QuickXCP\Kalibrierung\` – *Kalibrierung → Ordner mit Sicherungen öffnen* |
-| Detail-Log (alles inkl. Debug-Hinweise, rotierend 4 × 2 MB) | `%APPDATA%\QuickXCP\logs\detail.log` – *Werkzeuge → Detail-Log öffnen* |
+| Detail-Log (alles inkl. Debug-Hinweise, rotierend 4 × 2 MB) | `%APPDATA%\QuickXCP\logs\detail.log` – *Hilfe → Detail-Log öffnen* oder Rechtsklick ins Log |
 | Verlauf vor einem Steuergerät-Neustart (letzte 50 XCP-Kommandos) | `%APPDATA%\QuickXCP\logs\reset_*.txt` |
 | Verbindungsdaten für VS Code | `%APPDATA%\QuickXCP\bridge.json` |
 | Lizenz, bestätigte Lizenzbedingungen, zuletzt gesehenes Datum | `%APPDATA%\QuickXCP\license.qxlic`, `license_state.json` |
@@ -2137,6 +2460,32 @@ aus `SEED_KEY` der A2L.
 Erster Schritt bei einem neuen Steuergerät oder wenn nichts geht: **`doctor`** in der Konsole
 bzw. `quickxcp-cli doctor` (Abschnitt *Inbetriebnahme-Prüfung*) – der Bericht nennt je
 Befund die Abhilfe.
+
+**`[?]` im Log**: Steht hinter einer Meldung ein `[?]`, zeigt ein Klick darauf in einem
+kleinen Feld Ursache und Abhilfe (Esc oder Klick daneben schließt es; der Text lässt sich
+markieren). Bei „Keine Antwort auf CONNECT“ startet ein Knopf im Feld gleich die
+Inbetriebnahme-Prüfung. Alle Erklärungen (dieselben Texte, aus `quickxcp/hints.py` erzeugt):
+
+<!-- hints:start (python -m quickxcp.hints --update) -->
+
+| Meldung (`[?]` im Log) | Ursache | Abhilfe |
+|---|---|---|
+| Keine Antwort auf CONNECT | Das Steuergerät hat innerhalb der Wartezeit nicht geantwortet. Meist stimmen Bitrate oder CAN-IDs nicht, oder das Gerät ist aus bzw. an einem anderen Kanal. | 1. Spannung und Kanal prüfen (Statusleiste *Empfang*: kommen überhaupt Frames?). 2. Bitrate und CAN-IDs mit der A2L vergleichen (*Busse & Datenbanken*). 3. Inbetriebnahme-Prüfung ausführen – sie nennt die wahrscheinlichste Ursache. |
+| Zugriff gesperrt (Seed & Key) | Das Steuergerät schützt Messen oder Schreiben mit Seed & Key (ERR_ACCESS_LOCKED) und lehnt den Befehl ohne passenden Schlüssel ab. | 1. Seed-&-Key-DLL beim Lieferanten des Steuergeräts besorgen. 2. DLL im Geräteprofil eintragen ([xcp] seed_key, *Geräteprofil bearbeiten*). 3. Messung neu starten. |
+| CAN-IDs: Profil und A2L weichen ab | Das Geräteprofil legt andere XCP-CAN-IDs fest als die A2L. QuickXCP nimmt die aus dem Profil – passen sie nicht zum Steuergerät, kommt keine Antwort. | 1. Stimmt die A2L: Ersatz-IDs im Geräteprofil löschen (*Geräteprofil bearbeiten*). 2. Stimmt das Profil (Gerät umkonfiguriert): Hinweis übergehen. |
+| Steuergerät neu gestartet | Das Steuergerät hat während der Verbindung neu gestartet (Reset, Spannungseinbruch, Watchdog). QuickXCP hat sich danach neu verbunden. | 1. Messwerte rund um den Zeitpunkt prüfen. 2. Bei wiederholten Neustarts *Supportpaket erstellen …* (Hilfe) – es enthält die letzten Befehle davor. |
+| Optionale Befehle nicht unterstützt | Das Steuergerät kennt einige optionale XCP-Befehle nicht. Das ist erlaubt und häufig. | Nichts tun: QuickXCP nimmt die Angaben stattdessen aus der A2L. |
+| DAQ-Speicher im Steuergerät voll | Die DAQ-Konfiguration ist zu groß für den Speicher, den das Steuergerät dafür reserviert hat (ERR_MEMORY_OVERFLOW). | 1. Weniger Variablen per DAQ messen oder einige auf Polling stellen. 2. Variablen auf weniger Events verteilen (jedes Event braucht eine eigene Liste). |
+| Befehl nicht erlaubt, solange DAQ läuft | Das Steuergerät lehnt den Befehl ab, weil gerade DAQ läuft (ERR_DAQ_ACTIVE). | Messung stoppen (F9), Befehl wiederholen, Messung neu starten. |
+| DAQ-Überlast im Steuergerät | Das Steuergerät schafft es nicht, alle Messdaten rechtzeitig zu senden, und verwirft Abtastungen. Meist liegen zu viele Variablen auf schnellen Events. | 1. Schnelle Events (1 ms) nur für Variablen nehmen, die es brauchen. 2. Übrige Variablen auf langsamere Events oder Polling stellen. |
+| Empfangspuffer voll (PC) | Der PC kam mit dem Anzeigen nicht nach und hat Messwerte verworfen. Das Steuergerät hat korrekt gesendet. | 1. Weniger Signale gleichzeitig im Plot zeigen. 2. Schnelle Events nur für die nötigen Variablen nehmen. 3. Andere rechenintensive Programme schließen. |
+| Buslast durch DAQ zu hoch | Die gewählten Variablen und Events erzeugen mehr CAN-Frames, als der Bus bei dieser Bitrate sicher trägt. Frames gehen verloren. | 1. Variablen von 1-ms-Events auf langsamere Events legen. 2. Nicht benötigte Variablen aus der Messung nehmen. |
+| Variable wird per Polling gemessen | Per DAQ geht sie nicht: kein skalarer Wert, Größe unbekannt oder das Event gibt es im Steuergerät nicht. Polling ist langsamer, die übrigen laufen per DAQ. | 1. Nichts tun, wenn die Rate reicht (Spalte *Rate [ms]*). 2. Struktur oder Array: die einzelnen Elemente eintragen. 3. Event fehlt: in der Spalte *Erfassung* ein anderes Event wählen. |
+| Schreiben ist gesperrt | Schreiben ist standardmäßig gesperrt, damit kein Wert versehentlich im Steuergerät landet. | 1. *Schreiben* in der Hauptleiste freigeben (Strg+Umschalt+W). 2. Nach dem Schreiben wieder sperren. |
+| Adresse nicht beschreibbar | Die Adresse liegt im Flash, in der Peripherie oder in keinem RAM-Bereich der Speicherkarte des Geräteprofils. Dort schreibt QuickXCP nie. | 1. Prüfen, ob die richtige Variable gemeint ist (Kalibrierwerte liegen im RAM). 2. Fehlt ein RAM-Bereich: Speicherkarte ergänzen (*Geräteprofil bearbeiten*). |
+| ELF passt nicht zum Steuergerät | Prüfsumme oder EPK der Software im Steuergerät weichen vom geladenen ELF ab. Adressen und Typen können falsch sein; Schreiben wurde gesperrt. | 1. Das ELF des Software-Stands laden, der im Steuergerät läuft. 2. Oder das Steuergerät mit der Software zum ELF flashen. |
+
+<!-- hints:end -->
 
 | Problem | Lösung |
 |---|---|
@@ -2158,7 +2507,7 @@ Befund die Abhilfe.
 | Variable ausgegraut („nicht im ELF“) | Im geladenen ELF gibt es sie nicht (umbenannt, entfernt, `#ifdef`). Passendes ELF laden oder entfernen: Zeile markieren, Entf oder Rechtsklick → *Aus Messtabelle entfernen*. |
 | Hauptleiste passt nicht auf den Bildschirm | Sie wird von selbst kompakter (Bus-Chip kürzer, Knöpfe als Symbol). Ist das Fenster schmaler als ca. 800 px, stehen die letzten Knöpfe hinter » am rechten Rand. Das Suchfeld in der Titelzeile wird ebenso kürzer bis zur Lupe; statt Klick ins Suchfeld geht immer Strg+P. |
 | Spalten in der Messtabelle zu schmal/breit | Rechtsklick auf den Spaltenkopf → *Spaltenbreiten automatisch anpassen* (vergisst von Hand gezogene Breiten). Für schmale Tabellen: Spaltensatz *Minimal* (Symbol im Tabellentitel). |
-| Kurve soll aus dem Plot | Legendeneintrag oder Zeile der Cursorbox auf den Papierkorb ziehen (erscheint beim Ziehen unten mittig über der Zeitachse), Rechtsklick auf den Eintrag → *Aus dem Plot entfernen*, oder Zeile markieren und **0**. |
+| Kurve soll aus dem Plot | Zeile der Legende (mit Cursor: der Cursorbox) auf den Papierkorb ziehen (erscheint beim Ziehen unten mittig über der Zeitachse), Rechtsklick auf den Eintrag → *Aus dem Plot entfernen*, oder Zeile markieren und **0**. |
 | DAQ-Variable bleibt bei „–“ | Event in der A2L prüfen, Buslast prüfen; zum Test auf Polling stellen. |
 | Zeile mit ⚠ „DAQ nicht möglich … per Polling gemessen“ | Die Variable lässt sich nicht per DAQ messen (z. B. Struktur/Array, unbekannter Event-Kanal). Sie wurde auf Polling gestellt, alle anderen laufen weiter per DAQ. Grund im Tooltip und im Log. |
 | Schreiben verweigert | Strg+Umschalt+W gedrückt? Adresse im Geräteprofil als `ram` eingetragen? |
@@ -2166,14 +2515,14 @@ Befund die Abhilfe.
 | „Steuergerät neu gestartet – letzter Befehl: …“ | Das Steuergerät hat während der Messung neu gestartet. Der genannte Befehl ist der wahrscheinlichste Auslöser (z. B. Lesen einer ungültigen Adresse, lange Prüfsumme). Verlauf der letzten 50 Kommandos: `logs\reset_*.txt`. Tritt es beim ELF-Abgleich auf: `[fwcheck] block_size` verkleinern, `pause_ms` erhöhen oder `enabled = false`. |
 | Beim Start erscheint ein zweites Taskleisten-Symbol neben dem angehefteten | Ältere Verknüpfung ohne App-Kennung: QuickXCP einmal starten (trägt die Kennung nach) und neu starten. Hilft das nicht, das angeheftete Symbol lösen und QuickXCP neu anheften. |
 | „Beta-Version abgelaufen“ / Schloss in der Statusleiste | *Hilfe → Nach Updates suchen* (neue Beta) oder *Hilfe → Lizenz …* eine Lizenzdatei laden. Öffnen, Ansehen und Exportieren gehen weiter. |
-| „Sitzung nicht lesbar … gesichert als …session.json.bak“ (rot im Log) | `session.json` war beschädigt; QuickXCP startet mit Standardeinstellungen. Die Original-Datei liegt daneben als `.bak` (*Werkzeuge → Ordner mit Schreib-Log/Sitzung öffnen*) – zur Fehlersuche aufheben oder Hardware/Bitrate neu einstellen. |
+| „Sitzung nicht lesbar … gesichert als …session.json.bak“ (rot im Log) | `session.json` war beschädigt; QuickXCP startet mit Standardeinstellungen. Die Original-Datei liegt daneben als `.bak` (Ordner `%APPDATA%\QuickXCP`, z. B. über *Kalibrierung → Ordner mit Schreib-Log öffnen*) – zur Fehlersuche aufheben oder Hardware/Bitrate neu einstellen. |
 | „Lizenz nicht übernommen: Signatur ungültig“ | Die Datei wurde verändert (z. B. Zeilen umgebrochen) oder stammt nicht vom Herausgeber – Originaldatei verwenden bzw. den Text vollständig von `-----BEGIN` bis `-----END` einfügen. |
 | Bussignal bleibt grau / „kein Empfang“ | Die Botschaft kommt auf dem Kanal der DBC nicht an: DBC dem falschen Bus zugeordnet (*Busse & Datenbanken*, dort zeigt jede DBC, wie viele IDs des Busses sie kennt), anderer Bus (Kanal/Bitrate), Teilnehmer aus, falsche DBC (ID). Im CAN-Trace nach der ID filtern. FD-Botschaften nur, wenn der Bus in *Busse & Datenbanken* als CAN FD eingestellt ist. |
 | Zusatzkanal: keine Frames, Error-Frames im Buslast-Tooltip | Läuft CANalyzer o. Ä. sauber: niemand bestätigt (ACK) – *Nur lesen* für diesen Bus ausschalten. Sonst Bitrate falsch, oder der Kanal hängt an keinem Bus. Im Nur-Lesen-Modus stört das den Bus nicht. |
 | CAN-Trace bleibt leer | Hardware-Filter aktiv (nur XCP-IDs) oder Beta/Lizenz abgelaufen (Mitlesen gesperrt). |
 | „DBC … nicht lesbar“ | Syntaxfehler in der DBC; Datei in einem DBC-Editor prüfen. Doppelte Botschaften auf demselben Kanal werden übersprungen (Hinweis im Log). |
 | Update lässt sich nicht installieren | QuickXCP-Fenster schließen, Installer von der Release-Seite von Hand starten. |
-| Sonstiges | Log-Bereich im Fenster und `%APPDATA%\QuickXCP\quickxcp.log` ansehen; für den Support alles gesammelt: *Hilfe → Supportpaket erstellen …* (unten). Mehr Einzelheiten: *Werkzeuge → Details im Log anzeigen* (Debug-Hinweise grau im Log-Bereich) bzw. *Werkzeuge → Detail-Log öffnen*. |
+| Sonstiges | Log-Bereich im Fenster und `%APPDATA%\QuickXCP\quickxcp.log` ansehen; für den Support alles gesammelt: *Hilfe → Supportpaket erstellen …* (unten). Mehr Einzelheiten: *Datei → Einstellungen … → Debug-Meldungen im Log anzeigen* (Debug-Hinweise grau im Log-Bereich) bzw. *Hilfe → Detail-Log öffnen* oder Rechtsklick ins Log. |
 | Hinweis zu fehlenden optionalen Befehlen (GET_DAQ_PROCESSOR_INFO …) | Harmlos: das Steuergerät kennt diese optionalen XCP-Befehle nicht, die DAQ-Eckdaten kommen dann aus der A2L. Steht nur noch im Detail-Log. |
 
 ### Supportpaket für eine Fehlermeldung
@@ -2202,6 +2551,157 @@ selbst kommen nicht ins Paket.
 
 ## 17. Änderungshistorie
 
+### 0.4.2
+
+**Beim Update von 0.4.1 beachten:** vorher `%APPDATA%\QuickXCP` und die Projektordner sichern;
+Messseiten (mit dem Zeitpunkt der letzten Änderung, Beschreibung oder Schutz) und Projekte mit
+Versionsangaben, Lage der Cursorbox, ausgeblendeten Seiten oder Gruppen speichert 0.4.2 in Format 5 – 0.4.0 und 0.4.1 öffnen sie mit Warnung, behalten diese Angaben beim Speichern, werten
+sie aber nicht aus (dort sind alle Reiter sichtbar), und eine geschützte Seite lässt sich dort nicht speichern (Datei
+schreibgeschützt); wer Projekte teilt, aktualisiert alle Plätze zugleich; das Menü *Werkzeuge* ist in *Datei →
+Einstellungen …* aufgegangen; 0.4.2 läuft 90 Tage nach dem Bau ab.
+
+- **Alle Seiten: suchen, ausblenden, gruppieren** (BED-45): Knopf **▾** neben **+**
+  (Strg+Umschalt+L) öffnet die Liste aller Messseiten – Suche mit Enter, Haken = Reiter
+  sichtbar, Ziehen oder Alt+↑/↓ sortiert, Gruppen als zweite Ebene (gemeinsam aus- und
+  einblenden). Rechtsklick auf den Reiter → *Ausblenden* bzw. *In Gruppe*, Strg+Z macht es
+  rückgängig. Eine ausgeblendete Seite, die man öffnet, hat vorübergehend einen kursiven
+  Reiter. Gespeichert im Projekt (`hidden_pages`, `[[group]]`), gilt für alle. Die
+  Pfeilknöpfe am Ende der Reiterzeile entfallen.
+- **Erklärung im Log** (BED-62, BED-63): `[?]` hinter Meldungen öffnet ein Feld mit Ursache
+  und Abhilfe, deutsch und englisch – Verbindungsaufbau, DAQ (Speicher, Überlast, Buslast,
+  Polling), Empfangspuffer, Schreiben und ELF-Abgleich (Abschnitt *Fehlersuche*).
+- **Einstellungen …** (*Datei*, **Strg+,**): Sprache, Dunkles Design, Projekt automatisch
+  speichern, Debug-Meldungen im Log, Update-Suche, Testversionen, Git-Angaben und Fensterrahmen auf
+  einer Seite der Schublade; Änderungen gelten sofort, Sprache und Fensterrahmen nach einem Neustart. Das Menü *Werkzeuge* entfällt: Detail-Log unter
+  *Hilfe* und per Rechtsklick ins Log, Schreib-Log-Ordner unter *Kalibrierung*. Die Sprache
+  wechselt ohne Rückfrage, *Jetzt neu starten* steht unten auf der Seite. *Kompakte
+  Titelzeile* heißt jetzt umgekehrt *Windows-Fensterrahmen verwenden* (an = Windows-Rahmen).
+- **Rechtsklick in der Messtabelle** (BED-77): je angeklickter Stelle ein Menü, höchstens zwei
+  Ebenen. Zeile/Kachel: Plotbereich, Erfassung, Zahlenformat (mit D/H/B), Umrechnung,
+  Schrittweite, *In Tabelle* (verschieben/kopieren), Entfernen, *Tabelle „…“*. Spaltenkopf:
+  Spaltensatz und – nur hier – die Spaltenauswahl. Titel, Reiter, freie Fläche: *Ansicht*
+  (Standard / Minimal / Parametrieren / Große Anzeige) wie die Symbole im Titel, Namen,
+  Köpfe, Breiten, Neu/Umbenennen/Löschen, *Alle Tabellen anordnen*; die Fensterbefehle
+  stehen unter *Ansicht* und *Layout ▾*. *Darstellung* und *Wert* entfallen; Mini-Kurven nur unter *Ansicht → Messtabelle*.
+- **Meldungen nach einer Regel** (BED-49): Die Statusleiste zeigt die letzte Meldung im Wortlaut
+  des Logs, Warnungen bleiben länger stehen; Log, Statusleiste und Zustandsfelder sagen dasselbe.
+- **Legende und Cursorbox sind ein Element** (BED-65): Jeder Plotbereich hat eine Box mit
+  Farbstrich, Name und Einheit seiner Kurven; mit Cursor kommen in derselben Box die Werte
+  (und auf Wunsch die Statistik) dazu, mit einem Cursor im selben Aufbau wie mit zweien. Eine
+  Lage je Bereich (Griff ⠿ erscheint über der Box), ein Rechtsklickmenü (Kurve entfernen bzw.
+  anderer Bereich, Statistik, *Lage zurücksetzen*, *Legende ausblenden*); Klick auf den
+  Farbstrich blendet die Kurve aus. Die automatische Ecke springt nicht mehr während der
+  Messung oder beim Ziehen eines Cursors. Der Legenden-Knopf schaltet genau diese Box; wer bei
+  ausgeschalteter Legende einen Cursor setzt, bekommt einmal einen Hinweis in der Statusleiste.
+- **Behoben:** Messtabellen nebeneinander ließen sich nicht schmaler ziehen, und das Fenster
+  wurde breiter als der Bildschirm – ein langer Tabellenname und die Checkliste „Erste Messung“
+  legten die Mindestbreite fest; mit offener Schublade (z. B. *Busse & Datenbanken*) ragte es
+  dann über den Bildschirmrand. Lange Titel enden jetzt mit „…“ (voller Name im Tooltip), bei
+  wenig Platz verschwinden die Zusatzknöpfe im Titel (Tabellenansicht, Plot-Werkzeuge; Kürzel
+  wie **F5**, **L**, **P**, **G** gehen weiter).
+- **An Bildschirm einpassen** (Strg+Umschalt+F, Ansicht › Layout und Rechtsklick auf eine
+  Titelleiste): Passt das Fenster nicht auf seinen Monitor oder werden die Messtabellen zu
+  schmal für Name und Wert (unter etwa 260 px), kommen die rechten Tabellen einer Reihe als
+  Reiter auf ihre linke Nachbarin; die übrigen werden gleich breit, die Spaltenbreiten
+  automatisch, das Fenster liegt danach ganz auf seinem Monitor. Es wird nichts geschlossen –
+  Plot, Konsole, Trace und Variablenbaum bleiben, wie sie sind. Die Logzeile nennt die
+  Zahl der gestapelten Tabellen (Namen im Tooltip) und hat gleich dahinter einen Link **Rückgängig** (Anordnung, Fenstergröße und von Hand
+  gezogene Spaltenbreiten wie vorher). Wird das Fenster von selbst breiter
+  als der Bildschirm (zu viele Bereiche nebeneinander), steht im Log eine Warnung mit dem
+  Befehl als Link; umgeordnet wird dabei nie von selbst.
+- **Neue Tastenkürzel:** **F3** öffnet und schließt *Busse & Datenbanken*; **Strg+Umschalt+C**
+  passt die Spaltenbreiten aller Messtabellen wieder automatisch an (Ansicht › Messtabelle).
+- **Checkliste „Erste Messung“** steht nur noch auf der Startseite, nicht mehr als Leiste über
+  der Messtabelle. Eine leere Messtabelle nennt stattdessen den nächsten Schritt (noch kein
+  ELF geladen, noch keine Hardware für den Bus).
+- **Behoben:** Geräteprofil anlegen: In der Speicherkarte lässt sich die Spalte *Name* wieder
+  schmaler ziehen; *Art* füllt den Rest und ist nicht mehr zu eng.
+- **Behoben:** *Busse & Datenbanken*: Die gesperrte Bitrate des Simulator-Busses bleibt auch
+  in der ausgewählten Zeile grau (abgewählte Busse ebenso).
+- **Schublade und Seitenreiter:** Die Schublade (Busse & Datenbanken, Geräteprofil, …) ist
+  jetzt eine flache Seitenleiste von der Hauptleiste bis zur Statusleiste und gleitet beim
+  Öffnen und Schließen; Breite ziehen und Doppelklick wie bisher. Die Messseiten-Reiter sind
+  eine eingefasste Leiste mit Unterstrich in der Seitenfarbe.
+- **Messseite schützen** (BED-44): Rechtsklick auf den Reiter → *Seite schützen*; die Seite
+  lässt sich dann nicht versehentlich ändern, die Datei ist schreibgeschützt (siehe
+  [Seite schützen](#seite-schützen)).
+- **Beschreibung der Messseite** (INT-03): Ziel und Beschreibung je Seite (Markdown),
+  Rechtsklick auf den Reiter → *Beschreibung …*. Die Schublade bleibt beim Seitenwechsel
+  offen, Strg+Z wirkt auch in der formatierten Ansicht und nach einem Klick in die Messseite
+  (bis an der Messseite etwas geändert wird), Strg+Mausrad ändert die Schriftgröße.
+- **Cursorbox je Messseite** (BED-56): Lage und aufgeklappte Statistik der Cursorbox gelten je
+  Messseite und stehen im Projekt (bisher je Arbeitsplatz für alle Seiten gleich). Seiten ohne
+  eigene Lage übernehmen nach dem Update die bisherige, bis das Projekt gespeichert ist; eine
+  geschützte Seite behält ihre Lage.
+- **Kopie speichern unter … / Seite aus Datei hinzufügen …** (BED-60): ersetzen *Exportieren*
+  und *Importieren*; im Menü *Datei* als zwei Einträge statt Untermenü. Verhalten unverändert:
+  ungeschützte Kopie des aktuellen Stands.
+- **Reiter ziehen:** Die Reiter folgen beim Ziehen sofort; gespeichert wird erst beim Loslassen.
+- **Letzte Seite je Projekt** (BED-72): Jedes Projekt öffnet mit der Messseite, die zuletzt
+  aktiv war (gemerkt am Arbeitsplatz, nicht im Projekt).
+- **Ruhigere Oberfläche** (BED-76): Schrift in vier klar getrennten Stufen, nie reinweiß oder
+  reinschwarz; Menüleiste in Ruhe gedämpft, beim Überfahren voll. Statt vier Layout-Knöpfen ein
+  Knopf *Layout ▾* mit Menü.
+- **Geändert am und Git** (INT-08): Zeitpunkt der letzten inhaltlichen Änderung je Seite;
+  in einem Git-Ordner zusätzlich, wer zuletzt eingecheckt hat und ob die Seite davon abweicht.
+- **Versionsangaben** (INT-07): *Datei → Projektdateien → Versionsangaben …* hält fest, welche
+  Variablen den Software-Stand enthalten; QuickXCP liest sie beim Verbinden, warnt bei
+  Abweichung in der Statusleiste und schreibt sie in den MF4-Kopf.
+- **Marker mit Text** (AUF-06): Text am Marker eingeben und bearbeiten, gespeichert in MF4
+  und CSV; in der Konsole `mark <Text>`.
+- **Plot: Cursorbox** (BED-54, Nachbesserung): Die Cursorbox lässt sich während der
+  Messung ziehen, ohne zurückzuspringen, und zeigt je Zeile gleich viele, höchstens drei
+  Nachkommastellen nach dem Wertebereich.
+- **Erster Start im Design von Windows** (BED-55): Ein neuer Arbeitsplatz startet hell oder
+  dunkel wie der App-Modus von Windows; danach gilt die eigene Wahl (Strg+D). Bestehende
+  Arbeitsplätze bleiben unverändert.
+- **Farben passend zum Erscheinungsbild:** Im hellen Design sind Raster und Achsen im Plot
+  leiser, die Kurven tiefer gefärbt (Palette „Juwel“, gleiche Farbfamilien wie im dunklen
+  Design); dünne Kurven wirken auf Weiß dadurch satter.
+  Messseiten-Reiter bekommen eine neue, gedämpfte Farbpalette; die erste Seite (auch im
+  Demo-Projekt) trägt Heide, im dunklen Design etwas heller gezeichnet.
+  Schon gespeicherte Seitenfarben bleiben unverändert.
+- **Plot: Stufenspur** (BED-48): Ganzzahlen, Schalter und Enums als Stufen statt schräger
+  Linien; der Cursor zeigt dort den gehaltenen Wert. Nicht langsamer als bisher (seltene
+  Wechsel werden sogar schneller aufbereitet).
+- **Plot: Statistik zwischen den Cursorn** (BED-47): Mit beiden Cursorn hängt das Kästchen
+  **+** oben links in der Cursorbox (neben dem Griff) oder das Rechtsklickmenü der Box die
+  Spalten Δy/Δt (mittlere Steigung), Min, Max und Ø zwischen C1 und C2 an (je Plotbereich,
+  Enums ohne Mittelwert und Steigung, Schalter mit Anteil „ein“). Rechnet über alle Messpunkte, auch bei geladener
+  Aufzeichnung; zugeklappt bleibt die Box wie bisher. Cursorboxen lassen sich am Griff ⠿
+  bzw. an der Kopfzeile verschieben (Doppelklick: wieder automatisch).
+- **Haltecheck** (SCH-07): 300 ms nach jedem Schreiben liest QuickXCP den Wert noch einmal;
+  hat das Steuergerät ihn überschrieben (z. B. ein Eingang), warnt das Log, die Zeile
+  bekommt ein ⚠ und das Schreib-Log einen Eintrag – für alle Schreibwege, beim Parametersatz
+  gebündelt. Neues Simulator-Szenario *Eingang überschreibt geschriebenen Wert*, Abschnitt
+  [Betriebszustände stimulieren](#betriebszustände-stimulieren).
+- **Schliff** (BED-66, BED-67): Nach dem Schließen der Schublade bekommt das Feld von vorher
+  den Fokus zurück (nicht mehr das Buslast-Feld). Reitermenü: Seitenfarben mit Namen (Heide,
+  Stahlblau, …). Neue Cursor landen im Bereich mit Messwerten. Messpunkte (**P**) erst ab
+  8 Pixel Abstand. Zu schmale Spaltenköpfe enden mit „…“; eine Spalte, die der rechte Rand
+  der Messtabelle anschneiden würde, bleibt leer, bis man hinscrollt (kein „1“ statt „10“).
+  In schmalen Tabellen behalten Array-Elemente den Namensanfang („g_sens…[3]“ statt „…[3]“).
+  Das Textfeld für Marker verdeckt die Cursorbeschriftung „C2“ nicht mehr. Cursorbox: Zeiten
+  von C1/C2 und Δt als Zeile *t (s)* unter den Spalten statt als breite Kopfzeile – die Box
+  ist zugeklappt etwa ein Drittel schmaler; Spaltenkopf *Δ* statt *Δy*, 1/Δt aufgeklappt. **Strg+Umschalt+C**
+  setzt auch im CAN-Trace die Spaltenbreiten zurück. *Versionsangaben*: *Entfernen*
+  erst mit Auswahl, Hauptknopf *Übernehmen*. Titelzeile ohne Projekt nur „QuickXCP“,
+  DAQ-Events in der Tabelle als „10 ms“, Name des eingebauten Profils auf Englisch übersetzt.
+- **Behoben:** seltener Fehler im Plot beim Abbau eines Plotbereichs (QS-27). Beschreibung
+  der Messseite: Der Haken nach einer Änderung schaltete sofort wieder in den Quelltext.
+  Statusleiste: Kurz nacheinander kommende Meldungen stehen je mindestens 1 s.
+  Speichern: „Zugriff verweigert“, wenn Virenscanner oder Suchindex eine Seitendatei kurz
+  festhielten – QuickXCP fasst nach und meldet sonst verständlich. Beschreibung:
+  Inline-Code (`g_motor`) mit leichtem Hintergrund.
+  Das Demo-Projekt lässt sich auch nach dem Schützen der Demo-Seite wieder öffnen.
+  Geänderte Messseiten tragen einen Punkt hinter dem Namen im Reiter (wie • im Titel).
+  Simulator: Bei DAQ-Buslast über 100 % sendet er nur noch so viele Frames, wie die
+  Bitrate trägt (wie ein echter Bus) – die Oberfläche bleibt bedienbar. Nach dem DAQ-Start
+  zeigt die Statusleiste die Buslast-Warnung statt eines Hinweises „auf n ODTs verteilt“.
+  *Vector* (HW-08): Scheiterte das Öffnen eines Kanals (z. B. beim Erkennen der Bitrate
+  während einer Messung), blieb der Kanal belegt, bis keine XCP-Verbindung mehr zustande
+  kam; er wird jetzt sofort wieder freigegeben.
+
 ### 0.4.1
 
 **Beim Update von 0.4.0 beachten:** nichts Besonderes – Projektformat 4 bleibt, Projekte
@@ -2228,6 +2728,9 @@ eingeschränkten Modus dem Ordner vertrauen); 0.4.0 läuft 90 Tage nach dem Bau 
   die Messung jetzt auch, wenn der Fokus in der Trefferliste oder im Suchfeld steht.
   Bisher sprang das erste Esc zurück ins Suchfeld und das zweite leerte die Suche – erst
   das dritte und vierte stoppten. Ohne Messung bleibt Esc dort Navigation.
+- **Statusspalte mit Obergrenze:** Eine lange Meldung (z. B. „nicht geöffnet: PEAK-Adapter
+  nicht angeschlossen …“) macht die Schublade nicht mehr fast fensterbreit; sie wird gekürzt,
+  ganz steht sie im Tooltip.
 - **Simuliert wird nur, wo „Simulator“ steht:** Lief der XCP-Bus auf dem Simulator, zeigten
   bisher alle Mitlese-Busse simulierte Botschaften – auch ein Bus mit PEAK oder Vector ohne
   angesteckten Adapter. Jetzt öffnet ein solcher Bus seine echte Hardware.
