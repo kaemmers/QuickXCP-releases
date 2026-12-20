@@ -24,9 +24,10 @@ anzulegen und keine A2L zu pflegen: Variable suchen, auf die Messseite ziehen, *
 12. [VS-Code-Erweiterung](#12-vs-code-erweiterung)
 13. [Claude-Skills](#13-claude-skills)
 14. [Kommandozeile](#14-kommandozeile-quickxcp-cliexe)
-15. [Dateien und Ablageorte](#15-dateien-und-ablageorte)
-16. [Fehlersuche](#16-fehlersuche)
-17. [Änderungshistorie](#17-änderungshistorie)
+15. [Anwendungsbeispiele](#15-anwendungsbeispiele)
+16. [Dateien und Ablageorte](#16-dateien-und-ablageorte)
+17. [Fehlersuche](#17-fehlersuche)
+18. [Änderungshistorie](#18-änderungshistorie)
 
 ---
 
@@ -137,18 +138,16 @@ laden / einfügen* an. Das Zurückstellen der Systemuhr hebt den Ablauf nicht au
 merkt sich das zuletzt gesehene Datum).
 
 Eine **Lizenzdatei** (`*.qxlic`, Text mit Signatur) ersetzt den Beta-Ablauf. Übernehmen
-über *Hilfe → Lizenz … → Lizenzdatei laden* oder *Lizenz einfügen* (Text aus einer
-E-Mail), oder `quickxcp-cli license --install datei.qxlic`. Gesucht wird in dieser
+über *Hilfe → Lizenz … → Lizenzdatei laden* oder *Lizenz einfügen* (als Text), oder
+`quickxcp-cli license --install datei.qxlic`. Gesucht wird in dieser
 Reihenfolge:
 
 1. `--license datei.qxlic` (Kommandozeile) bzw. Umgebungsvariable `QUICKXCP_LICENSE`
 2. `%APPDATA%\QuickXCP\license.qxlic` (persönliche Lizenz)
-3. `license.qxlic` neben `QuickXCP.exe` (von der IT verteilt)
+3. `license.qxlic` neben `QuickXCP.exe`
 
-Eine Jahreslizenz sperrt nach ihrem Ablauf wie eine abgelaufene Beta; eine Kauflizenz
-gilt unbefristet für alle Versionen, die bis zum Ende ihres Update-Zeitraums erscheinen.
-*Hilfe → Lizenz …* zeigt Inhaber, Edition, Laufzeit und Plätze. QuickXCP prüft die
-Lizenz nur lokal – es gibt keinen Lizenzserver, keine Aktivierung und keine Telemetrie.
+*Hilfe → Lizenz …* zeigt, welche Lizenzdatei gilt. QuickXCP prüft die Lizenz nur lokal –
+es gibt keinen Lizenzserver, keine Aktivierung und keine Telemetrie.
 
 Beim ersten Start (und nach einem Update, das den Text ändert) sind die
 **Lizenzbedingungen** zu bestätigen; nachlesen unter *Hilfe → Lizenz … →
@@ -175,6 +174,17 @@ Lizenzbedingungen* oder in `LIZENZ.txt` im Programmordner.
 4. Die neue Variable läuft sofort mit; **1** legt die markierte Variable in Plotbereich 1.
 5. Optional *Steuergerät → Simulator-Szenario*: Fehlerbilder und Werteverläufe nachstellen
    (siehe [Simulator-Szenarien](#simulator-szenarien)).
+6. Optional Testablauf: Seite **Fahrzeug** öffnen, Schreiben freigeben (**Strg+Umschalt+W**)
+   und in der Konsole `run ablauf_demo.txt` eingeben. Der Ablauf gibt die Fahrgeschwindigkeit
+   über einen Override-Schalter als Rampe vor, prüft Gang und Überdrehzahl-Warnung, fragt einmal
+   per Karte nach und räumt am Ende auf; `testplan_demo.md` daneben ist der zugehörige Testplan
+   (siehe [Betriebszustände stimulieren](#betriebszustände-stimulieren)). `run ablauf_fahrt.txt`
+   spielt die aufgezeichnete Beispielfahrt `fahrt_demo.csv` (40 s) mit `gen play` nach.
+   `run inbetriebnahme.txt` zeigt eine geführte Inbetriebnahme: Software-Stand, Lebenszeichen,
+   Betriebszustand, Sensoren plausibel, Parameterstand, ein Aktortest mit Rückfrage und die
+   Abnahme – jeder Schritt mit Marker, am Ende „n Prüfungen OK, m fehlgeschlagen“. Mit
+   laufender Aufzeichnung (M) ist das zugleich der Nachweis. Als Vorlage für eigene
+   Steuergeräte: Variablen und Grenzen austauschen.
 
 **Mit Steuergerät:**
 
@@ -249,8 +259,11 @@ Abhilfe: *Steuergerät → Geräteprofil …* wählen (das Projekt speichert den
 der `.qxp`); es gilt dann vor dem Profil des Arbeitsplatzes. Im Demo-Projekt gibt es den
 Hinweis nicht.
 
-Ohne eigenes Profil gilt ein neutrales Standardprofil. Für das **Schreiben** von
-Parametern ist ein eigenes Profil mit korrekter Speicherkarte dringend empfohlen.
+Ohne eigenes Profil gilt ein neutrales Standardprofil. Es dient nur zum **Lesen**: seine
+Speicherkarte ist grob auf einen Controller zugeschnitten, und auf anderen liegen an
+denselben Adressen Peripherieregister. **Geschrieben** wird deshalb nur mit einem eigenen
+Profil mit korrekter Speicherkarte; mit dem Standardprofil lehnt QuickXCP jedes Schreiben ab
+(Tabelle, Parametersatz, Konsole, CLI). Ausnahme ist das Demo-Projekt mit dem Simulator.
 
 **Gelesen** wird nur innerhalb der Bereiche der Speicherkarte (jede Art: `ram`, `flash`,
 `sfr`). Eine Variable außerhalb wird weder gepollt noch per DAQ gemessen; ihre Zeile ist
@@ -443,11 +456,16 @@ MeinProjekt/
 ```
 
 **Seitenordner:** Ältere Projekte behalten den Ordner „seiten“, neue verwenden „qxpages“.
+Umstellen lässt sich ein älteres Projekt mit dem Konsolenbefehl `migrieren --ja`
+(Projekt vorher speichern; im Git-Repo die Umbenennung mit dem nächsten Commit übernehmen).
 
 **Dateien aus neueren Versionen:** Öffnet QuickXCP ein Projekt oder eine Messseite mit
 höherem `format`, warnt es im Log und liest, was es kennt. Angaben, die es nicht kennt,
 bleiben beim Speichern unverändert erhalten (auch in `[[signal]]`- und `[[table]]`-Blöcken),
-ebenso das höhere `format` – sie werden nur nicht ausgewertet.
+ebenso das höhere `format` – sie werden nur nicht ausgewertet. Bekannte Angaben, deren
+Bedeutung die neuere Version geändert hat, können so aber verloren gehen. Deshalb speichert
+QuickXCP ein solches Projekt nicht automatisch, und *Projekt speichern* fragt vorher einmal
+nach („Trotzdem speichern“).
 
 **Im Team / mit Git:** Liegen ELF und A2L im Projekt oder daneben, funktionieren die
 relativen Pfade auf jedem Rechner. Jede Seite ist eine eigene Datei – legen zwei
@@ -587,8 +605,14 @@ schnellen Events.
 Damit jede Aufzeichnung sagt, mit welchem Software-Stand gemessen wurde, nennt das Projekt
 die Variablen, die den Stand enthalten: *Datei → Projektdateien → Versionsangaben …* – je Zeile eine
 **Bezeichnung** (z. B. „SW-Version“, „Commit“) und eine **Variable** aus dem ELF (z. B. ein
-Versionsstring oder `fw_git_hash`; beim Tippen schlägt QuickXCP Variablen vor).
+Versionsstring oder `fw_git_hash`; beim Tippen schlägt QuickXCP Variablen vor – wie die Suche im Variablenbaum mit vollen Pfaden, auch Struct-Member und Array-Elemente, mehrere Wörter in beliebiger Reihenfolge; ist dort der Regex-Schalter an, gilt die Eingabe auch hier als Ausdruck). Die Reihenfolge der Zeilen ist die im Log und im Kopf der Aufzeichnung; ändern per Ziehen mit der Maus oder Alt+↑/↓.
 
+- **Beim Eingeben** prüft der Dialog schon ohne Steuergerät, was sich prüfen lässt: Schreibweise
+  einer Vorlage (Klammern, Format), ob die Variable im geladenen ELF steht und ob das Format zum
+  Typ passt (`:A` nicht an einer Kommazahl). Ein Fehler zeigt beim Verlassen der Zelle ein
+  Warndreieck in der Spalte **Variable**, der Tooltip nennt den Grund – derselbe Text wie später
+  im Log. *Übernehmen* geht trotzdem (das ELF kann sich noch ändern). Ohne ELF wird nur die
+  Schreibweise geprüft.
 - **Beim Verbinden** liest QuickXCP jede Variable einmal: Zeichenketten als Text, Zahlen als
   Zahl, andere Bytes hexadezimal (höchstens 64 Byte). Das Ergebnis steht im Log
   („Version SW-Version: 1.4.2“) und kurz in der Statusleiste; der Dialog zeigt den zuletzt
@@ -599,11 +623,44 @@ Versionsstring oder `fw_git_hash`; beim Tippen schlägt QuickXCP Variablen vor).
   Eine fehlende oder nicht lesbare Variable ist nur ein Hinweis („Versionsangabe „Commit“:
   fw_git_hash fehlt im ELF“); die Messung läuft weiter.
 - **Aufzeichnung**: Die gelesenen Werte stehen im Kopf jeder Aufzeichnung („SW-Version:
-  1.4.2“, MF4 zusätzlich als `common_properties`, CSV als `#`-Zeile). In der CSV nur, wenn
+  1.4.2“, darüber immer „QuickXCP <Version>“ und „ELF <Name>“; MF4 zusätzlich als `common_properties`, CSV als `#`-Zeile). In der CSV nur, wenn
   sie beim Start der Aufzeichnung schon gelesen sind (Aufzeichnung gleich beim Verbinden
   gestartet: CSV ohne Versionsangaben); MF4 trägt sie nach.
 - Gespeichert wird die Liste im Projekt (`[[version]]` in der `.qxp`, Format 5; QuickXCP 0.4.0
   und 0.4.1 warnen bei solchen Projekten aus 0.4.2).
+
+**Versionsangabe aus mehreren Variablen (Vorlage):** Steht der Stand als einzelne Zahlen in einer
+Struktur, setzt eine Vorlage in der Spalte **Variable** sie zu einer Zeile zusammen. In
+geschweiften Klammern steht ein Variablenpfad aus dem ELF, alles andere wird wörtlich übernommen:
+
+| Bezeichnung | Variable | im Log und Aufzeichnungskopf |
+|---|---|---|
+| SW-Version | `{fw.major}.{fw.minor}.{fw.build}` | `SW-Version: 1.4.12` |
+| Device-Tag | `{fw.tag.letter:A}{fw.tag.number}` | `Device-Tag: A81` |
+
+Hinter einem Doppelpunkt steht, wie die Zahl gezeigt wird:
+
+| Format | Bedeutung | Wert → Ergebnis |
+|---|---|---|
+| `{x}` | Zahl wie gelesen | 12 → `12` |
+| `{x:03}` | führende Nullen | 12 → `012` |
+| `{x:X}`, `{x:04X}` | hexadezimal (mit Stellen) | 255 → `FF`, `00FF` |
+| `{x:A}` | Buchstabe, 1 = A … 26 = Z | 1 → `A` |
+| `{x:c}` | ASCII-Zeichen | 65 → `A` |
+
+- Formatiert wird der Rohwert aus dem Steuergerät – eine Umrechnung aus der A2L oder der Text
+  eines `enum` gilt hier nicht. Zeichenketten und Arrays erscheinen wie bei einer einzelnen
+  Versionsvariable (Text bzw. Hex), dort ohne Format.
+- `{{` und `}}` schreiben eine wörtliche Klammer. Rechenausdrücke gibt es bewusst nicht.
+- Fehlt eine Variable oder passt ein Wert nicht (z. B. 0 bei `:A`), steht dort `?`, und das Log
+  nennt den Grund („Device-Tag: ?81 – fw.tag.letter: 0 ist kein Buchstabe …“); die Messung
+  läuft weiter. Verglichen mit dem ELF wird nur, wenn alle Werte dort fest stehen.
+- Vorschläge beim Tippen gibt es auch in der Vorlage: Steht der Cursor im Pfad eines
+  Platzhalters (`{fw.major}.{fw.mi`), sucht QuickXCP nur diesen Pfad und setzt den Treffer nur
+  dort ein – ein Format dahinter und der Rest der Vorlage bleiben stehen, eine fehlende `}`
+  wird ergänzt. In wörtlichem Text und hinter dem Doppelpunkt eines Formats kommen keine
+  Vorschläge.
+- Projekte mit Vorlage speichert QuickXCP im Format 6; ältere Versionen warnen dann beim Öffnen.
 
 **Tipp – Commit-Hash ins ELF bauen:** Ein Build-Schritt erzeugt eine `version.c`, z. B.
 
@@ -624,7 +681,14 @@ Befehlszeile: ein Klick ins Log setzt den Cursor dorthin, dann tippen wie in ein
 (Ziehen mit der Maus markiert weiter Text zum Kopieren). Einzeltasten-Kürzel (M, N …) lösen dort nicht aus, Strg+C
 kopiert weiter markierten Logtext. Die Befehle laufen in der GUI-Sitzung, also über dieselbe
 Verbindung, nacheinander mit Polling und DAQ. Enter führt aus, ↑/↓ blättert im Verlauf, Tab
-ergänzt Variablennamen, Esc leert die Zeile, **Bild↑/↓** blättert im Log, `help` zeigt alle Befehle. **Strg+A** nach
+ergänzt – am Zeilenanfang den Befehl (`wr` → `write`), nach `run ` den Ablauf, sonst
+Variablennamen –, Esc leert die Zeile, **Bild↑/↓** blättert im Log, `help` zeigt alle Befehle.
+Nach `run ` öffnet sich eine **Auswahlliste der Abläufe** (`*.txt` im Projekt- und Seitenordner
+und deren Unterordnern, z. B. `qxscripts/`); jedes getippte Zeichen kürzt sie. ↑/↓ oder die Maus
+wählen, Enter oder Tab übernimmt den Ablauf in die Zeile, **gestartet wird erst mit einem zweiten
+Enter**. Esc schließt die Liste, Tab öffnet sie wieder. Bei einem Vertipper nennt die Meldung
+einen Vorschlag, wenn er eindeutig ist („meintest du `write`?“), ausgeführt wird er nie;
+`run/abl.txt` bzw. ein Punkt am Dateiende werden als `run abl.txt` gelesen. **Strg+A** nach
 einem Klick ins Log (oder bei leerer Befehlszeile) markiert das ganze Log, sonst den Text der
 Befehlszeile. Rechtsklick ins Log: *Kopieren*, *Alles markieren*, *Zeilenumbruch*
 (umschaltbar, wird gemerkt).
@@ -636,17 +700,26 @@ Befehlszeile. Rechtsklick ins Log: *Kopieren*, *Alles markieren*, *Zeilenumbruch
 | `a2l`, `elfcheck`, `ids` | Verbindungsdaten, DWARF-Prüfbericht, CAN-IDs |
 | `a2l --struktur`, `a2l --struktur --offen` | Aufbau der IF_DATA-XCP-Blöcke der geladenen A2L (Texte und CAN-IDs ersetzt bzw. offen) – wie `quickxcp-cli a2l --struktur` |
 | `page`, `page test.qxpage --write -o neu.qxpage` | Messseite prüfen wie `quickxcp-cli page`: ohne Datei die offene Seite, sonst die Datei (relativ zum Projekt- bzw. Seitenordner), gegen das geladene ELF, die Events der A2L und die DBC-Dateien; `--write` speichert die bereinigte Datei (nicht die offene Seite) |
+| `migrieren`, `migrieren --ja` | älteres Projekt vom Seitenordner `seiten` auf `qxpages` umstellen (siehe [5. Projekt anlegen](#5-projekt-anlegen)): ohne `--ja` nur zeigen, was passiert; mit `--ja` den Ordner umbenennen und `pages_dir` in die Projektdatei schreiben (Format 4, für QuickXCP vor 0.4.0 nicht mehr lesbar). Nur bei gespeichertem Projekt; die Seiten selbst bleiben unverändert |
 | `license` | Lizenz und Beta-Ablauf wie `quickxcp-cli license` (nur anzeigen) |
 | `info` | verbunden: GET_STATUS, GET_COMM_MODE_INFO |
 | `read g_counter g_motor.speed` | einmal lesen |
-| `write cal_gain=1.5` | schreiben – wie in der Tabelle: Freigabe (Strg+Umschalt+W), Speicherkarte, Rücklesen, Schreib-Log |
-| `xcp FD`, `xcp F6 00 00 00 00 01 00 70 ; F5 04` | rohe XCP-Kommandos in Hex, mehrere mit `;` ohne Unterbrechung |
+| `write cal_gain=1.5` | schreiben mit Freigabe (Strg+Umschalt+W), Speicherkarte, Rücklesen und Schreib-Log wie in der Tabelle. Liegt der Wert außerhalb der Grenzen (min/max) der Messseite oder gibt es eine Warnung (64 Bit nicht atomar, Bitfeld), wird nicht geschrieben; die Warnung steht im Log. Werte außerhalb einer Enum- oder Texttabelle prüft nur die Tabelle |
+| `write! cal_gain=5` | schreibt trotz Warnung – statt der Rückfrage „Trotzdem schreiben?“ der Tabelle, auch in Abläufen (`run`) |
+| `xcp FD`, `xcp F6 00 00 00 00 01 00 70 ; F5 04` | rohe XCP-Kommandos in Hex, mehrere mit `;` ohne Unterbrechung; nur lesend – schreibende Kommandos (DOWNLOAD, SHORT_DOWNLOAD, MODIFY_BITS …) sind gesperrt, weil roh weder Altwert noch Rücklesen möglich sind (dafür `write`) |
 | `can 123#0102`, `can 18DA00F1x#01` | CAN-Frame auf dem XCP-Kanal senden (`x` = 29 Bit) |
 | `watch g_counter g_motor.speed 100ms` | Werte laufend in der Zeile über der Eingabe zeigen, ohne Messtabelle; `watch` listet, `unwatch g_counter` bzw. `unwatch all` beendet |
 | `check g_state==2`, `check g_motor.speed>1000` | einmal lesen und vergleichen (`==`, `!=`, `<`, `<=`, `>`, `>=`; Enum-Namen wie `ST_RUN` erlaubt) |
-| `wait g_state==2 5s` | warten, bis die Bedingung gilt (Zeitlimit, Standard 10 s) |
+| `wait g_state==2 5s` | warten, bis die Bedingung gilt (Zeitlimit, Standard 10 s). Startet das Steuergerät dabei neu (etwa durch einen Zündungswechsel) und verbindet QuickXCP wieder, wartet `wait` weiter – das Zeitlimit läuft durch, das Log meldet einmal „Verbindung unterbrochen – wartet weiter“. Trennen beendet das `wait` |
 | `mark Ventil auf` | Marker mit Text in Plot und Aufzeichnung (ohne Textfeld), Text an der Linie und im Log |
+| `mark --farbe grün Schritt 3 Start` | Marker in Farbe (`--color` geht auch): rot, grün, blau, violett, türkis, gelb, pink, grau oder `#RRGGBB`, je Design in heller bzw. dunkler Variante; Orange bleibt Überlast/Verlust. Die Farbe steht in der MF4 (beim Ansehen wieder da), nicht in der CSV |
 | `pause 500ms` | im Ablauf warten |
+| `measure`, `measure 10s`, `measure stop` | Messung starten wie mit F9 und warten, bis das Steuergerät antwortet (Zeitlimit, Standard 30 s); läuft sie schon mit Steuergerät, geht es sofort weiter, startet es gerade neu, wartet `measure` mit. Antwortet es nicht, stoppt `measure` die Messung (auch eine, die ohne Steuergerät mitlesen würde) und der Ablauf bricht in dieser Zeile ab – die Ursachen stehen wie beim Verbinden von Hand im Log. Bricht `stop` das Warten ab, endet auch der Verbindungsaufbau. Hat jemand schon F9 gedrückt, wartet `measure` nur mit. Fehlt dem XCP-Bus die Hardware, öffnet sich wie bei F9 *Busse & Datenbanken*. `measure stop` stoppt die Messung, auch im Aufräumteil |
+| `record`, `record Lauf3`, `record stop`, `record discard` | Aufzeichnung starten wie mit **M** (die Messung muss laufen, siehe `measure`), stoppen bzw. die letzte Aufzeichnung verwerfen (im Ablauf die eigene, sonst die letzte der Sitzung, auch eine mit **M** gestartete): Sie wandert nach `_rejected\` im Messordner, gelöscht wird nie; der Link **Rückgängig** holt sie zurück. Ohne Namen heißt die Datei wie bei **M** `Messung_<Zeit>`, im Ablauf `<Ablauf>_<Seite>_<Zeit>`, mit Namen `<Name>_<Zeit>` |
+| `gen ovr_speed_val ramp 0 80 10s` | Signalgenerator im Hintergrund, siehe [Signalgenerator](#signalgenerator-gen); `gen` listet, `gen stop VAR` bzw. `gen stop all` schreibt den Ausgangswert zurück |
+| `gen play fahrt.mf4 12..95 ovr_speed_val=v_fzg` | Aufzeichnung (MF4/CSV) auf bis zu 8 Variablen wiedergeben, siehe [Aufzeichnung wiedergeben](#signalgenerator-gen); `wait gen` wartet auf das Ende |
+| `ask "Blinker links betätigen"` | nur im Ablauf: fordert den Tester zu einer Handlung auf. Eine Karte oben im Fenster („Ablauf … · Zeile …“) wartet auf **Weiter** (setzt dann einen Marker mit dem Text) oder **Ablauf stoppen** (wie `stop`). Die Karte sperrt nichts: Messen, Aufzeichnen und Marker bleiben bedienbar. Enter und Esc wirken nur, solange die Karte den Fokus hat – Esc stoppt dort den Ablauf, nicht die Messung |
+| `ask "Override-Schalter ausschalten" until ovr_speed_on==0 10s` | wie `ask`, aber die Karte wartet zusätzlich auf eine Bedingung (Syntax wie bei `wait`: `==`, `!=`, `<`, `<=`, `>`, `>=`, Enum-Namen) und schließt sich von selbst, sobald sie gilt – dann Marker mit dem Text, der Ablauf läuft weiter. Die Karte zeigt Bedingung, aktuellen Wert und Restzeit. Zeitlimit wie bei `wait` (Standard 10 s); läuft es ab, bricht der Ablauf ab („abgebrochen in Zeile …“, Aufräumteil läuft). **Trotzdem weiter** übernimmt von Hand: Marker, Ablauf läuft weiter, Warnung „von Hand übernommen“ im Log. Enter löst hier nichts aus |
 | `run pruefung.txt` | Ablauf ausführen (Pfad relativ zum Projektordner); `stop` bricht ab |
 | `ids 7F0 7F1`, `ids 18DA00F1 18DAF100 x`, `ids a2l` | XCP-CAN-IDs für dieses Projekt setzen bzw. zurück auf Profil/A2L (nur getrennt) |
 | `bus`, `bus --roh`, `bus reset` | verbunden: Empfangsstatistik je CAN-Kanal (XCP-Bus und Mitlese-Kanäle) – Frames, Error-Frames, IDs mit Rate, Empfangsfehler, geöffnete Parameter, was der Treiber meldet, Befund; `--roh` zeigt die ersten Frames, `reset` setzt die Zähler zurück. Siehe [Busverkehr fehlt oder stimmt nicht](#busverkehr-fehlt-oder-stimmt-nicht) |
@@ -665,20 +738,186 @@ check g_motor.speed>1000
 check g_temp<200
 ```
 
+**Aufräumen** (`cleanup`): Was nach einer Zeile `cleanup` steht, läuft immer zum Schluss –
+nach dem normalen Ende, nach `stop`, nach *Ablauf stoppen* und nach einem Fehler. Dort gehört
+hin, was das Steuergerät wieder in den Normalzustand bringt, z. B. einen Override-Schalter
+ausschalten (siehe [Betriebszustände stimulieren](#betriebszustände-stimulieren)):
+
+```
+write ovr_speed_val=0
+write ovr_speed_on=1
+ask "Fahrzeug langsam anfahren"
+check g_gear==1
+cleanup
+write ovr_speed_on=0
+write ovr_speed_val=0
+mark Aufgeräumt
+```
+
+**Handlung von Hand abwarten** (`ask … until`): Muss jemand am Prüfstand etwas tun,
+etwa einen Schalter umlegen, wartet die Karte gleich auf das Ergebnis im Steuergerät. Sie schließt
+sich, sobald der Schalter umgelegt ist; danach prüfen `wait` und `check` die Wirkung:
+
+```
+mark --farbe grün TC_03 Start
+ask "Override-Schalter ausschalten" until ovr_speed_on==0 10s
+wait g_speed_kmh<85 2s
+check g_state==ST_RUN
+```
+
+Wird der Schalter nicht innerhalb der Zeit umgelegt, bricht der Ablauf mit Zeilenangabe ab – wie bei
+einem abgelaufenen `wait`, denn ohne die Handlung sagen die folgenden Prüfungen nichts aus.
+*Trotzdem weiter* ist für den Fall gedacht, dass die Bedingung selbst nicht stimmt (etwa ein
+falscher Variablenname im Ablauf), die Handlung aber erfolgt ist: Der Ablauf läuft weiter, die
+anschließenden `check`-Zeilen zeigen, ob die Wirkung trotzdem eingetreten ist.
+
+Im Aufräumteil sind nur Befehle erlaubt, die nicht warten (kein `wait`, `ask`, `run`,
+`measure` – `measure stop` geht); ein
+Fehler dort bricht nicht ab, die übrigen Zeilen laufen trotzdem, am Ende steht „aufgeräumt“
+bzw. „Aufräumen mit n Fehlern beendet“. `stop` während des Aufräumens wird nicht angenommen.
+Ist die Verbindung weg, kann nicht zurückgeschrieben werden – dann sorgt nur noch der
+Selbstrückfall in der Firmware für den Normalzustand.
+
 Eine fehlgeschlagene Prüfung (`check`) wird gezählt, der Ablauf läuft weiter. Am Ende steht
 „Ablauf … fertig: n Prüfungen OK, m fehlgeschlagen“ (grün bzw. rot). Ein Fehler in einem
-anderen Befehl oder ein überschrittenes Zeitlimit bei `wait` bricht ab („abgebrochen in
+anderen Befehl oder ein überschrittenes Zeitlimit bei `wait` bzw. `ask … until` bricht ab („abgebrochen in
 Zeile …“). Während ein Ablauf läuft, nimmt die Befehlszeile nur `stop` an. Schreiben im
-Ablauf braucht wie immer die Schreibfreigabe.
+Ablauf braucht wie immer die Schreibfreigabe. Enthält ein Ablauf `write`, `write!`, `can` oder
+`gen …` und ist das Schreiben gesperrt (etwa weil QuickXCP es nach einem Neustart des
+Steuergeräts von selbst sperrt), fragt QuickXCP **vor dem Start** einmal: *Freigeben und
+starten* (Enter) gibt frei wie von Hand und startet den Ablauf, *Abbrechen* (Esc) startet ihn
+nicht. Die Freigabe bleibt danach an. Ohne Verbindung oder wenn das ELF nicht zum Steuergerät
+passt, fragt QuickXCP nicht; der Ablauf meldet die Sperre dann in der ersten schreibenden Zeile.
+Läuft kurz nach dem Verbinden noch der ELF-Abgleich, startet der Ablauf nicht und das Log sagt,
+dass man ihn danach erneut starten soll.
+
+Ein Ablauf kann Messung und Aufzeichnung selbst starten, an der Maschine reicht dann `run`:
+
+```
+measure 20s
+wait g_state==1 10s
+record
+mark --farbe grün Start
+wait g_state==2 10s
+mark Zustand 2
+record stop
+cleanup
+measure stop
+```
+
+Endet der Ablauf ohne `record stop`, stoppt die Aufzeichnung von selbst (nach dem Aufräumteil). Bricht er ab (`stop`, Fehler, Zeitlimit), bleibt die Aufzeichnung erhalten; die Logzeile „Ablauf … abgebrochen – Aufzeichnung … behalten“ bietet **Verwerfen** an.
+
+#### Signalgenerator (`gen`)
+
+`gen` schreibt im Hintergrund einen festen Verlauf auf eine Variable – typisch den Vorgabewert
+eines Override-Schalters (siehe [Betriebszustände stimulieren](#betriebszustände-stimulieren)),
+z. B. um eine Fahrgeschwindigkeit als Rampe vorzugeben. Ein Ablauf läuft währenddessen weiter,
+`wait` und `check` prüfen also *während* der Rampe:
+
+| Form | Befehl | Verlauf |
+|---|---|---|
+| Rampe | `gen VAR ramp START ZIEL DAUER` | linear von START nach ZIEL, hält dann ZIEL bis `gen stop` |
+| Sprung | `gen VAR step WERT` | einmal WERT schreiben und halten |
+| Rechteck | `gen VAR rect MIN MAX PERIODE [TASTGRAD%]` | erst MAX, dann MIN (Tastgrad Standard 50 %) |
+| Sinus | `gen VAR sine OFFSET AMPLITUDE FREQUENZ` | Frequenz als `0.5Hz` oder Periode als `2s` |
+
+```
+write ovr_speed_on=1
+gen ovr_speed_val ramp 0 80 20s
+wait g_gear==3 15s
+check g_overspeed_warn==0
+cleanup
+write ovr_speed_on=0
+gen stop all
+```
+
+- **Schreibtakt**: wie die Erfassung der Variable auf der Messseite (Polling-Intervall), sonst
+  50 ms; mit `@100ms` am Ende selbst wählen. Höchstens 20 Werte pro Sekunde. Liest ein Task im
+  Steuergerät schneller (z. B. 100 Hz), sieht er den Verlauf als feine Treppe.
+- **Sicherheit**: Jeder Wert geht über denselben Weg wie `write` (Freigabe, Speicherkarte,
+  Rücklesen). Die ganze Kurve muss vor dem Start in die Grenzen (min/max) der Messseite und in
+  den Datentyp passen; 64-Bit-Werte und Bitfelder gehen nicht. Ins Schreib-Log kommen der erste
+  Wert, das Zurückschreiben und Fehler, nicht jeder Zwischenwert.
+- **Ende**: `gen stop VAR`, `gen stop all`, `stop` und das Ende eines Ablaufs (für Generatoren,
+  die der Ablauf gestartet hat – erst **nach** dem Aufräumteil, damit der Override zuerst aus
+  ist; was der Aufräumteil selbst schreibt, bleibt stehen) schreiben den **Ausgangswert** zurück,
+  also den Wert vor dem ersten `gen` auf diese Variable. Ein neues `gen` auf dieselbe Variable
+  ersetzt den Verlauf, der Ausgangswert bleibt. `gen stop all` im Aufräumteil ist deshalb nicht
+  nötig; wer es schreibt, setzt es hinter `write ovr_speed_on=0`.
+- **Abbruch von selbst**: Wird das Schreiben gesperrt oder geht die Verbindung weg, endet der
+  Generator und **der letzte Wert bleibt im Steuergerät** – dann hilft nur der Selbstrückfall in
+  der Firmware. Weicht der Rücklesewert dreimal hintereinander ab (das Steuergerät überschreibt
+  die Variable, es fehlt ein Override-Schalter), endet er mit Fehlermeldung und schreibt zurück.
+- Höchstens 8 Generatoren gleichzeitig; laufende stehen mit ∿ in der Zeile über der Eingabe.
+  Während einer Messung setzt `gen` beim Start und beim Ende einen Marker.
+- `wait gen` (oder `wait gen VAR`) wartet im Ablauf, bis Rampe, Sprung oder Wiedergabe ihren
+  Endwert halten; Zeitlimit Standard: Restdauer + 5 s, sonst `wait gen 60s`. Rechteck und Sinus
+  laufen ohne Ende – dafür gibt es eine Fehlermeldung.
+
+**Aufzeichnung wiedergeben** (`gen play`): Eine Fahrt einmal aufzeichnen und am Tisch beliebig
+oft nachspielen – die Signale aus einer MF4- oder CSV-Datei gehen auf Variablen im
+Steuergerät, typisch die Vorgabewerte von Override-Schaltern:
+
+```
+gen play fahrt.mf4 12..95 ovr_speed_val=v_fzg ovr_pedal_val=pedal*100 ovr_gear_val=gang
+wait gen
+check g_overspeed_warn==0
+cleanup
+write ovr_speed_on=0
+gen stop all
+```
+
+- **Datei**: MF4 (QuickXCP und andere Werkzeuge, MDF 4.x) oder CSV (erste Spalte Zeit in s);
+  Pfad relativ zum Projektordner wie bei `run`. Welche Signale und Marker mit welcher Zeit drin
+  sind, zeigt auf der Kommandozeile `quickxcp mdf fahrt.mf4`.
+- **Zuordnung** `VAR=KANAL`, bis zu 8 je Wiedergabe; dahinter optional `*FAKTOR` und
+  `+OFFSET` bzw. `-OFFSET` (z. B. km/h in die Einheit des Vorgabewerts). Gibt es einen Kanal
+  genau so, wie er dasteht (`Temp-1`), gilt er als Name und nicht als Offset. Alle Variablen
+  starten gemeinsam und laufen auf derselben Zeitachse der Datei (ab dem frühesten Wert aller
+  Kanäle); ein Kanal, der später beginnt, hält bis dahin seinen ersten Wert.
+- **Zeitfenster** `VON..BIS` in Sekunden der Datei (`12..95`, `..30`, `500ms..2s`) oder per
+  **Marker** der Aufzeichnung (`M2..M5`, `M2..30`, `Warnung_an..`): `M2` trifft den Marker
+  „M2 …“ aus QuickXCP, sonst gilt der genaue Name oder ein eindeutiger Teil davon (`_` statt
+  Leerzeichen). Welche Marker drin sind, zeigt `quickxcp mdf fahrt.mf4`. Höchstens 1 h je Wiedergabe.
+  Ohne Fenster: die ganze Datei.
+- **Werte**: Zwischen zwei Messpunkten gilt der letzte gemessene Wert (es wird nichts
+  dazwischen erfunden); nach dem Ende halten alle Variablen ihren letzten Wert bis `gen stop`.
+- **Takt**: 50 ms (20 Werte/s), mit `@100ms` gröber. Ist die Aufzeichnung feiner, meldet
+  QuickXCP, dass kürzere Spitzen verloren gehen.
+- **Vor dem Start** liest QuickXCP die Datei im Hintergrund und prüft die ganze Kurve jeder
+  Variable gegen Datentyp, Speicherkarte des Profils und Grenzen der Messseite (nach Faktor und
+  Offset). Ist eine A2L geladen, vergleicht QuickXCP die Einheit des Kanals mit der Einheit
+  der Variable (`km/h` gegen `m/s` → Hinweis mit Vorschlag `*3.6`); hat die Variable dort eine
+  Umrechnung, die nicht 1:1 ist, weist das Log darauf hin, dass Rohwerte geschrieben werden.
+  Beides sind Hinweise, kein Abbruch. `gen stop all` oder `stop` während des Lesens bricht ab.
+  Im Log steht je
+  Variable, was woher kommt, mit Min/Max und Anzahl der Werte; Marker bei Start und Ende.
+- **Schreibweg**: Nach dem ersten Wert (liest den Ausgangswert, Schreib-Log) gehen die Werte
+  eines Takts gemeinsam ins Steuergerät, Variablen an aufeinanderfolgenden Adressen (z. B.
+  ein Override-Struct) in einem Zugriff; zurückgelesen wird jeder 10. Wert. Schätzt QuickXCP
+  die Last auf dem Bus über 30 %, steht ein Hinweis im Log.
+- Ende, Abbruch und Sicherheit wie oben: `gen stop all`, `stop` und das Ablaufende schreiben die
+  Ausgangswerte zurück, Schreibsperre oder Trennung beenden die Wiedergabe (letzter Wert
+  bleibt). Für Größen, die das Steuergerät jeden Zyklus selbst setzt, braucht es einen
+  Override-Schalter in der Firmware – sonst bricht die Wiedergabe nach drei Abweichungen beim
+  Rücklesen ab.
+- **Alle oder keine**: Scheitert eine Größe (Rücklesen weicht dreimal ab, Schreibfehler), endet
+  die ganze Wiedergabe – alle Variablen gehen auf ihren Ausgangswert zurück. Eine halbe Fahrt
+  wäre ein Verhalten, das es so nie gab.
+- **Im Ablauf**: Scheitert ein Generator, den der Ablauf gestartet hat (auch `gen` ohne `play`),
+  bricht der Ablauf mit Fehler ab und räumt auf – sonst prüfte `check` das Ergebnis einer
+  falschen Vorgabe.
+- Nicht dabei: mehrere Dateien, Wiederholen, Formeln, MDF 3 (vorher in MF4 umwandeln),
+  BLF/ASC. Für schnelle Tasks (100 Hz) und viele Größen wäre XCP STIM nötig.
 
 **Laufende Werte** (`watch`) stehen in einer eigenen Zeile über der Eingabe und werden in der
 gewählten Periode gelesen (mindestens 50 ms), zusätzlich zum Polling der Messtabelle.
 
-Sicherheit: Lesen geht nur innerhalb der Speicherkarte. Schreibende XCP-Kommandos und `can`
-gehen nur bei freigegebenem Schreiben, XCP-Schreiben nur im RAM der Speicherkarte.
-UPLOAD/DOWNLOAD gehen nur nach einem SET_MTA in derselben Zeile (sonst wäre die Adresse
-unbekannt). CONNECT/DISCONNECT, Seed & Key, DAQ-Aufbau, Seitenumschaltung und Flashen sind
-gesperrt, `can` auf den XCP-IDs ebenfalls. Rohe Schreibzugriffe stehen im Schreib-Log.
+Sicherheit: `xcp` nimmt nur lesende Kommandos, und Lesen geht nur innerhalb der Speicherkarte.
+Schreibende XCP-Kommandos (DOWNLOAD & Co.) sind immer gesperrt, auch mit Schreibfreigabe –
+geschrieben wird mit `write`. UPLOAD geht nur nach einem SET_MTA in derselben Zeile (sonst wäre
+die Adresse unbekannt). CONNECT/DISCONNECT, Seed & Key, DAQ-Aufbau, Seitenumschaltung und Flashen
+sind gesperrt. `can` sendet nur bei freigegebenem Schreiben und nie auf den XCP-IDs.
 
 ### Inbetriebnahme-Prüfung (`doctor`)
 
@@ -695,7 +934,7 @@ eine Minute. Während der Prüfsumme ruht das Polling, eine laufende DAQ läuft 
 | ELF | DWARF-Info, Byte-Order gegen die A2L, A2L/ELF-Abgleich wie `a2lcheck`: veraltete A2L-Adressen sind ✓ („gemessen wird mit dem ELF“); ⚠ nur, wenn Größe oder Datentyp nicht passen (mit Namen) oder die meisten Messgrößen der A2L im ELF fehlen |
 | Profil | eingebautes oder eigenes Profil, Speicherkarte (Variablen außerhalb), Events, Seed & Key ladbar (Pfad, 32/64 Bit, Hilfsprozess, auch die DLL aus `SEED_KEY` der A2L) |
 | ohne XCP-Bus | Projekt ohne XCP-Bus: A2L/ELF dürfen fehlen, CONNECT/Lesen/DAQ werden übersprungen; während der Messung die Mitlese-Busse |
-| Busse | 2 s mithören vor dem ersten eigenen Frame: Verkehr, nur Error-Frames (Bitrate, Abschluss), Mitlese-Kanäle im Nur-Lesen-Modus ohne ACK |
+| Busse | 2 s mithören vor dem ersten eigenen Frame: Verkehr, nur Error-Frames (Bitrate, Abschluss), Mitlese-Kanäle im Nur-Lesen-Modus ohne ACK. Vector: Zustand des Kanals im Treiber – schon von einer anderen Anwendung (CANape, CANoe, Hardware Config …) oder einem liegengebliebenen Zugriff aktiv mit anderer Bitrate oder stummem Ausgang (✗), mit gleicher Bitrate mitbenutzt (⚠), eigene Ports mehrfach bzw. ohne Verbindung noch offen (⚠); „incompatible settings“ beim Öffnen oder Bitrate-Erkennen als eigener Befund; nur Error-Frames auf mehreren Kanälen desselben Interfaces → „Zustand am Interface“ (Programme schließen, Interface neu anstecken) statt Verkabelung |
 | CONNECT | mit Ursachensuche wie beim Verbinden; weicht die eingestellte Bitrate von der A2L ab, ist das die erste Abhilfe; Error-Frames erst beim Senden = fehlendes ACK; hing das Steuergerät noch in einer alten Sitzung, steht das als ⚠ da. Ohne Antwort öffnet `doctor` den Kanal danach im Nur-Lesen-Modus und erkennt die Bitrate auf dem Bus (A2L-Bitrate zuerst; Vector, PCAN, Kvaser) – sendet das Steuergerät von sich aus nichts, gibt es dort keinen Verkehr zum Erkennen |
 | Seed & Key | was nach dem Entsperren noch gesperrt ist |
 | Lesen | eine Variable (angegeben oder die erste lesbare im RAM der Speicherkarte); nennt die A2L `ADDR_EPK`, auch die EPK im Steuergerät gegen das **ELF** (Inhalt des ELF an dieser Adresse). Weicht nur die EPK der A2L ab, ist das ✓ mit dem Hinweis „A2L älter als der Build“; liegt die Adresse nicht im ELF, wird ersatzweise mit der A2L verglichen (⚠ statt ✗) |
@@ -719,6 +958,14 @@ CAN-IDs und Variablennamen.
 
 - **Strg+P** (Befehls- und Variablensuche) oder **Strg+F** (Variablensuche): mehrere
   Wörter = alle müssen vorkommen, z. B. `motor speed`.
+- Steht ein Treffer schon auf der Messseite, zeigt Strg+P statt Typ und Adresse, wo er
+  liegt (z. B. „Tabelle 2 · P2“), und **Enter springt zur Zeile** – in jeder Tabelle der
+  Seite, ohne die Variable doppelt anzulegen.
+- Steht er nur auf **anderen** Messseiten, zeigt Strg+P vorn „auch auf Motor“ (bei mehreren
+  „auch auf Motor +2“, alle im Tooltip, auch im Variablenbaum). **Enter fügt ihn trotzdem der
+  aktiven Seite hinzu.** Ein **Klick auf den Hinweis** (beim Überfahren unterstrichen) wechselt
+  auf diese Seite und markiert dort die Zeile; bei mehreren Seiten öffnet sich ein kleines Menü.
+  Während einer Aufzeichnung bleibt die Seite gesperrt.
 - **Regulärer Ausdruck**: Schalter **.\*** rechts im Suchfeld (bleibt gemerkt, gilt für
   Strg+F und Strg+P) oder `/` am Anfang des Suchtexts, z. B. `/^g_motor[12]?\..*speed$`.
   Gesucht wird im vollen Pfad inklusive Struct-Member, Array-Index und `@datei`,
@@ -726,7 +973,8 @@ CAN-IDs und Variablennamen.
   `.` `[` `]` mit `\` schützen. Angezeigt werden höchstens 500 Treffer („500 von 12 345“).
   Ein ungültiger Ausdruck färbt das Feld rot, die Meldung steht im Tooltip, die bisherigen
   Treffer bleiben stehen.
-- **Variablenbaum** (Strg+B): Doppelklick = in die Tabelle; Ziehen auf einen Plotbereich
+- **Variablenbaum** (Strg+B): Doppelklick = in die Tabelle (steht die Variable schon auf der
+  Seite, springt er zu ihrer Zeile); Ziehen auf einen Plotbereich
   = in Tabelle und Plot. Ein Struct oder Array bringt alle Elemente mit (ab 64 Elementen
   fragt QuickXCP nach).
   Per Tastatur: im Suchfeld **Tab** oder **↓** springt in die Trefferliste (erster Treffer
@@ -844,8 +1092,11 @@ ganz zu sehen** sind (mindestens 700 px; braucht der Inhalt mehr, z. B. ein lang
 *Erkennen*, wird sie breiter), höchstens so breit, dass rechts 560 px für Messtabelle und Plot
 bleiben. Die **rechte Kante** ist ein Griff: Ziehen ändert die Breite (mindestens 440 px),
 QuickXCP merkt sie sich am Arbeitsplatz, auch über einen Neustart; **Doppelklick** auf den
-Griff holt die Standardbreite zurück. Ist daneben zu wenig Platz (schmales Fenster, viele
-Bereiche nebeneinander), liegt sie in ihrer Breite über der Messseite – mit Griff und
+Griff holt die Standardbreite zurück. Zieht man über den freien Platz hinaus, legt sie sich
+**über die Messseite** (höchstens bis zum Fensterrand); zurückgezogen rückt sie wieder daneben.
+Auch diese Breite bleibt gemerkt – beim nächsten Öffnen liegt sie wieder darüber, bis man
+doppelt auf den Griff klickt. Ist daneben zu wenig Platz (schmales Fenster, viele
+Bereiche nebeneinander), liegt sie ebenfalls in ihrer Breite über der Messseite – mit Griff und
 „← Zurück zur Messung“; das Fenster wird nie breiter. Der Bus-Chip ist
 umrandet, solange sie offen ist; derselbe Klick, **Esc**, × oder **Strg+B** (zeigt dann den
 Baum) schließen sie. Jede Änderung gilt **sofort**, ein OK gibt es nicht; **Strg+Z** nimmt sie
@@ -1204,27 +1455,39 @@ fremden Botschaften an – dann bleiben Trace und Bussignale leer.
   stehen; der volle Pfad steht im Tooltip. Eine von Hand gezogene Spalte behält ihre
   Breite, bis *Spaltenbreiten automatisch anpassen* (Rechtsklick) sie zurücksetzt. Das
   Häkchen dort zeigt, ob gerade alle Breiten automatisch sind.
-- **Spaltensatz je Tabelle**: Die vier Symbole im Titel jeder Messtabelle schalten
-  zwischen *Standard* (zum Messen: Variable, Wert, Erfassung, Rate, Plot), *Minimal* (nur
-  Variable und Wert), *Parametrieren* (Variable, Wert, Neuer Wert) und der *Anzeige*
-  (große Kacheln) um; ein Satz-Symbol holt die Tabelle auch aus der Anzeige zurück. Das
+- **Spaltensatz je Tabelle**: Der Knopf im Titel jeder Messtabelle zeigt das Symbol des
+  aktiven Satzes mit ▾ (den Namen im Tooltip); sein Menü schaltet zwischen *Standard* (zum Messen: Variable, Wert, Erfassung, Rate, Plot), *Minimal* (nur
+  Variable und Wert), *Parametrieren* (Variable, Wert, Neuer Wert) und der *Großen Anzeige*
+  (Kacheln, Strg+Umschalt+A) um; ein Satz holt die Tabelle auch aus der Anzeige zurück. *Diese
+  Ansicht für alle Tabellen der Seite* (unten im selben Menü) überträgt Satz, Zoom und Namen auf
+  die übrigen Tabellen der Seite (Kapitel 7, *Mehrere Messtabellen*). Das
   geht auch mit Rechtsklick auf den Spaltenkopf, auf den Titel oder in die Tabelle (*Ansicht*)
   und in **Strg+P** (*Spalten: Minimal* usw.). Jeder Satz hat seine **eigene
   Spaltenauswahl** (*Spalten für „…“*, nur im Menü des Spaltenkopfs): z. B. in *Parametrieren* zusätzlich
   *Typ* oder *Schritt*. Sie gilt für alle Tabellen mit diesem Satz; Variable und Wert (in
   *Parametrieren* auch Neuer Wert) bleiben immer. *Zurücksetzen* stellt die Spalten des
-  Satzes ab Werk wieder her. Dazu *Spaltenköpfe zeigen* an/aus und die
+  Satzes ab Werk wieder her. Dazu *Spaltenköpfe zeigen* an/aus – in *Minimal* ab Werk
+  aus (Variable und Wert erklären sich selbst), in den anderen Sätzen an; eine eigene Wahl
+  merkt sich die Seite. Ohne Spaltenkopf sortiert der Rechtsklick in die Tabelle
+  (*Sortieren nach* Variable, Wert …). Und die
   **Namen**: ganzer Pfad
   (`g_motor.limits.max_speed`) oder mit Haken *Namen ohne Strukturpfad* nur die Variable
-  (`max_speed`). Dann bleibt so viel vom Pfad stehen, wie nötig ist, um Zeilen zu unterscheiden
-  (`[0].speed`, `[1].speed`); der volle Pfad steht im Tooltip. Die Seite merkt sich das
-  je Tabelle.
+  (`max_speed`). Dann bleiben so viele ganze Namensteile davor stehen, wie nötig sind, um
+  Zeilen zu unterscheiden – ein Array-Index steht nie allein (`g_wheels[0].speed`,
+  `g_wheels[1].speed`); der volle Pfad steht im Tooltip. Die Seite merkt sich das
+  je Tabelle. Bei langen Pfaden steht der Anfang gedämpft, der Rest (die letzten zwei
+  Namensteile, mit Array davor bis zu drei, z. B. `g_ctrl.`**`loop[2].pid.kp`**) in voller
+  Schrift – so findet das Auge die Variable, ohne dass die Schreibweise sich ändert.
+- **Fensterknöpfe** (Maximieren, Lösen, Ausblenden) erscheinen erst, wenn die Maus über dem
+  Bereich ist oder er den Fokus hat; ihr Platz bleibt frei, nichts verschiebt sich.
+  Maximiert und gelöst sind sie immer zu sehen. F11 und Doppelklick auf den Titel gehen
+  jederzeit.
   Sind die Spaltenköpfe ausgeblendet, holt der Rechtsklick in die Tabelle sie zurück
   (*Spaltenköpfe zeigen*). Die Mini-Kurven schaltet *Ansicht → Messtabelle* (Strg+K) für alle
   Tabellen.
 - **Große Anzeige** (Strg+Umschalt+A): Kacheln mit großen Werten, z. B. für den
   Prüfstand; Vollbild mit Umschalt+F11. Jede Messtabelle hat im Titel ihren eigenen
-  Umschalter (Symbole Tabelle / Kacheln).
+  Umschalter (Knopf mit dem Satznamen → *Große Anzeige*).
 - **Mehrere Messtabellen** je Seite (Strg+Umschalt+T), siehe [Messseiten](#7-messseiten).
 - **Rechtsklick** – je nach Stelle ein eigenes Menü, keins tiefer als zwei Ebenen:
   - *Zeile/Kachel* (die markierten Variablen): Plotbereich (Tasten 1–9, 0), Erfassung,
@@ -1321,6 +1584,30 @@ Bei CHARACTERISTIC kommt der Datentyp aus dem RECORD_LAYOUT (FNC_VALUES); Kennli
 Kennfelder werden nur auf Name und Adresse geprüft. Steht ein `SYMBOL_LINK` in der A2L,
 gilt dessen Name im ELF. Die Zusammenfassung steht im Log, der ganze Bericht im Dialog und
 in `logs\detail.log`. Dasselbe auf der Kommandozeile: `quickxcp-cli a2lcheck app.elf app.a2l`.
+
+**A2L für andere Werkzeuge nachziehen** (CANape, INCA, Kollegen): `quickxcp-cli a2lupdate app.elf
+app.a2l -o app_neu.a2l` schreibt eine Kopie, in der die veralteten Adressen (ECU_ADDRESS von
+MEASUREMENT, Adresse von CHARACTERISTIC) durch die aus dem ELF ersetzt sind – genau die, die
+`a2lcheck` als „abweichende Adresse“ meldet. Das Original bleibt unverändert; in der Kopie ändern
+sich nur diese Zahlen (Schreibweise wie vorher), Zeilen, Kommentare und Zeichensatz bleiben.
+Passen Typ oder Größe nicht, wird nichts ersetzt, nur gemeldet. Nicht angefasst werden AXIS_PTS,
+die EPK-Adresse und Objekte in `/include`-Dateien. Sind alle Adressen um denselben Betrag
+verschoben (Adress-Alias), sagt der Bericht das – dann prüfen, ob das andere Werkzeug den Alias
+braucht. Ohne `-o` entsteht `app_updated.a2l` daneben; eine vorhandene Datei wird nur mit
+`--force` überschrieben, das Original nie. Fehlt der Ausgabeordner, legt `a2lupdate` ihn an.
+
+*Im Build-Prozess* (Batch nach dem Linken) sagt der Exit-Code, ob alles geklappt hat: **0** alle
+Adressen ersetzt bzw. schon richtig, **1** Fehler (Datei fehlt oder ist nicht lesbar, Ausgabe gibt
+es schon ohne `--force`), **2** nur mit `--strict`: Objekte blieben unangepasst (Typ oder Größe
+abweichend, im ELF nicht gefunden, Adresse im Text nicht gefunden). Die Ausgabedatei wird auch bei
+2 geschrieben, die letzte Zeile des Berichts nennt den Grund.
+
+```bat
+quickxcp-cli a2lupdate build\app.elf a2l\app.a2l -o build\a2l\app.a2l --force --strict
+if errorlevel 1 exit /b %errorlevel%
+```
+
+Soll der Build bei unangepassten Objekten nur warnen, vor der zweiten Zeile `if errorlevel 2 echo A2L nicht vollständig angepasst & goto weiter` einfügen (`errorlevel N` heißt „N oder höher“).
 
 Beim Laden der A2L meldet das Log, wie viele Größen eine Umrechnung haben – getrennt nach
 *mit Faktor/Offset* (LINEAR, RAT_FUNC), *1:1* (Faktor 1, Offset 0) und *Texttabellen* – und
@@ -1425,14 +1712,14 @@ Aufzeichnung nicht.
 | Beschreibung | Rechtsklick auf den Reiter → *Beschreibung …* oder *Bearbeiten → Beschreibung der Messseite …* (siehe unten) |
 | Farbe, Duplizieren, Löschen | Rechtsklick auf den Reiter |
 | Kopie an einen anderen Ort (z. B. für ein anderes Projekt oder einen Kollegen) | *Datei → Kopie der Messseite speichern unter …*: aktueller, auch ungespeicherter Stand als ungeschützte `.qxpage`; das Projekt bleibt unverändert. Die Seite selbst liegt ohnehin im Projektordner (`qxpages`), gespeichert wird sie mit *Projekt speichern* |
-| im Editor bearbeiten | Rechtsklick auf den Reiter → *Öffnen mit* (VS Code, Notepad++, Windows-Editor – soweit installiert – oder Standardprogramm); ungespeicherte Änderungen vorher speichern lassen |
+| im Editor bearbeiten | Rechtsklick auf den Reiter → *Öffnen mit* (VS Code, Notepad++, Windows-Editor – soweit installiert – oder Standardprogramm; ist `.qxpage` mit QuickXCP verknüpft, öffnet *Standardprogramm* den Editor aus *Bearbeiten* im Explorer, also den Windows-Editor); ungespeicherte Änderungen vorher speichern lassen |
 | nach dem Bearbeiten übernehmen | automatisch, sobald im Editor gespeichert wird (Seite ohne eigene Änderungen, keine Messung); sonst Knopf *neu laden* in der Statusleiste oder Rechtsklick → *Aus Datei neu laden* |
-| Seite eines Kollegen übernehmen | `.qxpage`-Datei ins Fenster ziehen, Rechtsklick neben die Reiter → *Seite aus Datei hinzufügen …* oder *Datei → Messseite aus Datei hinzufügen …* |
-| Rückgängig / Wiederholen | Strg+Z / Strg+Y |
+| Seite eines Kollegen übernehmen | Doppelklick auf die `.qxpage` im Explorer (Installer-Aufgabe *Messseiten (.qxpage) per Doppelklick in QuickXCP öffnen*, vorgewählt; läuft QuickXCP schon, kommt die Seite ins offene Fenster, gehört die Datei schon zum offenen Projekt, wechselt QuickXCP nur auf diese Seite; hat Windows für `.qxpage` schon ein anderes Programm fest gewählt, einmal *Öffnen mit → QuickXCP → Immer*), `.qxpage`-Datei ins Fenster ziehen, Rechtsklick neben die Reiter → *Seite aus Datei hinzufügen …* oder *Datei → Messseite aus Datei hinzufügen …* |
+| Rückgängig / Wiederholen | Strg+Z / Strg+Y – für alles, was das Projekt ändert (siehe unten) |
 | neue Messtabelle auf der Seite | Strg+Umschalt+T, *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel oder Tabelle |
 | Messtabelle umbenennen | Klick auf den Titel (direkt in der Leiste), Doppelklick auf ihren Reiter, *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel oder Tabelle |
 | Messtabelle löschen | *Ansicht → Messtabelle → Tabellen dieser Seite*, Rechtsklick auf Titel, Reiter oder Tabelle |
-| Tabelle ↔ große Anzeige | Symbole im Titel (Tabelle / Kacheln), Rechtsklick auf Titel oder Reiter, Strg+Umschalt+A |
+| Tabelle ↔ große Anzeige | Ansichtsknopf im Titel (Symbol mit ▾), Rechtsklick auf Titel oder Reiter, Strg+Umschalt+A |
 | Variablen in andere Tabelle | Zeilen hinüberziehen (mit Strg: kopieren), Rechtsklick → *In Tabelle* → *Verschieben nach* bzw. *Kopieren nach* |
 
 ### Alle Seiten: suchen, ausblenden, gruppieren
@@ -1458,6 +1745,35 @@ ausgeblendeten. Die Liste ist kein Dialog – Esc oder ein Klick daneben schlie�
 - **Rechtsklick** auf eine Seite in der Liste zeigt dasselbe Menü wie am Reiter.
 - **Strg+Z** nimmt Ausblenden, Gruppieren und Sortieren zurück.
 
+### Rückgängig und Wiederholen
+
+**Strg+Z** und **Strg+Y** (auch die Pfeile in der Titelzeile und *Bearbeiten*) wirken auf
+einen gemeinsamen Verlauf für das ganze Projekt: Variablen und Tabellen, neue, duplizierte
+und gelöschte Seiten, Name, Farbe, Beschreibung, Schutz, Reihenfolge, Ausblenden und Gruppen,
+Busse und Datenbanken, Geräteprofil, XCP-IDs und Versionsangaben – und die Ansicht:
+Seitenwechsel, Anordnung der Bereiche (Vorlagen, Ziehen, Ein-/Ausblenden, auch des CAN-Trace),
+maximierter Bereich, Zoom und Zeitfenster im Plot, Zoom der Messtabellen und die Cursor-Box.
+Jeder Schritt bleibt über das Speichern hinaus erhalten (bis zu 100 Schritte). Strg+Z zeigt,
+was es zurücknimmt: Liegt der Schritt auf einer anderen Seite, wechselt QuickXCP dorthin; wurde
+er in einer Schublade gemacht (*Busse & Datenbanken*, Beschreibung, Versionsangaben), geht
+diese wieder auf. Das Menü *Bearbeiten* nennt, was zurückgenommen wird („Rückgängig machen:
+Messseite „Antrieb“ löschen“).
+
+- **Nicht im Verlauf:** Speichern, das Öffnen von ELF und A2L, Einstellungen und Schreiben
+  ins Steuergerät. Bei der Ansicht zählt nur, was man selbst tut: Fenster vergrößern/verkleinern,
+  Schublade öffnen/schließen, Live-Mitlaufen und Anhalten sind keine Schritte. Mehrere
+  Zoomschritte oder Seitenwechsel kurz hintereinander (Mausrad, Strg+Bild ↓) sind einer.
+- **Eingabefelder:** Hat das Feld mit dem Cursor eigene Eingaben (z. B. Text in der
+  Variablensuche), nimmt Strg+Z zuerst diese zurück, danach wirkt es auf das Projekt. Felder in
+  den Messtabellen (z. B. Rate) geben Strg+Z immer an das Projekt weiter.
+- **Schublade:** Steht der Cursor in *Busse & Datenbanken* oder in der Beschreibung, wirkt
+  Strg+Z zuerst dort.
+- **Geschützte Seite:** Strg+Z nimmt das Schützen selbst zurück; den Aufbau einer geschützten
+  Seite ändert es nicht.
+- **Während der Messung** nimmt Strg+Z keine Änderungen an Bussen und XCP-IDs zurück (wie in
+  der Schublade); erst die Messung stoppen.
+- Mit einem neuen oder geöffneten Projekt beginnt der Verlauf neu; *Speichern unter* behält ihn.
+
 Ausgeblendet heißt nicht gelöscht: Die Seite bleibt im Projekt und wird weiter gespeichert.
 Ausgeblendete Seiten und Gruppen stehen in der Projektdatei (`hidden_pages`, `[[group]]`)
 und gelten für alle, die das Projekt öffnen.
@@ -1470,7 +1786,55 @@ eine Seite muss keinem Test gehören („alles zum Lageregler“ ist ebenso gut)
 
 - **Öffnen**: Rechtsklick auf den Reiter → *Beschreibung …* (auch über Strg+P).
   Die Schublade links zeigt den Text **formatiert**.
-- **Bearbeiten**: Stift oben rechts oder Klick in den Text → Quelltext (Markdown: `**fett**`,
+- **Lesen**: Ein Klick in den Text bearbeitet nicht – man kann markieren, kopieren und Links
+  öffnen (im Browser bzw. Standardprogramm). `file:`-Links öffnen nur Dokumente auf diesem
+  Rechner (.md, .txt, .pdf, Bilder, .csv, .mf4, Office …), nie Programme, Skripte,
+  Verknüpfungen oder Netzpfade – sonst steht eine Warnung im Log. Ist die Beschreibung leer,
+  genügt ein Klick zum Schreiben.
+- **Abschnitte auf- und zuklappen**: Der Pfeil ▾ vor einer Überschrift klappt alles bis zur
+  nächsten gleich- oder höherrangigen Überschrift zu (▸), ein weiterer Klick wieder auf. Das
+  ändert nur die Ansicht, nicht den Text, und wird nicht gespeichert; beim Seitenwechsel ist
+  alles wieder offen.
+- **Extern öffnen**: Der Knopf neben dem Stift schreibt die Beschreibung als `<Seitenname>.md`
+  (schreibgeschützt) in den Temp-Ordner unter `QuickXCP\description\` und öffnet sie im
+  Standardprogramm für Markdown – praktisch zum Lesen auf einem zweiten Bildschirm. Nur lesen:
+  Änderungen in dieser Datei übernimmt QuickXCP nicht; der Pfad steht im Log. Bilder (siehe
+  unten) kopiert QuickXCP daneben in `<Seitenname>_bilder\`, damit jeder Betrachter sie anzeigt.
+- **Hinweiskästen**: Ein Zitat, dessen erste Zeile eine Kennung wie auf GitHub trägt, wird ein
+  farbiger Kasten mit Titel – `> [!NOTE]` Hinweis (blau), `> [!TIP]` Tipp (grün),
+  `> [!IMPORTANT]` Wichtig, `> [!WARNING]` Achtung (orange), `> [!CAUTION]` Vorsicht (rot):
+
+  ```markdown
+  > [!WARNING]
+  > Vor dem Schreiben von `k_regler` den Parametersatz sichern.
+  ```
+
+  Ein Zitat ohne Kennung bleibt ein Zitat. GitHub, VS Code und der externe Reader zeigen
+  dieselben Kästen.
+- **Sprünge zu Überschriften**: `[Ablauf](#ablauf)` springt zur Überschrift „Ablauf“ (Anker wie
+  auf GitHub: klein geschrieben, Leerzeichen → `-`, Satzzeichen weg; doppelte Überschriften
+  `#ablauf-1` …). Liegt sie in einem zugeklappten Abschnitt, klappt er auf. So lässt sich oben
+  eine Sprungliste („Inhalt: …“) schreiben.
+- **Variablen zeigen**: Ein Name als Inline-Code (`` `g_sine` ``, auch `` `g_motor.speed` `` oder
+  `` `arr[3]` ``), der genau so auf der Seite steht, ist mit der Messung verbunden. Hat er eine
+  Kurve, steht davor ihr Farbstrich wie in der Messtabelle. Zeigt man mit der Maus darauf, wird
+  seine Zeile in allen Tabellen getönt und nach kurzem Verweilen die Kurve im Plot
+  hervorgehoben. Ein Klick (oder Tab bis zum Namen, dann Enter) zeigt die Tabelle und wählt die
+  Zeile, wie ein Treffer in Strg+P – geschrieben wird dabei nichts. Andere Namen, Dateinamen
+  und Codeblöcke bleiben normaler Text.
+- **Bilder**: `![Text](bild.png)` zeigt ein Bild, z. B. Fotos vom Aufbau oder eine Soll-Kurve.
+  Der Pfad gilt relativ zum Ordner der Messseiten-Datei (`.qxpage`); erlaubt sind nur lokale
+  Bilddateien (.png, .jpg, .gif, .bmp, .svg, .webp), nichts aus dem Netz und keine Netzpfade.
+  Zu breite Bilder werden auf die Lesebreite verkleinert. Fehlt die Datei oder ist sie nicht
+  erlaubt, steht stattdessen der Text mit Hinweis da. Das Bild gehört nicht zur Seite: Wer die
+  Seite weitergibt, gibt die Bilddatei mit. Am besten liegen die Bilder deshalb in einem Ordner
+  neben der Messseite (z. B. `img\`) und werden relativ angegeben (`img/aufbau.png`): Dann
+  passt der Pfad auch beim Kollegen, wenn er den Ordner samt Messseite bekommt. Absolute Pfade
+  (`C:\Fotos\…`) funktionieren nur auf dem eigenen Rechner.
+- **Spickzettel**: „?“ oben rechts zeigt alle Schreibweisen auf einen Blick – links der
+  Quelltext, rechts, wie er in der Schublade aussieht. Ein Klick auf ein Beispiel kopiert es;
+  der Spickzettel bleibt beim Schreiben offen.
+- **Bearbeiten**: Stift oben rechts, Doppelklick in den Text oder Klick in den Text und F2 → Quelltext (Markdown: `**fett**`,
   `*kursiv*`, Listen, `` `Code` ``, Tabellen, Links, `#` Überschriften). Zurück zur
   formatierten Ansicht mit dem Haken, Esc oder einem Klick daneben. Es gibt keinen OK-Knopf:
   jede Änderung gilt sofort. Strg+Z/Strg+Y (und die Pfeile in der Titelzeile) nehmen
@@ -1485,7 +1849,7 @@ eine Seite muss keinem Test gehören („alles zum Lageregler“ ist ebenso gut)
   verkleinert, gekürzt; Links dort nicht klickbar).
 - **Aufzeichnung**: Beim Start einer Aufzeichnung kommt der Text unverändert in den Kopf der
   Datei (MF4: Dateikommentar, den auch CANape und asammdf zeigen; CSV: `#`-Zeilen am Anfang),
-  darunter wie bisher das ELF. Änderungen während einer Aufzeichnung gelten ab der nächsten.
+  darunter QuickXCP-Version und ELF. Änderungen während einer Aufzeichnung gelten ab der nächsten.
   `quickxcp-cli mdf Datei.mf4` zeigt den Kopf, der Skill *Messung auswerten* liest ihn.
 - **Datei**: `description` in der `.qxpage` (mehrzeilig). Seiten mit Beschreibung haben
   Format 5; QuickXCP bis 0.4.1 würde den Text beim Speichern verlieren und warnt deshalb
@@ -1549,11 +1913,32 @@ Eine Seite kann mehrere Messtabellen haben – z. B. „Eingänge“, „Ausgän
 „Parameter“. Jede steht in einem eigenen Bereich mit ihrem Namen als Titel; neue
 Tabellen erscheinen **rechts neben** der vorigen, alle gleich breit. Rechtsklick auf eine
 Titelleiste (*Alle Tabellen anordnen*) oder *Ansicht → Messtabelle → Tabellen dieser Seite*:
-**Messtabellen nebeneinander / untereinander / als Reiter**. Wie jeder Bereich lassen sie sich auch einzeln an der Titelleiste
+**Messtabellen nebeneinander / untereinander / in Reihen / als Reiter**. *In Reihen* legt so
+viele Tabellen nebeneinander, wie lesbar breit Platz haben (etwa 260 px je Tabelle), den Rest
+gleichmäßig in weitere Reihen darunter (10 Tabellen → 2 Reihen à 5); jede Reihe ist so hoch
+wie ihre längste Tabelle, der Rest geht an die letzte. Wie jeder Bereich lassen sie sich auch einzeln an der Titelleiste
 verschieben oder als eigenes Fenster lösen. Die Anordnung merkt sich die Seite;
 Layout-Vorlagen (Alt+1 … Alt+4) legen die Tabellen nebeneinander.
 
-- Doppelklick und Enter im Variablenbaum sowie Strg+P fügen in die **aktive** Tabelle ein:
+**An Bildschirm einpassen** (Strg+Umschalt+F) legt Messtabellen, die nebeneinander zu schmal
+für Name und Wert wären, zuerst **in Reihen** – so viele, wie in die Höhe passen (je Reihe
+Titel, Spaltenkopf und etwa drei Zeilen). Erst wenn auch die Höhe nicht reicht, kommen die
+übrigen Tabellen als Reiter auf ihre Nachbarin. **Strg+Z** nimmt das Einpassen in einem Schritt
+zurück – Anordnung, Fenstergröße und von Hand gezogene Spaltenbreiten (*Bearbeiten → Rückgängig
+machen: An Bildschirm einpassen*).
+
+**Diese Ansicht für alle Tabellen der Seite** (Ansichtsknopf ▾ im Titel, Rechtsklick auf den
+Spaltenkopf oder den Titel, *Ansicht → Messtabelle → Tabellen dieser Seite*) überträgt
+Spaltensatz, Anzeige (Tabelle oder Große Anzeige), Zoom, *Namen ohne Strukturpfad* und
+*Spaltenköpfe zeigen* dieser Tabelle auf alle anderen der Seite – z. B. erst *Minimal* wählen,
+dann für alle übernehmen. Spaltenbreiten und Sortierung bleiben. Wären die Tabellen danach zu
+schmal, passt QuickXCP sie gleich an den Bildschirm ein. Ein Strg+Z nimmt beides zusammen
+zurück (*Ansicht übertragen und einpassen*). Auf einer geschützten Seite gilt es nur zum
+Ansehen.
+
+- Doppelklick und Enter im Variablenbaum sowie Strg+P fügen in die **aktive** Tabelle ein
+  (steht die Variable schon auf der Seite, springen sie stattdessen zu ihrer Zeile; eine
+  zweite Kopie in einer anderen Tabelle: Ziehen oder Rechtsklick → *In Tabelle* → *Kopieren nach*):
   die zuletzt angeklickte, über ihren Reiter gewählte oder neu angelegte. Ihr Titel ist
   gedämpft in der Signalfarbe (Heide), sobald die Seite mehrere Tabellen hat. Ziehen aus dem Baum fügt dort ein, wo man
   ablegt.
@@ -1593,6 +1978,7 @@ prescaler = 10     # nur bei DAQ: jeder 10. Event-Zyklus (fehlt = jeder)
 plot = true
 area = 0           # Plotbereich 0..8 (P1–P9; ab 4 = Format 3)
 fmt = "dec"        # dec | hex | bin
+color = 3          # Plotfarbe als Palettenplatz 1–10 (fehlt = beim Plotten vergeben)
 ```
 
 Mit mehreren Messtabellen stehen die Tabellen als `[[table]]`-Blöcke im Kopf, in ihrer
@@ -1657,7 +2043,7 @@ table = 1
   Plotbereich n*, auch einen neuen Bereich), dazu – auch per Rechtsklick auf den Griff bzw.
   die Kopfzeile – *Statistik zwischen den Cursorn* (mit Cursor), *Lage zurücksetzen* (wenn
   verschoben) und *Legende ausblenden*. Ein einfacher Klick auf den **Farbstrich** blendet
-  die Kurve aus und ein (die Zeile wird grau), ein Klick auf den **Namen** (oder die Werte
+  die Kurve aus und ein (die Zeile wird grau, ebenso der Farbstrich in der Messtabelle), ein Klick auf den **Namen** (oder die Werte
   dahinter) wählt sie für Cursor und Messtabelle (die Zeile wird markiert und ins Bild
   gescrollt). Das alles geht mit und ohne Cursor gleich.
   An der Kurve selbst zu ziehen geht bewusst nicht: Links ziehen im Plot bleibt das
@@ -1706,8 +2092,9 @@ table = 1
   0,001) mit drei gültigen Ziffern.
   Die Cursor sind in der Schriftfarbe gezeichnet (C1 gestrichelt, C2 Strich-Punkt), damit sie
   sich von keiner Kurve abheben müssen.
-- **Legende bzw. Cursorbox verschieben**: Über der Box erscheint oben links der Griff **⠿**
-  (nur, solange die Maus darüber ist). Daran bzw. an der Kopfzeile (Spaltenköpfe, Zeitzeile)
+- **Legende bzw. Cursorbox verschieben**: Über der Box erscheint der Griff – bei der Legende
+  quer mittig auf der Oberkante (**⋯**, die Namen stehen bündig), bei der Cursorbox oben
+  links (**⠿**); nur, solange die Maus darüber ist. Daran, an der Oberkante bzw. an der Kopfzeile (Spaltenköpfe, Zeitzeile)
   lässt sich jede Box an eine andere Stelle ihres Bereichs ziehen; Zeilen mit Kurven ziehen
   weiterhin die Kurve. Das geht auch während der laufenden Messung: Die
   Werte in der Box laufen weiter, die Box bleibt unter der Maus. Die Box bleibt immer ganz im Bereich und behält den
@@ -1735,7 +2122,11 @@ table = 1
   Markertext nur die Nummern im Kanal *Marker*, Dateiformat wie bisher; beim Einlesen mit eigenen
   Skripten `#`-Zeilen als Kommentar überspringen, z. B. pandas `comment='#'`). Beim *Ansehen* einer Aufzeichnung erscheinen
   sie wieder im Plot (dort nur lesbar). *Überlast* und *Verlust* (DAQ) erscheinen als orange
-  gepunktete Linie.
+  gepunktete Linie. Liegen Marker dicht, stehen ihre Beschriftungen in bis zu vier Reihen;
+  was dann nicht mehr passt, wird mit „…“ gekürzt (voller Text im Tooltip, beim Hineinzoomen
+  wieder ganz). **Umschalt+N** (oder der Marker-Umschalter in der Titelleiste) blendet alle
+  Marker samt Überlast/Verlust aus und wieder ein – nur die Ansicht, die Aufzeichnung bleibt,
+  wie sie ist; **N** blendet sie wieder ein.
 - **Stufenspur**: Ganzzahlen, Schalter (bool, 1-Bit-Bitfelder) und Enums werden als Stufen
   gezeichnet – der Wert gilt bis zum nächsten Messpunkt, schräge Zwischenwerte, die es nie
   gab, entstehen so nicht. Das richtet sich nach dem Datentyp aus ELF bzw. DBC, einen Schalter
@@ -1746,13 +2137,22 @@ table = 1
   ADC-Rohwert), zeichnet der Plot je Pixelspalte Minimum und Maximum wie bei einer Linie –
   Spitzen bleiben sichtbar. Beim *Ansehen* einer Aufzeichnung gilt die Einstellung der
   aktuellen Messseite (Kanäle, die nicht auf der Seite stehen, bleiben Linien).
-- **Kurvenfarben**: gedämpfte Farben, die sich auch bei Farbfehlsichtigkeit unterscheiden; die
-  ersten vier (Petrol, Ocker, Himbeere, Indigo) erinnern an keine Zustandsfarbe (Rot, Grün,
-  Orange).
+- **Kurvenfarben**: im hellen Design gedämpfte, tiefe Farben, im dunklen Design leuchtende
+  Neonfarben – je Platz dieselbe Farbfamilie (Cyan/Petrol, Gelb/Ocker, Pink/Himbeere,
+  Violett …). Sie unterscheiden sich auch bei Farbfehlsichtigkeit; die ersten vier
+  erinnern an keine Zustandsfarbe (Rot, Grün, Orange).
+- **Feste Farbe je Variable**: Eine Variable behält ihre Farbe, solange sie auf der
+  Messseite steht – auch wenn andere Kurven dazukommen, wegfallen oder sie den Bereich
+  wechselt; die Seite speichert sie mit. Eine neue Kurve bekommt eine noch freie Farbe, die
+  sich im selben Plotbereich am deutlichsten von den vorhandenen abhebt.
+- **Tabelle und Plot gekoppelt**: Fährt die Maus über eine Zeile, tritt ihre Kurve nach vorn
+  und die übrigen werden blasser. Fährt sie über eine Kurve, wird deren Zeile in allen
+  Tabellen der Seite getönt (ohne Auswahl, ohne Scrollen). Alle Variablennamen beginnen an
+  derselben Kante, auch die ohne Kurve.
 - Die ganze Messung bleibt im Plot (bis ca. 25 Mio. Messpunkte). Jede Spitze bleibt
   sichtbar; beim Hineinzoomen erscheinen die echten Messpunkte (**P**).
 - **Symbole in der Titelleiste des Plots**: Anhalten/Live folgen, Plot leeren, dann
-  die Umschalter Legende (mit und ohne Cursor dieselbe Box), Messpunkte (**P**) und Raster (**G**) – eingeschaltet
+  die Umschalter Legende (mit und ohne Cursor dieselbe Box), Messpunkte (**P**), Marker (**Umschalt+N**) und Raster (**G**) – eingeschaltet
   hinterlegt, wie die Ansicht-Umschalter der Messtabelle.
 
 ---
@@ -1773,6 +2173,16 @@ table = 1
   `.mdf` steht für MDF 3 (CANape würde die Datei als MDF 3 lesen); wer sie eintippt, bekommt
   stattdessen `.mf4`, das Log sagt es. Zum *Ansehen* öffnet QuickXCP auch `.mdf`-Dateien,
   sofern sie MDF 4 enthalten.
+- **Aufzeichnen vergessen?** *Messung → Plotverlauf als Aufzeichnung speichern*
+  (**Umschalt+M**, auch im Rechtsklickmenü des Plots) speichert alles, was der Plot seit dem
+  Messstart hält, als Aufzeichnung – Format, Ablageordner und Dateiname wie bei M, mit Markern,
+  ohne Nachfrage. Das geht während der Messung (sie läuft weiter) und nach dem Stoppen bis zum
+  nächsten Messstart (F9), *Leeren* (L) oder Wechsel der Messseite. Enthalten sind nur Signale,
+  die im Plot liegen (auch in ausgeblendeten Plotbereichen); Signale nur in der Tabelle nennt
+  das Log. Ist der Plotspeicher voll (rund 25 Mio. Messpunkte über alle Signale), fehlt der
+  Anfang – auch das sagt das Log. Nach einer Messung ab 30 s ohne Aufzeichnung erinnert eine
+  Logzeile mit Link *Plotverlauf speichern* daran. Gesperrt ist es, wo die Lizenz das
+  Aufzeichnen sperrt.
 - **Absturzsicher**: Während der Aufzeichnung liegen die Messdaten in einem Arbeitsordner
   (`%LOCALAPPDATA%\QuickXCP\recording\`). Beim Stoppen entsteht zuerst `Name.mf4.part`, die
   erst nach vollständigem Schreiben in `Name.mf4` umbenannt wird – eine halbe Datei trägt
@@ -1792,7 +2202,7 @@ table = 1
   `Name [Einheit]`). Cursor und Zoom wie live; F9 kehrt zur Live-Messung zurück. Marker
   mit Text aus der Datei (auch Ereignisse/Marker anderer MF4-Werkzeuge) stehen im Plot.
 - **Kopf der Datei**: Beschreibung der Messseite (siehe *Beschreibung* in Kapitel 7),
-  ELF und Versionsangaben des Steuergeräts (siehe *Versionsangaben* in Kapitel 6) stehen im
+  QuickXCP-Version, ELF und Versionsangaben des Steuergeräts (siehe *Versionsangaben* in Kapitel 6) stehen im
   Dateikommentar (MF4) bzw. in den `#`-Zeilen am Anfang (CSV).
 - Optional *Messung → ECU-Zeitstempel verwenden*, wenn die A2L DAQ-Zeitstempel vorsieht.
 - **Lange Messungen**: Im Simulator getestet sind 8 Stunden am Stück mit 5 Signalen auf
@@ -1815,7 +2225,7 @@ es automatisch wieder.
    Log sagt, was das heißt (nur RAM, Flash gesperrt). Nur wenn das ELF laut Abgleich nicht
    zum Steuergerät passt, fragt QuickXCP vorher nach.
 2. In der Spalte *Neuer Wert* tippen (oder **F2**), **Enter** schreibt. Die Spalte zeigt die
-   Spaltensatz *Parametrieren* (Symbol im Tabellentitel oder Rechtsklick auf den
+   Spaltensatz *Parametrieren* (Ansichtsknopf im Tabellentitel oder Rechtsklick auf den
    Spaltenkopf); ist sie ausgeblendet, schaltet **F2** die Tabelle dorthin um. Bei Enum-Variablen
    und A2L-Texttabellen öffnet sich eine **Auswahlliste** „Name (Zahl)“ mit dem aktuellen
    Wert vorausgewählt; Tippen filtert, ein Klick auf einen Eintrag schreibt sofort. Eine
@@ -1850,6 +2260,13 @@ es automatisch wieder.
    Ein erneutes Schreiben derselben Variable nimmt das ⚠ wieder weg. Typische Ursache: Die
    Variable ist ein **Eingang** oder ein Zwischenwert, den das Programm jeden Zyklus neu
    berechnet – siehe [Betriebszustände stimulieren](#betriebszustände-stimulieren).
+   Ein Zähler, den das Steuergerät herunterzählt (Selbstrückfall wie `ovr_speed_ticks`), gilt
+   nicht als überschrieben: Ist ein ganzzahliger Wert kleiner geworden, liest QuickXCP 100 ms
+   später noch einmal und meldet nichts, wenn er im selben Tempo weiter gesunken ist. Läuft
+   der Zähler erst los, wenn danach der Schalter geschrieben wird (`ovr_speed_ticks`, dann
+   `ovr_speed_on=1`), sinkt er beim zweiten Lesen schneller – dann liest QuickXCP ein drittes
+   Mal und meldet nichts, wenn er nun gleichmäßig weiterläuft. Ein Eingang springt dagegen
+   erst auf seinen eigenen Wert – das wird gemeldet, ebenso jeder Gleitkommawert.
 
 ### Betriebszustände stimulieren
 
@@ -1871,13 +2288,21 @@ if (ovr_speed_on) {
 ```
 
 Geschrieben werden dann `ovr_speed_val`, `ovr_speed_ticks` und zuletzt `ovr_speed_on` – das
-sind Parameter im RAM, die das Programm nicht selbst überschreibt. Der **Selbstrückfall**
+sind Parameter im RAM, die das Programm nicht selbst überschreibt. In einem Ablauf (`run`) gehört
+`write ovr_speed_on=0` in den Aufräumteil nach `cleanup`, dann ist der Schalter auch nach
+`stop` oder einem Fehler sofort wieder aus. Der **Selbstrückfall**
 sorgt dafür, dass das Steuergerät nach Ablauf (oder nach einem Neustart: RAM-Wert 0) wieder
 mit dem echten Eingang arbeitet. Solche Schalter gehören hinter einen Build-Schalter, der in
 Serien-Software aus ist. Ein KI-Assistent (z. B. Claude Code im Firmware-Projekt) kann sie
 auf Wunsch einbauen; ob und wo, entscheidet der Anwender.
 
-Im Simulator nachstellen: *Steuergerät → Simulator-Szenario → Eingang überschreibt
+Im Simulator ausprobieren: Das **Demo-Projekt** hat genau diesen Schalter. `g_speed_kmh` setzt
+der Simulator alle 10 ms selbst (`write g_speed_kmh=120` meldet „ÜBERSCHRIEBEN“), mit
+`ovr_speed_on`, `ovr_speed_val` und `ovr_speed_ticks` übernimmt er den Vorgabewert. Davon hängen
+`g_gear` (Gang 1 … 6) und `g_overspeed_warn` (über `cal_overspeed_kmh`, Hysterese 2 km/h) ab.
+Seite *Fahrzeug*, Ablauf `ablauf_demo.txt` und Testplan `testplan_demo.md` liegen im
+Demo-Ordner, dazu das Inbetriebnahme-Beispiel `inbetriebnahme.txt`.
+Außerdem: *Steuergerät → Simulator-Szenario → Eingang überschreibt
 geschriebenen Wert* – dann setzt der Simulator `g_motor.mode` 100 ms nach jedem Schreiben
 zurück auf 0; `cal_gain` bleibt stehen.
 
@@ -1914,7 +2339,10 @@ END
 3. Die **Vergleichstabelle** zeigt je Parameter Datei, Steuergerät, Einheit und Status:
    *gleich*, *abweichend*, *nicht im ELF*, *gesperrt* (Flash, Peripherie, außerhalb der
    Speicherkarte), *nicht unterstützt*, *Fehler* (z. B. falsche Anzahl, Wert passt nicht in
-   den Typ). Vorausgewählt sind die abweichenden, schreibbaren Werte.
+   den Typ). Vorausgewählt sind die abweichenden, schreibbaren Werte. Ein Klick auf einen
+   Spaltenkopf **sortiert** (Zahlen als Zahlen; Häkchenspalte: Ausgewählte zuerst), an den
+   Kanten der Kopfzeile lassen sich die **Spaltenbreiten ziehen**. Lange Namen sind rechts
+   gekürzt, der Tooltip zeigt sie ganz; wird die Schublade breiter, wächst die Namensspalte mit.
 4. Werte **außerhalb der A2L-Grenzen** (LOWER/UPPER_LIMIT) sind rot und nicht
    vorausgewählt; sie werden nur geschrieben, wenn man sie ausdrücklich anhakt.
 5. *Ausgewählte schreiben …* – nur mit *Schreiben freigeben* (Strg+Umschalt+W). Eine Rückfrage nennt
@@ -1939,14 +2367,24 @@ als DCM oder CSV.
 
 ## 11. Tastenkürzel und Maus
 
-Die vollständige, immer aktuelle Liste zeigt **F1** (*Hilfe → Tastenkürzel und Maus*).
+Die vollständige, immer aktuelle Liste zeigt **F1** (*Hilfe → Tastenkürzel und Maus*) als
+Seite der Schublade links, nach Menüs, Fenster, Tabelle und Mausbereichen gegliedert. Das
+Suchfeld oben hat sofort den Fokus und filtert über Taste, Funktion und Gruppe (z. B.
+„marker“); **↓** springt in die Liste, **↑** in der obersten Zeile zurück. **Esc** leert erst
+die Suche, ein weiteres Esc oder ein zweites **F1** schließt die Seite. Die Liste sperrt keine
+Kürzel: F9, N usw. wirken weiter, man kann nachschlagen und gleich ausprobieren. Ist gerade
+eine Dialogseite wie *Neues Projekt* offen, bleibt sie mit ihren Eingaben stehen (Hinweis in
+der Statusleiste); *Busse & Datenbanken* wird gewechselt. Mehr als zwei Tastenfolgen für eine
+Funktion stehen im Tooltip der Zeile.
 Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 
 | Taste | Funktion |
 |---|---|
 | **F9 / Esc Esc** | Messung starten / stoppen und trennen (Esc zweimal innerhalb 1,5 s) |
 | **M** | Aufzeichnung starten/stoppen |
+| **Umschalt+M** | Plotverlauf nachträglich als Aufzeichnung speichern |
 | **N** | Marker setzen (Textfeld am Marker: Enter übernimmt, Esc ohne Text) |
+| **Umschalt+N** | Marker im Plot ein-/ausblenden (samt Überlast/Verlust) |
 | **Strg+P** | Befehle und Variablen suchen (Befehlspalette) |
 | **Strg+F** | Variablensuche |
 | **Strg+B** | Variablenbaum ein/aus |
@@ -1962,7 +2400,7 @@ Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 | **Strg+T** | neue Messseite |
 | **Strg+Tab / Strg+Umschalt+Tab** | nächste / vorige Messseite |
 | **Strg+Umschalt+L** | Liste aller Messseiten (suchen, ausblenden, sortieren, gruppieren) |
-| **Strg+Z / Strg+Y** | Messseite rückgängig / wiederholen |
+| **Strg+Z / Strg+Y** | rückgängig / wiederholen – alles, was das Projekt ändert (Abschnitt 7) |
 | **Strg+Umschalt+W** | Schreiben freigeben / sperren |
 | **F2** | neuen Wert für die markierte Variable eingeben; auf einem Messseiten-Reiter (anklicken): Seite umbenennen, dort wechseln **←/→** die Seite; auf einem Messtabellen-Reiter: Tabelle umbenennen |
 | **Entf / Rücktaste** | markierte Variablen aus der aktiven Messtabelle entfernen |
@@ -1989,11 +2427,11 @@ Einzeltasten wirken nicht, während in einem Eingabefeld getippt wird.
 | **Strg+0**, Strg+Mausrad | Zeilengröße der Tabelle (Strg+0 = Standard); im Variablenbaum und in der Beschreibung die Schriftgröße |
 | **Strg+Umschalt+C** | Spaltenbreiten aller Messtabellen wieder automatisch (von Hand gezogene vergessen); im CAN-Trace die des Trace |
 | **F11 / Umschalt+F11** | Bereich maximieren / Vollbild |
-| **Strg+Umschalt+F** | An Bildschirm einpassen (Messtabellen als Reiter stapeln, Fenster auf den Monitor) |
+| **Strg+Umschalt+F** | An Bildschirm einpassen (Messtabellen in Reihen, reicht die Höhe nicht, als Reiter stapeln; Fenster auf den Monitor) |
 | **Alt+1 … Alt+4** | Layout-Vorlage: 1 Standard, 2 drei Spalten, 3 Plot breit, 4 Plot groß |
 | **Strg+,** | Einstellungen (Sprache, Design, automatisch speichern, Updates …) öffnen/schließen |
 | **Strg+D** | dunkles Design (beim allerersten Start wie in Windows eingestellt) |
-| **F1** | alle Tastenkürzel |
+| **F1** | alle Tastenkürzel (Schublade mit Suche; nochmals F1 schließt) |
 | **Enter / Esc / Tab** | in Rückfragen: gefüllter Knopf / Abbrechen / nächster Knopf |
 
 Rückfragen und Meldungen nach einer Aktion erscheinen als Karte mitten im Fenster, das
@@ -2058,7 +2496,8 @@ Schreib-Log bleiben in QuickXCP.
   oder in VS Code: *Erweiterungen* → *…* → *Aus VSIX installieren …* und die Datei
   `quickxcp-vscode.vsix` wählen (liegt im Programmordner unter `vscode\` und am
   [Release](https://github.com/kaemmers/QuickXCP-releases/releases/latest)).
-- VS Code danach neu laden. Für die Erkennung funktionsstatischer Variablen hilft ein
+- VS Code danach neu laden (auch nach jedem Update der Erweiterung: *Entwickler: Fenster neu
+  laden*). Für die Erkennung funktionsstatischer Variablen hilft ein
   C/C++-Sprachserver (z. B. die Microsoft-C/C++-Erweiterung).
 
 ### Benutzen
@@ -2069,16 +2508,30 @@ zeigt, ob QuickXCP läuft, ob das Steuergerät verbunden und ob Schreiben freige
 | In einer C/C++-Datei | |
 |---|---|
 | **In QuickXCP messen** | Rechtsklick auf die Variable oder **Strg+Alt+M** – landet auf der aktuellen Messseite |
+| **Abschnitt messen** | Mehrere Zeilen (oder einen Ausdruck wie `a = b + c`) markieren, dann **Strg+Alt+M**: Alle Variablen darin mit fester Adresse (global, `static`) kommen auf die Messseite, lokale Variablen und Typnamen werden übergangen. Das Panel „QuickXCP“ zeigt sie danach als Liste, der Cursor bleibt im Editor |
 | **Wert beim Überfahren** | Hover zeigt aktuellen Wert, Typ und Adresse, mit Links zum Messen, Plotten und Schreiben |
 | **Live-Werte im Editor** | alles, was gemessen wird, steht am Zeilenende, mit Mini-Verlauf (`▁▂▃▅▇`) |
-| **Live-Plot** | Rechtsklick → *Im Live-Plot anzeigen* oder **Strg+Alt+P** – Panel „QuickXCP“ unten mit laufenden Kurven, Min/Max, Zeitfenster 10–120 s |
+| **Live-Plot** | Rechtsklick → *Im Live-Plot anzeigen* oder **Strg+Alt+P** – Panel „QuickXCP“ unten mit laufenden Kurven, Min/Max, Zeitfenster 10–120 s; Achse auf glatten Werten, Maus über der Kurve zeigt Zeit und Wert (auch angehalten), jede Karte behält ihre Farbe |
+| **Liste** | Im Panel „QuickXCP“ oben links *Karten \| Liste*: Die Liste zeigt alles, was QuickXCP misst, in der Reihenfolge der Messtabelle – Name, Wert, Mini-Verlauf (kurze Spitzen bleiben sichtbar), ✎ zum Schreiben und das Kurvensymbol zum Anheften in die Karten. Klick auf den Namen (oder Enter) springt zur Definition im Code (braucht einen C/C++-Sprachserver). Spalten, Sortieren und Eingabe in der Zeile gibt es bewusst nur in QuickXCP |
 | **Wert schreiben** | Rechtsklick → *Wert in QuickXCP schreiben …* oder **Strg+Alt+W** – nur, wenn in QuickXCP freigegeben (Strg+Umschalt+W). QuickXCP fragt bei **jedem** Schreibwunsch aus dem Editor nach (Variable, alter → neuer Wert, Herkunft; vorausgewählt ist *Abbrechen*), danach dieselben Prüfungen wie in QuickXCP |
 
 Erkannt werden Ausdrücke wie `g_motor.speed` oder `arr[3].x`; Zugriffe über Zeiger
-(`p->x`) nicht, weil die Adresse erst zur Laufzeit feststeht.
+(`p->x`) nicht, weil die Adresse erst zur Laufzeit feststeht. Steht der Cursor außerhalb
+einer Funktion auf einem einzelnen Struct-Element (etwa in der Typdeklaration im Header),
+nehmen Messen, Live-Plot, Entfernen, Lesen und Schreiben den vollen Pfad, wenn das Element
+nur in einer Variablen vorkommt (`speed` → `g_motor.speed`); sonst listet QuickXCP die
+Kandidaten. Maßgeblich ist der Name, nicht der Typ unter dem Cursor – der volle Pfad steht
+deshalb in jeder Meldung und im Schreibdialog. Dafür braucht es einen C/C++-Sprachserver
+(ohne ihn ist unklar, ob der Cursor in einer Funktion steht). Der Hover macht das nicht.
 
 **Einstellungen** (VS Code → Einstellungen → „quickxcp“): `inlineValues`, `hover`,
 `sparkline`, `sparklineSeconds`, `bridgeFile`.
+
+**Nicht vertraute Ordner:** Im eingeschränkten Modus von VS Code (*Restricted Mode*) läuft die
+Erweiterung mit allen Befehlen, denn sie spricht nur mit dem lokalen QuickXCP, und jedes
+Schreiben fragt QuickXCP selbst ab. Nur `bridgeFile` wird dort aus den Arbeitsbereich-
+Einstellungen des Ordners nicht übernommen, sondern nur aus den Benutzereinstellungen – ein
+fremder Ordner kann die Verbindung so nicht auf eine andere `bridge.json` umlenken.
 
 **Verbindung:** QuickXCP öffnet beim Start eine Schnittstelle nur auf `127.0.0.1`
 (zufälliger Port, Zugangstoken in `%APPDATA%\QuickXCP\bridge.json`). Mit der
@@ -2104,6 +2557,21 @@ Parameter kommt erst nach der Bestätigung auf die Messseite. Wird während der 
 gesperrt oder getrennt, schreibt QuickXCP nicht. Eine ältere Erweiterung erhält beim
 Schreiben die Meldung, sie zu aktualisieren.
 
+**Messseiten über die Schnittstelle:** Jeder angemeldete Client – auch ohne Rolle *Editor*,
+z. B. `quickxcp-cli page --send` – darf eine Messseite übergeben (`page.import`). QuickXCP
+prüft sie gegen das geladene ELF und legt sie nur als neue Seite an; ins Steuergerät wird
+dabei nie geschrieben, und das Schreiben wird nicht freigegeben.
+`files.open` (Doppelklick auf eine `.qxpage`, ab Brückenprotokoll 4) übernimmt Messseiten-Dateien
+wie das Ziehen ins Fenster – ohne Prüfung, als neue Seite oder als Wechsel auf die Seite, deren
+Datei es ist – und holt das Fenster nach vorn; auch das schreibt nie. Ist die Brücke
+abgeschaltet oder die laufende QuickXCP älter, öffnet ein Doppelklick ein zweites Fenster.
+`add.many` (Abschnitt messen in VS Code, ab Brückenprotokoll 5) nimmt eine Liste von Ausdrücken
+und legt nur die auf die Messseite, die im ELF eine feste Adresse haben – eine `static`-Variable
+nur aus der umgebenden Funktion; eine geschützte Seite bleibt unverändert, geschrieben wird nie.
+Heißt eine lokale Variable wie eine globale, wird die globale gemessen (ohne Compiler lässt sich
+das nicht unterscheiden). Ab Protokoll 5 trägt das Ereignis `values` außerdem die Reihenfolge der
+Messtabelle (`order`).
+
 ---
 
 ## 13. Claude-Skills
@@ -2114,16 +2582,23 @@ Aufzeichnungen, Parametersätze, Map-Dateien) – sie verbinden sich nie mit dem
 und schreiben keine Werte. Parametersätze, die ein Skill vorschlägt, schreibt man selbst in
 QuickXCP (*Kalibrierung → Parametersatz schreiben …*).
 
+> **Andere KI-Assistenten** (Copilot, Codex, Cursor …) verstehen diese Skills nicht. Für sie
+> einmal je Projekt im Projektordner `quickxcp-cli agents --out AGENTS.md` aufrufen, siehe
+> [Andere KI-Assistenten](#andere-ki-assistenten-copilot-codex-cursor-). Claude Code braucht
+> das nicht.
+
 | Skill | Wofür |
 |---|---|
-| `messseite-erstellen` | die passende Messseite zu einem Fehlerbild, einer Funktion, einer Code-Änderung oder einem Testplan bauen |
-| `messung-auswerten` | eine Aufzeichnung gegen Testplan oder Fehlervermutung prüfen, jede Aussage mit Beleg |
-| `xcp-fehlersuche` | Ursache finden, wenn Verbinden, Messen, DAQ oder Schreiben nicht klappt – aus Log, CAN-Trace und Diagnose |
-| `parametersatz-pruefen` | einen Parametersatz (DCM/CSV) vor dem Schreiben gegen ELF, A2L und Geräteprofil prüfen, jeden Befund mit Abhilfe |
-| `neuer-build` | beim Wechsel auf ein neues ELF: was an Messseiten und Parametersätzen anzupassen ist, Korrekturen als neue Dateien |
-| `geraeteprofil-erstellen` | Geräteprofil aus Map-Datei und A2L anlegen, jeden Speicherbereich begründen |
-| `testplan-erstellen` | Testplan mit messbaren Erwartungen aus einer Änderung, einem Ticket oder einer Vermutung – passend zu `messung-auswerten` |
-| `kalibrierung-vorschlagen` | aus Messung, Code und Ziel begründete Kenngrößen-Änderungen als Parametersatz zum Schreiben in QuickXCP |
+| `quickxcp` | Grundwissen: holt bei jeder Frage zu QuickXCP das KI-Handbuch der installierten Version (`quickxcp-cli agents`) – Oberfläche, Konsole, `doctor`, Kommandozeile, Regeln |
+| `measurement-page` | die passende Messseite zu einem Fehlerbild, einer Funktion, einer Code-Änderung oder einem Testplan bauen |
+| `analyze-measurement` | eine Aufzeichnung gegen Testplan oder Fehlervermutung prüfen, jede Aussage mit Beleg |
+| `xcp-troubleshooting` | Ursache finden, wenn Verbinden, Messen, DAQ oder Schreiben nicht klappt – aus Log, CAN-Trace und Diagnose |
+| `check-parameter-set` | einen Parametersatz (DCM/CSV) vor dem Schreiben gegen ELF, A2L und Geräteprofil prüfen, jeden Befund mit Abhilfe |
+| `new-build` | beim Wechsel auf ein neues ELF: was an Messseiten und Parametersätzen anzupassen ist, Korrekturen als neue Dateien |
+| `device-profile` | Geräteprofil aus Map-Datei und A2L anlegen, jeden Speicherbereich begründen |
+| `test-plan` | Testplan mit messbaren Erwartungen aus einer Änderung, einem Ticket oder einer Vermutung – passend zu `analyze-measurement` |
+| `test-run` | einen vorhandenen Testplan (eigen oder fremd, ganz oder einzelne Testfälle) als geführten Ablauf für die Konsole: Stimuli echt/erzeugt festlegen, Overrides, `run`-Datei mit den Testfall-IDs |
+| `suggest-calibration` | aus Messung, Code und Ziel begründete Kenngrößen-Änderungen als Parametersatz zum Schreiben in QuickXCP |
 
 > **Vertraulichkeit:** Was Claude liest, geht an den KI-Dienst. In claude.ai werden ELF,
 > A2L und Aufzeichnungen dafür hochgeladen; in Claude Code bleiben sie auf dem Rechner
@@ -2134,7 +2609,7 @@ QuickXCP (*Kalibrierung → Parametersatz schreiben …*).
 
 Ob man einen Fehler eingrenzt, eine Funktion verstehen will oder eine Änderung testet –
 man muss wissen, **welche Variablen** man beobachten und verstellen muss. Der Skill
-**„messseite-erstellen“** bringt dem KI-Assistenten Claude bei, das zu erledigen:
+**„measurement-page“** bringt dem KI-Assistenten Claude bei, das zu erledigen:
 
 - nimmt, was gerade bekannt ist: das **Fehlerbild und die Vermutungen**, die man im
   Gespräch mit Claude untersucht, die **Funktion**, um die es geht, eine
@@ -2150,34 +2625,78 @@ man muss wissen, **welche Variablen** man beobachten und verstellen muss. Der Sk
 - schreibt eine importierbare **`.qxpage`**, **prüft** sie gegen ELF und A2L und
   korrigiert, bis keine Fehler mehr kommen,
 - liefert eine Tabelle **Variable | Rolle | Warum | Woran man es erkennt** und sagt, was
-  nicht messbar ist.
+  nicht messbar ist,
+- **ergänzt eine vorhandene Seite**, statt sie neu zu schreiben („da fehlt noch …“). Er
+  ändert dann nur die Variablen in der Datei im Projekt, und Anordnung, Spalten und Zoom
+  bleiben erhalten. Vorher einmal *Projekt speichern* (Strg+S, auch mit „automatisch
+  speichern“), danach Rechtsklick auf den Reiter → *Aus
+  Datei neu laden* (ein erneuter Import legt eine zweite Seite an).
 
 Der Skill erstellt nur die Datei – er verbindet sich nie mit dem Steuergerät und schreibt
 keine Werte.
 
 ### Installieren
 
-Die Skills liegen im Programmordner unter `skills\` und als ZIP am
-[Release](https://github.com/kaemmers/QuickXCP-releases/releases/latest)
-(`messseite-erstellen.zip`, `messung-auswerten.zip`, `xcp-fehlersuche.zip`,
-`parametersatz-pruefen.zip`, `neuer-build.zip`, `geraeteprofil-erstellen.zip`,
-`testplan-erstellen.zip`, `kalibrierung-vorschlagen.zip`). Wer den früheren Skill
-`messseite-aus-testplan` installiert hat, löscht diesen Ordner bzw. Skill.
+Die Skills liegen im Programmordner unter `skills\` (Ordner) und `skills-zip\` (ZIP) sowie
+als ZIP am [Release](https://github.com/kaemmers/QuickXCP-releases/releases/latest)
+(`measurement-page.zip`, `analyze-measurement.zip`, `xcp-troubleshooting.zip`,
+`check-parameter-set.zip`, `new-build.zip`, `device-profile.zip`,
+`test-plan.zip`, `test-run.zip`, `suggest-calibration.zip`, `quickxcp.zip`). Die Skills haben englische
+Namen (die Anleitungen darin sind deutsch); bis 0.4.2.9 hießen sie `messseite-erstellen`,
+`messung-auswerten`, `xcp-fehlersuche`, `parametersatz-pruefen`, `neuer-build`,
+`geraeteprofil-erstellen`, `testplan-erstellen` und `kalibrierung-vorschlagen`, davor
+`messseite-aus-testplan`. Unveränderte Kopien unter den alten Namen entfernt das Setup in
+Claude Code selbst; selbst geänderte bleiben mit einem Hinweis stehen. In claude.ai löscht man
+die alten von Hand.
 
-- **Claude Code**: Ordner nach `%USERPROFILE%\.claude\skills\` kopieren (gilt für alle
-  Projekte) oder nach `.claude\skills\` im Repository der Firmware (gilt für dieses
-  Projekt). Claude benutzt dort `quickxcp-cli` aus dem Programmordner:
+Für Copilot, Codex, Cursor und andere gibt es keine Skills, dafür
+`quickxcp-cli agents --out AGENTS.md` im Projektordner (siehe
+[Andere KI-Assistenten](#andere-ki-assistenten-copilot-codex-cursor-)).
+
+- **Claude Code**: Das Setup richtet die Skills mit der (vorgewählten) Aufgabe
+  *Claude-Skills für Claude Code einrichten* unter `%USERPROFILE%\.claude\skills\` ein (gilt
+  für alle Projekte) und hält sie bei jedem Update aktuell, auch beim Update aus QuickXCP
+  heraus. Ersetzt werden nur Skill-Ordner, die unverändert aus einer QuickXCP-Auslieferung
+  stammen, auch früher von Hand kopierte. Einen Skill, den man selbst angepasst hat, und
+  fremde Skills gleichen Namens lässt das Setup stehen. Die neue Fassung legt es nach
+  `%USERPROFILE%\.claude\skills\.quickxcp-neu\` und zeigt einen Hinweis (beim Update aus
+  QuickXCP heraus beim nächsten Start im Log). Eigene Änderungen
+  dann übernehmen und den Ordner ersetzen. Was man in `.quickxcp-neu` bearbeitet, bleibt
+  ebenfalls erhalten. Die Deinstallation entfernt nur die Ordner, die das Setup angelegt hat
+  und die unverändert sind.
+
+  Skills, die eine neue Version nicht mehr mitbringt (umbenannt oder durch einen anderen
+  ersetzt), entfernt das Setup nach derselben Regel: unverändert werden sie gelöscht.
+  Geänderte lässt es stehen und nennt sie einmal im Hinweis. Als geändert gilt auch, was man
+  ans Ende einer SKILL.md anhängt. Eine ältere QuickXCP-Version setzt neuere Skills nicht
+  zurück und entfernt keine, die sie nicht kennt. Von Hand geht dasselbe mit:
 
   ```powershell
-  Copy-Item -Recurse "$env:LOCALAPPDATA\Programs\QuickXCP\skills\*" "$env:USERPROFILE\.claude\skills\"
+  quickxcp-cli skills install
   ```
+
+  `quickxcp-cli skills` zeigt je Skill, ob er fehlt, aktuell, veraltet oder geändert ist.
+  Für ein einzelnes Projekt kann man die Ordner auch nach `.claude\skills\` im Repository
+  der Firmware kopieren. Diese Kopie hält das Setup nicht aktuell. Claude benutzt in jedem
+  Fall `quickxcp-cli` aus dem Programmordner.
 
 - **claude.ai / Claude Desktop**: *Einstellungen → Fähigkeiten (Skills)* → die ZIP-Dateien
   hochladen. Die ZIPs bringen die Offline-Befehle von QuickXCP mit (`scripts\qx.py`:
   `vars`, `page`, `a2l`, `a2lcheck`, `elfcheck`, `mdf`, `trace`, `params check`, `elfdiff`,
   `profile new`), sodass Claude auch dort Pfade gegen das hochgeladene ELF prüfen,
   Aufzeichnungen auswerten, CAN-Traces dekodieren, Parametersätze prüfen und Builds
-  vergleichen kann.
+  vergleichen kann. Hochgeladene Skills aktualisiert das Setup nicht: nach einem Update
+  mit geändertem Skill die ZIP aus `skills-zip\` neu hochladen.
+
+**Veraltete Skills erkennen:** Jeder Skill trägt eine *Skill-Fassung*. Sie ändert sich nur,
+wenn sich der Skill ändert, nicht bei jeder neuen Programmversion. `quickxcp-cli --version`
+nennt die Programmversion und die Fassungen der mitgelieferten Skills. Claude fragt das beim
+ersten Befehl ab und sagt Bescheid, wenn der Skill nicht zum installierten QuickXCP passt.
+`quickxcp-cli --version` nennt außerdem den Ordner mit den ZIPs. In claude.ai gibt es kein
+`quickxcp-cli`, dort merkt Claude das nur, wenn eine Datei (etwa ein Supportpaket) eine neuere
+QuickXCP-Version nennt. Nach einem Update deshalb `quickxcp-cli skills` aufrufen oder die
+Fassungen aus `quickxcp-cli --version` mit denen der hochgeladenen Skills vergleichen und
+geänderte neu hochladen.
 
 ### Anwenden
 
@@ -2192,10 +2711,12 @@ oder für einen Test:
 > `docs/testplan_drehzahl.md`, ELF ist `build/app.elf`, A2L `build/app.a2l`.
 
 Claude erkennt den Skill an solchen Formulierungen automatisch; ausdrücklich geht es mit
-`/messseite-erstellen`.
+`/measurement-page`.
 
 Ergebnis: eine `.qxpage`-Datei plus Begründungstabelle. In QuickXCP die Datei **ins
 Fenster ziehen** (oder Rechtsklick auf einen Reiter → *Seite aus Datei hinzufügen …*), F9 – fertig.
+Oder ohne Maus: `quickxcp-cli page --send seite.qxpage` übergibt sie an das laufende
+QuickXCP (siehe unten).
 
 #### Prüfbefehl (auch ohne Claude nutzbar)
 
@@ -2208,10 +2729,31 @@ quickxcp-cli page firmware.elf seite.qxpage --a2l projekt.a2l --write
 - `--write`: löst Strukturen und Arrays in ihre Elemente auf, entfernt Doppelte,
   korrigiert ungültige Werte und speichert im Standardformat (`-o` = andere Zieldatei).
 
+#### Messseite an das laufende QuickXCP übergeben
+
+Ist QuickXCP offen, geht die Seite auch direkt hinein; geprüft wird dort mit deren ELF, A2L
+und DBC-Dateien:
+
+```
+quickxcp-cli page --send seite.qxpage [--dry-run] [--force]
+```
+
+Die Seite kommt immer als **neue** Seite hinzu und wird aktiv (gleicher Name → „Name (2)“);
+keine offene oder ungespeicherte Seite wird überschrieben, ins Steuergerät wird nie
+geschrieben (läuft eine Messung, misst sie mit der neuen Seite weiter – wie beim Ziehen
+einer Datei ins Fenster). Mit Fehlern (z. B. unbekannter Pfad) wird sie nicht übernommen,
+die Befunde stehen in der Ausgabe; `--force` übernimmt trotzdem, `--dry-run` prüft nur.
+Exit-Code 0 übernommen bzw. mit `--dry-run` fehlerfrei, 1 Fehler oder abgelehnt (z. B.
+Dialog offen), 2 falsche Angaben, 4 keine laufende QuickXCP.
+
+Im Log von QuickXCP steht „Messseite von außen (…)“ mit der Herkunft. Während einer
+Aufzeichnung bleibt die Messseite fest, die Übergabe wird dann abgelehnt. Ohne geladenes
+ELF lässt sich die Seite nicht prüfen und wird ebenfalls abgelehnt.
+
 ### Messung auswerten
 
 Nach dem Test liegt eine Aufzeichnung vor (`.mf4` oder `.csv`). Der Skill
-**„messung-auswerten“** prüft sie gegen den Testplan:
+**„analyze-measurement“** prüft sie gegen den Testplan:
 
 - verschafft sich eine Übersicht (Signale, Takt, Wertebereiche),
 - ordnet jedem Testschritt ein Signal und eine Prüfart zu: Zustand wechselt, Grenzwert
@@ -2220,26 +2762,47 @@ Nach dem Test liegt eine Aufzeichnung vor (`.mf4` oder `.csv`). Der Skill
 - liefert je Schritt **bestanden / nicht bestanden / nicht nachweisbar** mit Zeitpunkt
   und Messwert als Beleg, weist auf zu grobe Erfassung hin (Polling-Takt) und sagt,
   welches Signal auf der Messseite fehlt,
-- auf Wunsch Diagramme der entscheidenden Abschnitte und einen Testbericht.
+- ordnet bei mehreren Aufzeichnungen jede Datei über ihre Marker (Testfall-IDs aus `run`)
+  und ihren Kopf den Testfällen zu,
+- führt **einen Testbericht je Testplan und Softwarestand** und schreibt ihn mit jeder
+  Auswertung fort: je Testfall das neueste Ergebnis mit Beleg und Datei, frühere Durchläufe
+  im Verlauf, alle Aufzeichnungen in einer Liste. Der Testplan selbst bleibt unverändert;
+  eine Berichtsvorlage des Projekts hat Vorrang,
+- schlägt am Ende sprechende Dateinamen vor (`TC_042_TC_045_Warnung_20261216-1830.mf4`) und
+  benennt nach **einer** Bestätigung um – nur den Namen, nie den Inhalt,
+- macht auf Wunsch **Inventur** eines Ordners voller Aufzeichnungen (Kopf, Marker, Dauer,
+  Softwarestand je Datei) – auch ganz ohne Testplan,
+- auf Wunsch Diagramme der entscheidenden Abschnitte.
 
-Beispiel: „Werte `Messung_0412.mf4` gegen `docs/testplan_drehzahl.md` aus.“
+Beispiel: „Werte `Messung_0412.mf4` gegen `docs/testplan_drehzahl.md` aus.“ oder „Was ist
+in `D:\Messungen\Dezember` alles drin?“
 
 #### Auswertebefehl (auch ohne Claude nutzbar)
 
 ```
-quickxcp-cli mdf messung.mf4                          Übersicht aller Signale
+quickxcp-cli mdf messung.mf4                          Übersicht aller Signale, Kopf und Marker
 quickxcp-cli mdf messung.mf4 state flag --changes     Wertwechsel mit Zeit
 quickxcp-cli mdf messung.mf4 --when "speed > 3000"    Abschnitte, in denen das gilt
 quickxcp-cli mdf messung.mf4 --at 12.5 30             Werte zu Zeitpunkten
 quickxcp-cli mdf messung.mf4 speed --csv auszug.csv   Auswahl als CSV
+quickxcp-cli mdf Messungen --when "g_temp > 90"       in welchen Aufzeichnungen des Ordners das gilt
+quickxcp-cli mdf "Messungen\**\*Fahrt*.mf4" --when …  dasselbe über ein Muster, ** auch in Unterordnern
 ```
 
 `--from`/`--to` begrenzen auf ein Zeitfenster (Sekunden ab Aufzeichnungsbeginn).
 
+**Ordner oder Muster** statt einer Datei geht nur mit `--when`. Gelesen werden `*.mf4` und
+`*.csv`, bei einem Ordner nur die Dateien direkt darin (nicht `_rejected` o. Ä.). Je Bedingung
+steht eine Zeile je Aufzeichnung da, in der sie gilt: Anzahl der Abschnitte, erster Zeitpunkt,
+Dauer zusammen. Aufzeichnungen ohne das Signal, mit mehreren passenden Signalen oder nicht
+lesbare werden nur gezählt. Das Muster in Anführungszeichen setzen, damit die Konsole es nicht
+selbst auflöst. Der Befehl endet auch ohne Treffer mit 0. Einen Tippfehler im Signalnamen zeigt
+„N ohne Signal '…'“. `--changes`, `--at`, `--csv` und Signalmuster gelten nur für eine einzelne Datei.
+
 ### XCP-Fehlersuche
 
 Verbindet QuickXCP nicht, bricht die Verbindung ab, bleiben DAQ-Werte leer oder wird
-Lesen/Schreiben verweigert, hilft der Skill **„xcp-fehlersuche“**. Claude nimmt, was
+Lesen/Schreiben verweigert, hilft der Skill **„xcp-troubleshooting“**. Claude nimmt, was
 vorliegt – Log von QuickXCP, CAN-Trace, Ausgabe von `quickxcp-cli diag`, A2L und
 Geräteprofil – und liefert:
 
@@ -2267,7 +2830,7 @@ Ergebnis, **Befunde** mit Zeitpunkt und Erklärung (keine Antwort, Fehlercodes w
 
 ### Parametersatz prüfen
 
-Vor dem Schreiben eines Parametersatzes prüft **„parametersatz-pruefen“** jede Zeile gegen
+Vor dem Schreiben eines Parametersatzes prüft **„check-parameter-set“** jede Zeile gegen
 ELF, A2L und Geräteprofil: Gibt es den Namen, passt die Anzahl der Werte, liegt der Wert in
 den A2L-Grenzen, ist die Adresse schreibbar (RAM)? Für jeden Befund nennt Claude Ursache und
 Abhilfe – z. B. „`cal_limit` heißt im neuen Build `cal_limit_max`“ oder „liegt im Flash,
@@ -2275,7 +2838,7 @@ QuickXCP schreibt nur ins RAM“ – und legt auf Wunsch eine korrigierte Kopie 
 
 ### Neuer Build
 
-Kommt ein neues ELF, vergleicht **„neuer-build“** es mit dem alten, prüft alle Messseiten
+Kommt ein neues ELF, vergleicht **„new-build“** es mit dem alten, prüft alle Messseiten
 und Parametersätze dagegen und schlägt Korrekturen vor: entfernte und umbenannte Variablen
 (mit Vorschlag für den neuen Namen), geänderte Datentypen, geänderter Aufbau von
 Strukturen. Korrigierte Messseiten und Sätze entstehen als neue Dateien; was fachlich zu
@@ -2283,7 +2846,7 @@ entscheiden ist (Typwechsel, Variable ohne Ersatz), steht als offene Frage im Er
 
 ### Geräteprofil erstellen
 
-**„geraeteprofil-erstellen“** baut aus der Linker-Map (Tabelle *Memory Configuration*) und
+**„device-profile“** baut aus der Linker-Map (Tabelle *Memory Configuration*) und
 der A2L ein Geräteprofil (siehe [4](#4-konfiguration-geräteprofil-anlegen)) und begründet
 jeden Speicherbereich: was RAM (schreibbar) ist, was Flash oder Peripherie (nie
 beschreiben). Im Zweifel bleibt ein Bereich gesperrt. Das Profil gehört in den eigenen
@@ -2291,18 +2854,34 @@ Profilordner, nicht in ein Repository.
 
 ### Testplan erstellen
 
-**„testplan-erstellen“** macht aus einer Code-Änderung, einem Ticket oder einer
+**„test-plan“** macht aus einer Code-Änderung, einem Ticket oder einer
 Fehlervermutung einen Testplan: Vorbedingungen, je Schritt ein Stimulus und eine messbare
 Erwartung (Signal, Bedingung, Grenzwert, Zeit), Grenzfälle, Gegenprobe und
-Abbruchkriterien. Dazu die Messseite (über `messseite-erstellen`). Nach dem Test wertet
-`messung-auswerten` die Aufzeichnung gegen genau diesen Plan aus. Soll ein Stimulus auf eine
-Variable geschrieben werden, die das Steuergerät selbst setzt (Eingang), gehört ein
-Override-Schalter in den Plan – siehe [Betriebszustände stimulieren](#betriebszustände-stimulieren).
+Abbruchkriterien. Dazu die Messseite (über `measurement-page`). Nach dem Test wertet
+`analyze-measurement` die Aufzeichnung gegen genau diesen Plan aus.
+
+### Testablauf erstellen
+
+**„test-run“** führt einen vorhandenen Testplan aus – einen aus
+`test-plan` oder einen fremden (Excel, Word, CSV, Export aus dem
+Testmanagement), ganz oder nur ausgewählte Testfälle:
+
+- schlägt je Größe vor, ob sie **echt** angesteuert (Handlung am Fahrzeug → `ask`) oder
+  **erzeugt** wird (`write`/`gen`); bei Eingängen, die das Steuergerät selbst setzt, sucht er
+  einen vorhandenen Override-Schalter oder schlägt einen vor (siehe
+  [Betriebszustände stimulieren](#betriebszustände-stimulieren)). Entscheiden tut der
+  Anwender, in einer Rückfrage für alle Größen;
+- schreibt die Ablaufdatei für `run` mit den **Testfall-IDs des Plans** als Marker, Prüfungen
+  als `wait`/`check` und einem `cleanup`-Teil, der Generatoren stoppt und Overrides abschaltet;
+- nicht automatisch prüfbare Erwartungen fragt der Ablauf als `ask` beim Tester ab.
+
+Danach Aufzeichnung starten, `run ablauf_….txt`, und `analyze-measurement` ordnet die
+Ergebnisse über die Marker den Testfällen zu.
 
 ### Kalibrierung vorschlagen
 
 Mit Aufzeichnung, Quellcode und einem Ziel („Drehzahl schwingt über, höchstens 5 %“)
-bestimmt **„kalibrierung-vorschlagen“** die Ist-Kennzahl, verfolgt im Code, welche
+bestimmt **„suggest-calibration“** die Ist-Kennzahl, verfolgt im Code, welche
 Kenngröße wie wirkt, und schlägt wenige, kleine Änderungen vor – als Parametersatz (DCM/CSV)
 mit altem Wert und Begründung, geprüft mit `params check`, plus Prüfschritt für die nächste
 Messung. Geschrieben wird in QuickXCP; die Sicherung davor entsteht automatisch.
@@ -2325,6 +2904,37 @@ quickxcp-cli profile new "Mein Gerät" --map app.map -o p.toml   Geräteprofil v
   Flash) – bitte prüfen; `--a2l … --events`/`--ids` übernimmt Events bzw. CAN-IDs fest ins
   Profil, ohne `-o` wird nur angezeigt, vorhandene Dateien nur mit `--force` überschrieben.
 
+### Andere KI-Assistenten (Copilot, Codex, Cursor …)
+
+Die Skills oben versteht nur Claude. Andere Assistenten, die Befehle im Terminal ausführen
+können, lesen stattdessen eine Datei **`AGENTS.md`** im Arbeitsordner (Projektordner). Sie
+einmal je Projekt anlegen:
+
+```
+quickxcp-cli agents --out AGENTS.md       kurzer Verweis in den aktuellen Ordner (--force überschreibt)
+quickxcp-cli agents                       ganze Referenz anzeigen
+```
+
+`quickxcp-cli agents` ist das **KI-Handbuch** für das ganze Programm (englisch, für die KI
+geschrieben): Oberfläche und Abläufe, alle Menüs, alle Konsolenbefehle, die Meldungen mit `[?]`
+samt Abhilfe, Dateien und Ablageorte, Regeln und jeder Kommandozeilen-Befehl. Es enthält keine
+Projekt- oder Gerätedaten, und QuickXCP selbst sendet nichts an KI-Dienste. Claude Code holt es
+über den Skill `quickxcp` von selbst.
+
+Im Projektordner steht damit nur ein **kurzer Verweis** mit den festen Regeln (nie ins
+Steuergerät schreiben, Befehle mit Hardware nur nach Rückfrage, ELF/A2L/Messdaten nicht ohne
+Zustimmung an fremde Dienste). Die ganze Referenz – alle Befehle mit Optionen, Beispiel und was
+jeder Befehl berührt – ruft der Assistent selbst mit `quickxcp-cli agents` ab, also immer
+passend zur installierten Version: Nach einem Update ist nichts zu tun. Kann der Assistent
+keine Befehle ausführen, kennt er so wenigstens die Regeln. Wer die ganze Referenz als Datei
+will: `--out … --full` (liegt auch als `AGENTS.md` im Programmordner, veraltet im Projekt aber
+mit jedem Update).
+
+Gibt es im Projektordner schon eine `AGENTS.md`, den Verweis dort anhängen. Claude Code braucht
+die Datei nicht, es nutzt den Skill `quickxcp`. (Neuere Fassungen von Claude Code lesen eine
+`AGENTS.md` zwar selbst, aber nur, wenn im Ordner keine `CLAUDE.md` liegt.) Für die Vertraulichkeit gilt dasselbe wie oben: Was der
+Assistent liest, geht an seinen KI-Dienst.
+
 ---
 
 ## 14. Kommandozeile (`quickxcp-cli.exe`)
@@ -2345,25 +2955,28 @@ ZIP, ältere Installation) den vollen Pfad angeben:
 | `quickxcp-cli a2l app.a2l` | Verbindungsdaten und Events aus der A2L, Hinweise auf fehlende Angaben |
 | `quickxcp-cli a2l app.a2l --struktur` | Aufbau der IF_DATA-XCP-Blöcke, Texte und CAN-IDs ersetzt (zum Weitergeben); `--offen` ohne Ersetzen |
 | `quickxcp-cli a2lcheck app.elf app.a2l` | A2L/ELF-Abgleich: Adresse, Typ und Größe je MEASUREMENT/CHARACTERISTIC (`--limit` = Zeilen je Kategorie) |
+| `quickxcp-cli a2lupdate app.elf app.a2l -o neu.a2l` | Kopie der A2L mit den Adressen aus dem ELF (nur abweichende Adressen; Typabweichungen nur gemeldet; `--force` überschreibt eine vorhandene Ausgabe, nie das Original; `--strict`: Exit-Code 2, wenn Objekte nicht angepasst wurden) |
 | `quickxcp-cli page app.elf seite.qxpage --a2l app.a2l` | Messseite prüfen (siehe [13](#prüfbefehl-auch-ohne-claude-nutzbar)) |
 | `quickxcp-cli page app.elf seite.qxpage --dbc bus.dbc` | dabei auch Bussignale (`can:…`) gegen die DBC prüfen; eine Botschaft wird in ihre Signale aufgelöst |
+| `quickxcp-cli page --send seite.qxpage` | Messseite an das laufende QuickXCP übergeben: dort geprüft und als neue Seite übernommen (siehe [13](#messseite-an-das-laufende-quickxcp-übergeben)); `--dry-run` nur prüfen, `--force` auch mit Fehlern; Exit-Code 4 ohne laufendes QuickXCP |
 | `quickxcp-cli vars app.elf "speed" --dbc bus.dbc` | gemeinsame Suche in ELF und DBC (`--dbc datei:2` = Kanal 2, mehrfach möglich) |
 | `quickxcp-cli mdf messung.mf4 --changes` | Aufzeichnung auswerten (siehe [13](#auswertebefehl-auch-ohne-claude-nutzbar)) |
 | `quickxcp-cli trace mitschnitt.asc --a2l app.a2l` | CAN-Trace als XCP dekodieren, Befunde (siehe [13](#trace-befehl-auch-ohne-claude-nutzbar)) |
-| `quickxcp-cli read app.elf g_motor.speed --iface profile --a2l app.a2l` | Werte einmalig lesen |
+| `quickxcp-cli read app.elf g_motor.speed --iface profile --a2l app.a2l` | Werte einmalig lesen; `--iface` ist bei `read` und `params diff`/`save` Pflicht (`sim` = Simulator, die Ausgabe sagt es dann dazu) |
 | `quickxcp-cli params check app.elf satz.dcm --a2l app.a2l` | Parametersatz ohne Steuergerät prüfen: Namen, Anzahl, Grenzen, Schreibschutz (Exit-Code 1 bei Befunden) |
 | `quickxcp-cli elfdiff alt.elf neu.elf [Muster]` | zwei Builds vergleichen: entfernt, Typ/Lage geändert, neu, Adresse geändert |
 | `quickxcp-cli profile new "Name" --map app.map [--a2l app.a2l] -o p.toml` | Geräteprofil aus der Map-Datei vorschlagen (ohne `-o` nur anzeigen) |
 | `quickxcp-cli params diff app.elf satz.dcm --iface profile --a2l app.a2l` | Parametersatz mit dem Steuergerät vergleichen (Exit-Code 1, wenn Werte abweichen); geschrieben wird nur in der Oberfläche |
 | `quickxcp-cli params save app.elf satz.dcm --iface profile --a2l app.a2l [NAME …]` | Werte aus dem Steuergerät als DCM/CSV speichern (ohne Namen: alle CHARACTERISTIC) |
-| `quickxcp-cli read app.elf g_temp --sim-scenario szenario.toml` | mit dem Simulator (`--iface sim`, Standard) ein Szenario abspielen |
+| `quickxcp-cli read app.elf g_temp --sim-scenario szenario.toml` | mit dem Simulator ein Szenario abspielen (`--sim-scenario` setzt `--iface sim`) |
 | `quickxcp-cli doctor app.elf --a2l app.a2l --iface profile` | Inbetriebnahme-Prüfung mit Bericht (siehe [6](#inbetriebnahme-prüfung-doctor)); `--offline` nur Dateien, `--var` Probe-Variable, `--out` Bericht speichern; Exit-Code 1 bei ✗ |
 | `quickxcp-cli diag --vn-channel 1 --a2l app.a2l` | CAN/XCP-Diagnose am Vector-Interface |
 | `quickxcp-cli diag --scan --bitrate all` | alle Vector-Kanäle und Standard-Bitraten nach XCP absuchen |
 | `quickxcp-cli canprobe 2@500k 3@250k --seconds 10` | CAN-Kanäle gleichzeitig nur lesend abhören, Botschaften je Kanal berichten (siehe [Busverkehr fehlt oder stimmt nicht](#busverkehr-fehlt-oder-stimmt-nicht)); `--bitrate auto` ermittelt die Bitrate, `--roh` zeigt Rohdaten, `--out` speichert |
-| `quickxcp-cli support --out C:\Temp\` | Supportpaket als Zip (ohne `--out` nur Vorschau; `--online` mit Verbindungsprüfung), siehe [16](#supportpaket-für-eine-fehlermeldung) |
+| `quickxcp-cli support --out C:\Temp\` | Supportpaket als Zip (ohne `--out` nur Vorschau; `--online` mit Verbindungsprüfung), siehe [17](#supportpaket-für-eine-fehlermeldung) |
 | `quickxcp-cli license` | Lizenz bzw. Beta-Ablauf anzeigen (Exit-Code 3, wenn abgelaufen) |
 | `quickxcp-cli license --install datei.qxlic` | Lizenzdatei prüfen und übernehmen |
+| `quickxcp-cli agents --out AGENTS.md` | Verweis für KI-Assistenten ohne Claude-Skills in den Projektordner (`--full`: ganze Referenz; ohne `--out`: anzeigen) (siehe [13](#andere-ki-assistenten-copilot-codex-cursor-)) |
 
 ### Kommandozeile oder Oberfläche?
 
@@ -2399,11 +3012,8 @@ Get-ChildItem qxpages\*.qxpage | ForEach-Object {      # ältere Projekte: seite
 }
 if ($fehler) { exit 1 }
 
-# aus jeder Aufzeichnung die Abschnitte mit speed > 3000 ausgeben
-Get-ChildItem messungen\*.mf4 | ForEach-Object {
-    $_.Name
-    quickxcp-cli mdf $_.FullName --when "speed > 3000"
-}
+# in welchen Aufzeichnungen gilt speed > 3000 (eine Zeile je Datei)
+quickxcp-cli mdf messungen --when "speed > 3000"
 
 # Diagnose ohne Oberfläche, Bericht als Datei
 quickxcp-cli doctor app.elf --a2l app.a2l --iface profile --out bericht.txt
@@ -2419,7 +3029,7 @@ Sprache der Ausgaben: wie in der Oberfläche gewählt, sonst die Windows-Sprache
 (`quickxcp-cli --lang en elfcheck app.elf`).
 
 Nach Ablauf der Beta bzw. der Lizenz sind `read`, `params diff|save`, `diag` und `doctor`
-gesperrt (Meldung „GESPERRT …“, Exit-Code 3); `vars`, `elfcheck`, `a2lcheck`, `a2l`, `page`,
+gesperrt (Meldung „GESPERRT …“, Exit-Code 3); `vars`, `elfcheck`, `a2lcheck`, `a2lupdate`, `a2l`, `page`,
 `mdf`, `trace`, `params check`, `elfdiff`, `profile`, `demo-elf`, `canprobe`, `doctor --offline`,
 `support` und `license` gehen weiter.
 
@@ -2431,7 +3041,213 @@ aus `SEED_KEY` der A2L.
 
 ---
 
-## 15. Dateien und Ablageorte
+## 15. Anwendungsbeispiele
+
+Was man mit Befehlszeile, Abläufen und Kommandozeile im Alltag anfangen kann: je Beispiel die
+Situation, ein paar Zeilen und das Ergebnis. Alle Beispiele gehen mit dem heutigen Stand; die
+Variablennamen stammen aus dem Demo-Projekt, sodass sich jedes im Simulator nachvollziehen
+lässt (*Datei → Demo-Projekt öffnen*, **F9**).
+
+### Befehlszeile oder Kommandozeile?
+
+> **Mit Fenster → Befehlszeile, ohne Fenster → Kommandozeile.**
+
+- Die **Befehlszeile** in der Konsole (siehe [Konsole](#konsole-log-mit-befehlszeile)) ist
+  für den Menschen an der laufenden Messung da. Sie nutzt dieselbe Verbindung, Messseite,
+  Aufzeichnung und Schreibfreigabe wie das Fenster und kann warten, markieren, stimulieren
+  und nachfragen. Sie ist das Cockpit.
+- Die **Kommandozeile** `quickxcp-cli` (siehe [14](#14-kommandozeile-quickxcp-cliexe)) ist
+  für Skripte und Automatisierung ohne Fenster da: Jeder Aufruf steht für sich, liefert ein
+  Ergebnis und einen Exit-Code und endet. Sie ist das Werkstattwerkzeug für Build-Server, CI
+  und Stapelauswertungen.
+
+Warum zwei Wege: Schreiben braucht einen Menschen, der die Messung sieht. `mark`, `wait`,
+`gen` und `ask` brauchen eine laufende Messung. Und ein CAN-Kanal kann nicht von zwei
+Programmen gleichzeitig als XCP-Master genutzt werden. Gleichnamige Befehle (`read`, `vars`,
+`page`, `doctor`) machen in beiden dasselbe.
+
+| Beispiel | Weg |
+|---|---|
+| [Inbetriebnahme an der Maschine](#inbetriebnahme-an-der-maschine) | Befehlszeile |
+| [Neuer Build: passt noch alles?](#neuer-build-passt-noch-alles) | Kommandozeile |
+| [Sporadischen Fehler einfangen](#sporadischen-fehler-einfangen) | Befehlszeile |
+| [Parameter schrittweise abstimmen](#parameter-schrittweise-abstimmen) | Befehlszeile + Kommandozeile |
+| [Fahrt an der Werkbank nachstellen](#fahrt-an-der-werkbank-nachstellen) | Befehlszeile |
+| [Viele Aufzeichnungen auf einmal durchsuchen](#viele-aufzeichnungen-auf-einmal-durchsuchen) | Kommandozeile |
+| [Supportpaket für eine Fehlermeldung](#supportpaket-für-eine-fehlermeldung) | Kommandozeile |
+
+### Inbetriebnahme an der Maschine
+
+**Situation:** Ein Steuergerät geht zum ersten Mal an einer neuen Anlage in Betrieb. Jeder
+Schritt soll gleich ablaufen und hinterher belegbar sein.
+
+1. In der Konsole `doctor` eingeben: Die Prüfung sagt mit ✓/⚠/✗, ob A2L, ELF, Profil, Bus,
+   CONNECT und Seed & Key stimmen, und nennt bei Problemen die Abhilfe (siehe
+   [Inbetriebnahme-Prüfung](#inbetriebnahme-prüfung-doctor)).
+2. Schreiben freigeben (**Strg+Umschalt+W**), Aufzeichnung starten (**M**) und
+   `run inbetriebnahme.txt` eingeben. Der Ablauf aus dem Demo-Ordner hat folgenden Aufbau
+   (gekürzt):
+
+```
+mark IB_01 Software-Stand
+read c_version
+wait g_counter>0 5s
+mark IB_03 Sensoren
+check g_temp>=150
+check g_temp<=350
+ask "IB_05 Aktortest: 30 km/h werden vorgegeben – Weiter, wenn die Anlage frei ist"
+write ovr_speed_ticks=60000
+write ovr_speed_val=30
+write ovr_speed_on=1
+wait g_speed_kmh>28 5s
+check g_overspeed_warn==0
+ask "IB_06: Anlage in Ordnung?"
+cleanup
+write ovr_speed_on=0
+```
+
+**Ergebnis:** Am Ende steht im Log „n Prüfungen OK, m fehlgeschlagen“. Die Aufzeichnung
+enthält zu jedem Schritt einen Marker, also auch die Antworten des Testers auf die Karten.
+Der Aufräumteil schaltet den Aktor auch nach einem Abbruch wieder ab. Für das eigene
+Steuergerät die Datei kopieren und Variablen, Grenzen und Texte austauschen. Klemmt es,
+`quickxcp-cli support --out …` (siehe [Supportpaket für eine Fehlermeldung](#supportpaket-für-eine-fehlermeldung)).
+
+### Neuer Build: passt noch alles?
+
+**Situation:** Die Firmware wurde neu gebaut. Bevor jemand an die Maschine geht, soll klar
+sein, ob Messseiten und Parametersätze noch passen. Am besten prüft das der Build-Server.
+
+```powershell
+quickxcp-cli elfdiff alt.elf neu.elf                       # entfernt, Typ/Lage geändert, neu
+quickxcp-cli a2lupdate neu.elf app.a2l -o app_neu.a2l --strict   # Adressen der A2L nachziehen
+Get-ChildItem qxpages\*.qxpage | ForEach-Object {
+    quickxcp-cli page neu.elf $_.FullName --a2l app_neu.a2l
+}
+quickxcp-cli params check neu.elf satz.dcm --a2l app_neu.a2l
+```
+
+**Ergebnis:** `elfdiff`, `page` und `params check` enden bei Befunden mit Exit-Code 1,
+`a2lupdate --strict` mit 2, wenn Objekte nicht angepasst werden konnten: Die CI wird rot.
+Im Bericht steht, welche Variable entfallen ist oder ihren Typ geändert hat und welche Seite
+oder welcher Parameter davon betroffen ist. Mit `page … --write -o neu.qxpage` in der
+Befehlszeile lässt sich eine Seite danach bereinigen.
+
+### Sporadischen Fehler einfangen
+
+**Situation:** Ein Wert läuft ab und zu aus dem Ruder, aber nur selten. Niemand will
+stundenlang auf den Plot starren.
+
+```
+# fehler_fangen.txt
+measure
+watch g_temp g_state 500ms
+record Dauerlauf
+wait g_temp>290 3600s
+mark --farbe rot Temperatur über 290
+pause 10s
+record stop
+```
+
+`run fehler_fangen.txt` startet Messung und Aufzeichnung und wartet bis zu einer Stunde.
+`watch` zeigt die beiden Werte dabei in einer Zeile über der Eingabe, ohne Messseite.
+
+**Ergebnis:** Tritt der Fehler auf, setzt der Ablauf einen roten Marker, zeichnet noch
+10 s weiter auf und stoppt. In der Aufzeichnung springt man direkt zum Marker. Tritt er
+nicht auf, bricht `wait` nach dem Zeitlimit ab, und das Log sagt in welcher Zeile. Die
+Aufzeichnung bis dahin bleibt erhalten. Startet das Steuergerät zwischendurch neu, wartet
+`wait` weiter.
+
+### Parameter schrittweise abstimmen
+
+**Situation:** Wie wirkt die Verstärkung `cal_gain` auf die Drehzahl? Mehrere Werte
+nacheinander, jeweils gleich lang, ein kleiner Versuchsplan.
+
+```
+# gain_reihe.txt
+record Gain-Reihe
+write cal_gain=0.8
+mark gain 0.8
+pause 5s
+write cal_gain=1.0
+mark gain 1.0
+pause 5s
+write cal_gain=1.2
+mark gain 1.2
+pause 5s
+record stop
+cleanup
+write cal_gain=1.0
+```
+
+Danach in der Eingabeaufforderung auswerten:
+
+```powershell
+quickxcp-cli mdf Gain-Reihe_<Zeit>.mf4                         # Marker mit Zeitpunkten
+quickxcp-cli mdf Gain-Reihe_<Zeit>.mf4 --when "g_motor.speed > 1800"
+```
+
+**Ergebnis:** Je Stufe steht ein Marker in der Aufzeichnung, `mdf` zeigt, ab welcher Stufe
+die Drehzahl eine Schwelle überschreitet. Der Aufräumteil stellt den Ausgangswert wieder her.
+Geschrieben wird wie immer nur mit Schreibfreigabe, mit Rücklesen und Schreib-Log. Wer die
+Auswertung lieber erklärt bekommt, nimmt den Skill [Messung auswerten](#messung-auswerten).
+
+### Fahrt an der Werkbank nachstellen
+
+**Situation:** Ein Fehler tritt nur auf einer bestimmten Fahrt auf. Die Fahrt liegt als
+Aufzeichnung vor, das Steuergerät steht aber auf dem Tisch.
+
+```
+write ovr_speed_val=0
+write ovr_speed_ticks=60000
+write ovr_speed_on=1
+gen play fahrt_demo.csv ovr_speed_val=v_fzg
+wait g_overspeed_warn==1 30s
+mark Warnung an
+wait gen
+cleanup
+write ovr_speed_on=0
+gen stop all
+```
+
+**Ergebnis:** `gen play` gibt die aufgezeichnete Geschwindigkeit über den Override-Schalter
+ins Steuergerät (bis zu 8 Variablen, auch ein Ausschnitt wie `12..95`, siehe
+[Signalgenerator](#signalgenerator-gen)). Die Fahrt lässt sich so beliebig oft wiederholen,
+etwa nach jeder Änderung an der Firmware. Im Demo-Projekt: `run ablauf_fahrt.txt`.
+
+### Viele Aufzeichnungen auf einmal durchsuchen
+
+**Situation:** Nach einer Woche Erprobung liegen hundert Aufzeichnungen im Ordner. In welchen
+war die Temperatur zu hoch?
+
+```powershell
+quickxcp-cli mdf Messungen --when "g_temp > 290"
+quickxcp-cli mdf "Messungen\**\*Fahrt*.mf4" --when "g_state == 2"
+```
+
+**Ergebnis:** Eine Zeile je Aufzeichnung, in der die Bedingung gilt: Anzahl der Abschnitte,
+erster Zeitpunkt, Dauer zusammen. Nur diese Dateien muss man dann im Plot ansehen; mit
+`--csv` lässt sich ein Ausschnitt für Excel ziehen (siehe
+[Auswertebefehl](#auswertebefehl-auch-ohne-claude-nutzbar)).
+
+### Supportpaket für eine Fehlermeldung
+
+**Situation:** Bei einem Kollegen an der Anlage klappt etwas nicht, und man selbst sitzt
+woanders.
+
+```powershell
+quickxcp-cli support                    # Vorschau: was käme ins Paket
+quickxcp-cli support --out C:\Temp\     # Zip schreiben
+```
+
+**Ergebnis:** Ein Zip mit Versionsangaben, Treiberstand, Prüfbericht und Logs, das man per
+Mail weitergibt; die Vorschau zeigt vorher, was drin ist. Ohne Eingabeaufforderung geht
+dasselbe über *Hilfe → Supportpaket erstellen …*. Mit `--online` prüft das Paket zusätzlich
+die Verbindung. Mehr dazu unter
+[Supportpaket für eine Fehlermeldung](#supportpaket-für-eine-fehlermeldung).
+
+---
+
+## 16. Dateien und Ablageorte
 
 | Was | Wo |
 |---|---|
@@ -2444,7 +3260,7 @@ aus `SEED_KEY` der A2L.
 | Standardprojekt | `%APPDATA%\QuickXCP\Projekt\` |
 | Schreib-Log, Programm-Log (`quickxcp.log`) | `%APPDATA%\QuickXCP\` |
 | Sicherungen vor dem Schreiben eines Parametersatzes | `%APPDATA%\QuickXCP\Kalibrierung\` – *Kalibrierung → Ordner mit Sicherungen öffnen* |
-| Detail-Log (alles inkl. Debug-Hinweise, rotierend 4 × 2 MB) | `%APPDATA%\QuickXCP\logs\detail.log` – *Hilfe → Detail-Log öffnen* oder Rechtsklick ins Log |
+| Detail-Log (alles inkl. Debug-Hinweise, rotierend 4 × 2 MB; jeder Start beginnt mit einer Zeile mit Version und Umgebung) | `%APPDATA%\QuickXCP\logs\detail.log` – *Hilfe → Detail-Log öffnen* oder Rechtsklick ins Log |
 | Verlauf vor einem Steuergerät-Neustart (letzte 50 XCP-Kommandos) | `%APPDATA%\QuickXCP\logs\reset_*.txt` |
 | Verbindungsdaten für VS Code | `%APPDATA%\QuickXCP\bridge.json` |
 | Lizenz, bestätigte Lizenzbedingungen, zuletzt gesehenes Datum | `%APPDATA%\QuickXCP\license.qxlic`, `license_state.json` |
@@ -2455,7 +3271,7 @@ aus `SEED_KEY` der A2L.
 
 ---
 
-## 16. Fehlersuche
+## 17. Fehlersuche
 
 Erster Schritt bei einem neuen Steuergerät oder wenn nichts geht: **`doctor`** in der Konsole
 bzw. `quickxcp-cli doctor` (Abschnitt *Inbetriebnahme-Prüfung*) – der Bericht nennt je
@@ -2490,7 +3306,7 @@ Inbetriebnahme-Prüfung. Alle Erklärungen (dieselben Texte, aus `quickxcp/hints
 | Problem | Lösung |
 |---|---|
 | CAN-Interface erscheint nicht | Herstellertreiber aktualisieren; unter Windows 11 Speicher-Integrität prüfen. Vector: `vxlapi64.dll` vorhanden? Der Vector-Treiber bringt sie nicht mehr mit – *XL Driver Library* von vector.com holen und nach `%APPDATA%\QuickXCP\vector\` legen (Abschnitt *Voraussetzungen*). |
-| Verbinden schlägt fehl („antwortet nicht auf CONNECT“) | Die Ursachen stehen im Log (Abschnitt *Verbindung*): Bitrate (erkannt/A2L), IDs vertauscht, 11/29 Bit, anderer Master, kein Verkehr. Vorschlag übernehmen oder Kanal, Bitrate und CAN-IDs (Klick in der Statusleiste) prüfen. `quickxcp-cli diag --scan --bitrate all` sucht XCP auf allen Kanälen. Mit einem CAN-Trace zeigt `quickxcp-cli trace` (oder der Skill `xcp-fehlersuche`), was auf dem Bus passiert. |
+| Verbinden schlägt fehl („antwortet nicht auf CONNECT“) | Die Ursachen stehen im Log (Abschnitt *Verbindung*): Bitrate (erkannt/A2L), IDs vertauscht, 11/29 Bit, anderer Master, kein Verkehr. Vorschlag übernehmen oder Kanal, Bitrate und CAN-IDs (Klick in der Statusleiste) prüfen. `quickxcp-cli diag --scan --bitrate all` sucht XCP auf allen Kanälen. Mit einem CAN-Trace zeigt `quickxcp-cli trace` (oder der Skill `xcp-troubleshooting`), was auf dem Bus passiert. |
 | „A2L: in der A2L nicht gefunden: XCP_ON_CAN …“ | Der Block fehlt oder hat einen ungewöhnlichen Aufbau. Es gelten die Werte des Profils. `quickxcp-cli a2l app.a2l --struktur` zeigt den Aufbau (anonymisiert). Liegt der Block in einer `/include`-Datei, muss sie neben der A2L liegen. |
 | „QuickXCP hat … DAQ-Werte verworfen (Empfangspuffer voll …)“ bzw. „⚠ … DAQ-Werte verworfen“ | Nicht das Steuergerät, sondern die Oberfläche kam nicht nach (sehr viele Signale im Plot, schwacher Rechner). Weniger Signale im Plot oder auf schnellen Events; in Kurven und Aufzeichnung fehlen an der Stelle Abtastungen (Ereignis „Verlust“, Marker −1). |
 | „DAQ-Überlast: das Steuergerät hat …× Messdaten verworfen“ | Das Steuergerät schafft die DAQ-Last nicht (oder der Bus). Weniger Variablen auf schnelle Events, langsamere Events, einzelne Variablen auf Polling. Lücken im Plot sind dann echte fehlende Abtastungen. |
@@ -2506,7 +3322,7 @@ Inbetriebnahme-Prüfung. Alle Erklärungen (dieselben Texte, aus `quickxcp/hints
 | Abgleich meldet Prolog/Epilog/Prüfsummen-Sektionen als abweichend | Eigene Namen solcher Sektionen im Geräteprofil unter `[fwcheck] expected_diff` eintragen. |
 | Variable ausgegraut („nicht im ELF“) | Im geladenen ELF gibt es sie nicht (umbenannt, entfernt, `#ifdef`). Passendes ELF laden oder entfernen: Zeile markieren, Entf oder Rechtsklick → *Aus Messtabelle entfernen*. |
 | Hauptleiste passt nicht auf den Bildschirm | Sie wird von selbst kompakter (Bus-Chip kürzer, Knöpfe als Symbol). Ist das Fenster schmaler als ca. 800 px, stehen die letzten Knöpfe hinter » am rechten Rand. Das Suchfeld in der Titelzeile wird ebenso kürzer bis zur Lupe; statt Klick ins Suchfeld geht immer Strg+P. |
-| Spalten in der Messtabelle zu schmal/breit | Rechtsklick auf den Spaltenkopf → *Spaltenbreiten automatisch anpassen* (vergisst von Hand gezogene Breiten). Für schmale Tabellen: Spaltensatz *Minimal* (Symbol im Tabellentitel). |
+| Spalten in der Messtabelle zu schmal/breit | Rechtsklick auf den Spaltenkopf → *Spaltenbreiten automatisch anpassen* (vergisst von Hand gezogene Breiten). Für schmale Tabellen: Spaltensatz *Minimal* (Ansichtsknopf im Tabellentitel). |
 | Kurve soll aus dem Plot | Zeile der Legende (mit Cursor: der Cursorbox) auf den Papierkorb ziehen (erscheint beim Ziehen unten mittig über der Zeitachse), Rechtsklick auf den Eintrag → *Aus dem Plot entfernen*, oder Zeile markieren und **0**. |
 | DAQ-Variable bleibt bei „–“ | Event in der A2L prüfen, Buslast prüfen; zum Test auf Polling stellen. |
 | Zeile mit ⚠ „DAQ nicht möglich … per Polling gemessen“ | Die Variable lässt sich nicht per DAQ messen (z. B. Struktur/Array, unbekannter Event-Kanal). Sie wurde auf Polling gestellt, alle anderen laufen weiter per DAQ. Grund im Tooltip und im Log. |
@@ -2533,7 +3349,7 @@ Für eine Fehlermeldung an den Support: *Hilfe → Supportpaket erstellen …* b
 
 | Datei im Paket | Inhalt |
 |---|---|
-| `info.txt` | QuickXCP-Version und Build, Python, Windows-Version, Lizenzstand, eingestelltes CAN-Interface, Vector-Treiber (Pfad und Version der `vxlapi64.dll`) und angeschlossene Vector-Kanäle (ohne Seriennummer) |
+| `info.txt` | QuickXCP-Version und Build, Python, Windows-Version, Lizenzstand, eingestelltes CAN-Interface, Vector-Treiber (Pfad und Version der `vxlapi64.dll`) und angeschlossene Vector-Kanäle mit ihrem Zustand (aktiv, Bitrate, Ausgang stumm, eigene offene Ports; ohne Seriennummer) |
 | `doctor.txt` | Bericht der Inbetriebnahme-Prüfung (im Fenster nur die Dateiprüfung; mit Verbindung: `doctor` in der Befehlszeile – das Ergebnis steht dann im Log – bzw. `support --online` in der CLI) |
 | `quickxcp.log` | Programm-Log (die letzten 2 MB) |
 | `logs/detail.log`, `logs/detail.log.1` | Detail-Log der letzten Sitzung |
@@ -2549,7 +3365,187 @@ selbst kommen nicht ins Paket.
 
 ---
 
-## 17. Änderungshistorie
+## 18. Änderungshistorie
+
+### 0.4.3
+
+**Beim Update von 0.4.2 beachten:** vorher `%APPDATA%\QuickXCP` und die Projektordner sichern; 0.4.3 läuft 90 Tage nach dem Bau ab. Mit dem eingebauten Standardprofil wird nicht mehr geschrieben
+(nur noch im Demo-Projekt mit dem Simulator) – zum Schreiben ein eigenes Geräteprofil anlegen.
+`quickxcp-cli read`, `params diff` und `params save` brauchen jetzt `--iface`; Skripte, die
+sich auf den stillen Simulator verlassen haben, mit `--iface sim` ergänzen. Projekte, deren
+Versionsangaben eine Vorlage aus mehreren Variablen nutzen, haben Format 6 und sollten nicht mehr
+mit 0.4.2.4 oder älter gespeichert werden. Die Claude-Skills haben englische Namen
+(`measurement-page`, `analyze-measurement`, `test-plan`, neu `test-run` …); unveränderte Kopien
+unter den alten Namen entfernt das Setup in Claude Code selbst, in claude.ai die alten von Hand
+löschen (Kapitel 13).
+
+- **Messen und Aufzeichnen im Ablauf:** `measure [ZEIT]` startet die Messung wie F9 und wartet
+  auf das Steuergerät; antwortet es nicht, wird die Messung gestoppt und der Ablauf bricht ab.
+  `measure stop` beendet sie. `record [NAME]`, `record stop` und `record discard` zeichnen im
+  Ablauf auf; ein abgebrochener Ablauf behält seine Datei (Link *Verwerfen* schiebt sie nach
+  `_rejected`, nie gelöscht).
+- **Schreibfreigabe vor dem Start:** Ein Ablauf, der schreibt (`write`, `can`, `gen` …), fragt bei
+  gesperrtem Schreiben einmal vor dem Start („Freigeben und starten“ / „Abbrechen“).
+- **Befehlszeile:** Tab ergänzt je nach Stelle Befehl, Ablauf oder Variable; nach `run ` erscheint
+  eine Auswahlliste der Abläufe, bei Vertippern ein Vorschlag („meintest du `write`?“).
+- **Strg+Z/Strg+Y für alles:** ein gemeinsamer Verlauf für Inhalt (Variablen, Seiten, Busse,
+  Profil, Versionsangaben) und Ansicht (Seitenwechsel, Anordnung, maximierter Bereich, Zoom);
+  er übersteht Seitenwechsel, Neuladen des ELF und Speichern.
+- **Haltecheck:** Ein herunterzählender Zähler, der erst nach dem Schreiben anläuft, gilt nicht
+  mehr als „überschrieben“.
+- **Detail-Log:** Mit *Debug-Meldungen im Log anzeigen* stehen ELF-Stand (Prüfsumme) und
+  Seitenwechsel als graue Zeilen im Log.
+- **Handbuch:** neues Kapitel 15 *Anwendungsbeispiele*; Demo-Ablauf `inbetriebnahme.txt`.
+- **VS Code (Erweiterung 0.2.6):** Das Panel zeigt die Werte der Messseite wahlweise als
+  kompakte *Liste*; *Auswahl messen* (Strg+Alt+M) nimmt alle messbaren Variablen eines markierten
+  Codeabschnitts auf. Plots im Panel neu gezeichnet, neues Symbol.
+- **Aufzeichnungen eines Ordners durchsuchen:** `quickxcp-cli mdf Messungen --when "g_temp > 90"`
+  zeigt, in welchen Aufzeichnungen des Ordners eine Bedingung gilt – je Datei Anzahl der Abschnitte,
+  erster Zeitpunkt und Dauer. Statt des Ordners geht auch ein Muster wie `"Messungen\**\*Fahrt*.mf4"`.
+- **Aufzeichnen vergessen:** *Messung → Plotverlauf als Aufzeichnung speichern* (Umschalt+M,
+  auch im Rechtsklickmenü des Plots) speichert, was der Plot seit dem Messstart hält, als MF4
+  bzw. CSV im Ablageordner – während der Messung oder nach dem Stoppen bis zum nächsten F9.
+  Nach einer Messung ab 30 s ohne Aufzeichnung erinnert eine Logzeile mit Link daran.
+- **KI-Handbuch:** `quickxcp-cli agents` gibt jetzt ein Handbuch für KI-Assistenten über das
+  ganze Programm aus – Oberfläche und Abläufe, alle Menüs, alle Konsolenbefehle (u. a. `doctor`),
+  die Meldungen mit `[?]` samt Abhilfe, Dateien und jeden Kommandozeilen-Befehl. Der neue
+  Claude-Skill `quickxcp` (vom Setup eingerichtet) lässt Claude Code es bei Fragen zu QuickXCP
+  selbst abrufen. Andere Assistenten siehe Kapitel 13.
+- **Breite Messseiten lesbar:** Neue Anordnung *Messtabellen in Reihen* (Rechtsklick auf den
+  Titel einer Messtabelle bzw. *Ansicht → Messtabelle → Tabellen dieser Seite*): so viele
+  Tabellen nebeneinander, wie lesbar Platz haben, der Rest in weiteren Reihen. *An Bildschirm
+  einpassen* legt zu schmale Tabellen jetzt zuerst in Reihen und stapelt erst als Reiter, wenn
+  auch die Höhe nicht reicht. Neu: *Diese Ansicht für alle Tabellen der Seite* überträgt
+  Spaltensatz, Zoom und Namensmodus einer Tabelle auf alle anderen (Kapitel 7, *Mehrere
+  Messtabellen*). Einpassen nimmt jetzt **Strg+Z** zurück (auch die Fenstergröße); der Link
+  *Rückgängig* in der Logzeile entfällt.
+- **Messtabellen nach dem Einpassen:** Nach *An Bildschirm einpassen*, *Rückgängig*, Verschieben
+  oder Maximieren bleibt keine leere Reiterleiste mehr stehen; eine Tabelle steht nie zugleich
+  als Reiter und als eigener Bereich.
+- **Plot-Raster:** Im dunklen Design ist das Raster nur noch halb so kräftig, im hellen etwas
+  deutlicher.
+- **Suche auf anderen Messseiten:** Steht ein Strg+P-Treffer nur auf anderen Seiten, zeigt der
+  Grautext „auch auf …“; Enter fügt ihn weiter der aktiven Seite hinzu, ein Klick auf den Hinweis
+  wechselt zur Seite und markiert die Zeile. Im Variablenbaum steht der Hinweis im Tooltip.
+- **Update verfügbar:** Lange Versionshinweise lassen sich mit Maus und Tastatur scrollen, statt
+  am Fensterrand abgeschnitten zu werden; gekürzte Hinweise enden mit „…“.
+- **Abläufe über einen Neustart:** `wait` und `ask … until` warten weiter, wenn das Steuergerät
+  während des Wartens neu startet (z. B. Zündungswechsel) und QuickXCP wieder verbindet; das
+  Zeitlimit läuft durch; ein `wait`, das erst während des Wiederverbindens beginnt, wartet
+  ebenso. `check` zählt dann mit „Verbindung unterbrochen“ als fehlgeschlagen. Kein
+  Konsolenbefehl zeigt bei Neustart oder Trennen mehr einen internen Python-Fehlertext (INT-24).
+- **Testabläufe:** `ask "TEXT"` fordert im Ablauf zu einer Handlung auf und wartet auf
+  *Weiter* (setzt dann einen Marker); Zeilen nach `cleanup` laufen immer zum Schluss, auch nach
+  `stop` oder einem Fehler.
+- **Testabläufe:** `ask "TEXT" until BEDINGUNG [ZEIT]` wartet auf eine Handlung des Testers und
+  schließt die Karte von selbst, sobald die Bedingung im Steuergerät gilt (z. B. `ask
+  "Override-Schalter ausschalten" until ovr_speed_on==0 10s`); die Karte zeigt Bedingung, Wert und
+  Restzeit. Zeitlimit überschritten bricht ab wie `wait`, *Trotzdem weiter* übernimmt von Hand.
+  Das Demo-Projekt zeigt es im Testfall TC_03 von `ablauf_demo.txt`.
+- **Signalgenerator `gen`:** Rampe, Sprung, Rechteck und Sinus laufen im Hintergrund über den
+  normalen Schreibweg; `gen stop` schreibt den Ausgangswert zurück, `wait gen` wartet auf den
+  Endwert. `gen play fahrt.mf4 M2..M5 VAR=KANAL …` spielt eine Aufzeichnung (MF4/CSV) auf bis zu
+  8 Variablen gemeinsam ab, mit Zeitfenster per Marker und Hinweis bei abweichender Einheit.
+  Am Ablaufende gehen die Ausgangswerte erst nach dem Aufräumteil zurück.
+- **Demo-Projekt:** Fahrzeugmodell mit Override-Schalter, Demo-Abläufe und eine Demo-Fahrt.
+- **Markerfarbe per Konsole:** `mark --farbe rot Schritt 3 Ende` (auch `--color red`, `#RRGGBB`)
+  färbt den Marker im Plot – praktisch in Abläufen (`run`), um START und Ende eines Testfalls
+  zu unterscheiden. In der MF4 steht die Farbe im Kommentar des Ereignisses (ASAM
+  `common_properties`); ältere Versionen und andere MF4-Werkzeuge lesen Name und Text wie bisher.
+  Die CSV bleibt ohne Farbe, ihre Markerzeilen ändern sich nicht.
+- **Marker im Plot:** Liegen viele Marker dicht, überdecken sich ihre Beschriftungen nicht
+  mehr – was nicht passt, endet auf „…“ (voller Text im Tooltip, beim Hineinzoomen wieder ganz).
+  **Umschalt+N** bzw. der neue Marker-Umschalter in der Titelleiste des Plots blendet alle Marker
+  samt Überlast/Verlust aus und wieder ein (gemerkt für den nächsten Start); **N** blendet sie
+  wieder ein. Im leeren Markerfeld tippt Umschalt+N jetzt ein großes „N“.
+- **Kurvenfarben hell:** Platz 4 ist jetzt ein tiefes Violett statt Indigo und lässt sich so
+  auch als dünne Linie klar von Platz 1 (Blau) trennen; gespeicherte Seiten übernehmen es von selbst.
+- **A2L im Build-Prozess:** `quickxcp-cli a2lupdate … --strict` endet mit Exit-Code 2, wenn
+  Objekte nicht angepasst wurden (Typ/Größe abweichend, nicht im ELF, nicht im Text); die Datei
+  wird trotzdem geschrieben. Ein fehlender Ausgabeordner wird angelegt statt mit einer unklaren
+  `.tmp`-Meldung abzubrechen.
+- **Versionsangaben aus mehreren Variablen:** In der Spalte „Variable“ setzt eine Vorlage wie `{fw.major}.{fw.minor}.{fw.build}` oder `{fw.tag.letter:A}{fw.tag.number}` die Werte zu einer Zeile zusammen (Formate `03`, `X`, `04X`, `A`, `c`). Projekte mit Vorlage haben Format 6. Vorschläge beim Tippen gelten auch im Platzhalter am Cursor.
+- **Version:** Die erste Zeile im Log nennt die QuickXCP-Version („QuickXCP <Version> gestartet“), und der Kopf jeder Aufzeichnung (CSV und MF4) enthält „QuickXCP <Version>“.
+- **Beschreibung bearbeiten:** Die Hinweiszeile „Markdown: **fett** …“ unter dem Quelltext ist weg; alle Schreibweisen zeigt der Spickzettel unter „?“.
+- **Beschreibung extern öffnen:** Bilder kommen als Kopie neben die exportierte Datei, damit jeder Markdown-Betrachter sie anzeigt (vorher fehlten sie z. B. in VS Code).
+- **Messseite per Doppelklick beim Start:** QuickXCP öffnet die Seite erst, wenn das letzte Projekt mit A2L und ELF fertig geladen ist. Fatale Qt-Fehler und harte Abstürze stehen jetzt in `quickxcp.log`.
+- **Messseite per Doppelklick, Nachbesserung:** Die Seite kommt erst, wenn das Fenster angezeigt ist und das Laden seit einer Sekunde ruht. Ein zweiter Doppelklick, während QuickXCP noch hochfährt, wartet auf das erste Fenster, statt ein zweites zu öffnen. Eine `.qxpage` des offenen Projekts ins Fenster gezogen wechselt nur auf diese Seite, statt eine Kopie „(2)“ anzulegen.
+- **Claude-Skills:** Eine wieder entfernte eigene Notiz gilt nicht mehr als Änderung, auch wenn der Editor Zeilenenden oder Leerzeilen am Ende anders speichert.
+- **Versionsangaben – Tippfehler sofort sehen:** Der Dialog markiert eine falsche Vorlage, eine Variable, die nicht im ELF steht, oder ein unpassendes Format schon beim Eingeben mit einem Warndreieck (Grund im Tooltip), auch ohne Verbindung.
+- **Versionsangaben:** Zeilen lassen sich ziehen und mit Alt+↑/↓ verschieben. Das Feld „Variable“ schlägt wie die Suche im Variablenbaum vor – volle Pfade mit Struct-Membern und Array-Elementen, mehrere Wörter in beliebiger Reihenfolge.
+- **Messseite per Doppelklick:** Ein Doppelklick auf eine `.qxpage` im Explorer öffnet sie in
+  QuickXCP – läuft QuickXCP schon, als neuer Reiter im offenen Fenster statt in einem zweiten.
+  Wie beim Ziehen ins Fenster ohne Prüfung; gehört die Datei schon zum offenen Projekt, wechselt
+  QuickXCP nur auf die Seite, während einer Aufzeichnung öffnet es nichts. Der Installer fragt
+  dafür nach (*Messseiten (.qxpage) per Doppelklick in QuickXCP öffnen*, vorgewählt). Hat Windows
+  für `.qxpage` schon ein anderes Programm fest gewählt, einmal *Öffnen mit → QuickXCP → Immer*.
+  *Öffnen mit → Standardprogramm* am Reiter und *Bearbeiten* im Explorer öffnen den
+  Windows-Editor (INT-06).
+- **Plot:** Im dunklen Design leuchten die Kurven in Neonfarben (Cyan, Gelb, Pink, Violett …);
+  das helle Design behält seine Farben.
+- **Tastenkürzel (F1):** Die Liste öffnet als Seite der Schublade statt als eigenes Fenster,
+  mit Suchfeld, Gruppen statt Spalte „Bereich“ und umbrechender Funktion; die Kürzel des
+  Hauptfensters bleiben dabei aktiv, Esc bzw. ein zweites F1 schließt sie.
+- **Schreibschutz:** Mit dem eingebauten Standardprofil lehnt QuickXCP jedes Schreiben ab
+  (Tabelle, Parametersatz, Konsole, CLI) – seine Speicherkarte passt nur zum AURIX TC3xx.
+  Der rohe Konsolenbefehl `xcp` schreibt nicht mehr (DOWNLOAD & Co. gesperrt, dafür `write`).
+  Konsolenbefehl `write` prüft Grenzen der Messseite und Warnungen (64 Bit, Bitfeld) und
+  schreibt dann nicht; `write!` schreibt trotzdem.
+- **CLI:** `read` liest nicht mehr still aus dem Simulator; Dateifehler (Tippfehler im
+  Dateinamen, kein ELF) erscheinen als eine Zeile statt als Traceback (`-v` zeigt ihn).
+- **Dateien aus neueren Versionen** werden nicht mehr automatisch gespeichert; *Projekt
+  speichern* fragt vorher einmal („Trotzdem speichern“).
+- **VS Code (Erweiterung 0.2.4):** Steht der Cursor außerhalb einer Funktion auf einem einzelnen
+  Struct-Element, etwa in der Typdeklaration im Header, nehmen Messen, Live-Plot, Entfernen,
+  Lesen und Schreiben den vollen Pfad, wenn das Element nur in einer Variablen vorkommt
+  (`speed` → `g_motor.speed`); sonst nennt die Meldung die Kandidaten. Dafür braucht es einen
+  C/C++-Sprachserver; der Hover macht das nicht. Die Erweiterung läuft jetzt auch in Ordnern im
+  eingeschränkten Modus (*Restricted Mode*, Ordner nicht vertraut); dort gilt `quickxcp.bridgeFile`
+  nur aus den Benutzereinstellungen. Erweiterung neu installieren (liegt QuickXCP bei) und das
+  VS-Code-Fenster neu laden (*Entwickler: Fenster neu laden*).
+- **Behoben:** *Neues Geräteprofil* aus einer Map-Datei mit den Spalten *Used/Free* (HighTec,
+  erweiterte Map) ordnete **alle** Speicherbereiche als Flash ein – Schreiben war dann
+  nirgends möglich. Jetzt werden Bereiche mit eindeutigem RAM-Namen (z. B. `dspr0`, `pspr1`,
+  `lmuram`, `dlmu0`, `dam0`) als RAM vorgeschlagen, alle anderen bleiben gesperrt. Bereits so
+  angelegte Profile: bei den RAM-Bereichen `kind = "ram"` eintragen.
+- **A2L für andere Werkzeuge nachziehen:** `quickxcp-cli a2lupdate app.elf app.a2l -o neu.a2l`
+  schreibt eine Kopie der A2L mit den Adressen aus dem ELF (nur veraltete ECU_ADDRESS bzw.
+  CHARACTERISTIC-Adressen; Typabweichungen werden nur gemeldet, das Original bleibt unverändert).
+- **doctor erkennt belegte Vector-Kanäle:** Ist der Kanal schon von einer anderen Anwendung mit
+  anderer Bitrate oder stummem Ausgang aktiv, meldet doctor das mit Abhilfe, statt zu Bitrate und
+  Verkabelung zu raten; „incompatible settings“ ist ein eigener Befund. Eigene offene Ports stehen
+  je Kanal in doctor und im Supportpaket.
+- **Behoben:** Nach dem Update zeigten Startmenü und Task-Manager noch das alte Programmsymbol
+  (die Verknüpfungen zeigen jetzt auf ein Symbol je Version).
+- **Behoben:** Wurde QuickXCP hart beendet (Absturz, Task-Manager), lief der Arbeitsprozess für
+  das Laden von A2L bzw. ELF weiter und blockierte Installer und Build. Er beendet sich jetzt selbst.
+- **Messseite von außen:** `quickxcp-cli page --send SEITE.qxpage` übergibt eine Messseite an die
+  laufende QuickXCP (Brücke, `page.import`): Sie wird gegen ELF, A2L und DBC geprüft und als neue
+  Seite angelegt; `--dry-run` prüft nur, `--force` übernimmt trotz Befunden. Schreibt nie ins
+  Steuergerät, während einer Aufzeichnung abgelehnt.
+- **Seitenwechsel:** Seiten mit vielen Messtabellen wechseln nach dem ersten Besuch ohne
+  spürbare Verzögerung (Tabellen und Auswahlfelder werden wiederverwendet).
+- **Tabelle und Plot gekoppelt:** Namen an einer Kante, feste Plotfarbe je Variable (in der Seite
+  gespeichert); Maus, die kurz auf einer Zeile ruht, hebt ihre Kurve hervor (2 px, übrige
+  gedämpft), Maus über einer Kurve tönt nur ihre Zeile (die Kurven bleiben ruhig); ausgeblendete
+  Kurven haben einen grauen Farbstrich. Strg+P und der
+  Variablenbaum springen zu einer schon vorhandenen Variable statt sie doppelt anzulegen.
+- **Messtabelle ruhiger:** Ansicht als ein Knopf (Symbol mit ▾), Fensterknöpfe erst beim Überfahren,
+  Minimal ohne Spaltenkopf; lange Strukturpfade mit gedämpftem Anfang.
+- **Beschreibung der Messseite:** zum Lesen da (Bearbeiten per Doppelklick, Stift oder F2),
+  Abschnitte aufklappbar, „extern öffnen“; Überschriften größer, Tabellen mit getöntem Kopf,
+  mehr Luft zwischen Aufzählungspunkt und Text. Neu: Hinweiskästen wie auf GitHub
+  (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), Sprünge zu Überschriften
+  (`[Text](#anker)`) und lokale Bilder relativ zur Messseite (`![Text](img/aufbau.png)`, keine
+  Netzpfade); „?“ in der Schublade öffnet einen Spickzettel mit kopierbaren Beispielen.
+  Variablennamen als Inline-Code (`` `g_sine` ``), die auf der Seite stehen, tragen den Farbstrich
+  ihrer Kurve; Zeigen tönt die Zeile und hebt die Kurve hervor, ein Klick wählt die Zeile.
+- **Claude-Skills:** Das Setup aktualisiert die Skills unter `%USERPROFILE%\.claude\skills` mit
+  (Aufgabe vorgewählt, auch beim stillen Update) – nur unveränderte Ordner; geänderte bleiben,
+  die neue Fassung liegt daneben in `.quickxcp-neu`. `quickxcp-cli skills` zeigt den Stand.
+- **Detail-Log:** Jeder Start beginnt mit einer Zeile zu Version, Python, Windows und Sprache.
+- **Behoben:** Mit Vector-Hardware scheiterte das Verbinden nach längerer Sitzung mit offener Liste
+  *Busse & Datenbanken* („environment variable is longer than 32767 characters“).
 
 ### 0.4.2
 
@@ -2580,7 +3576,7 @@ Einstellungen …* aufgegangen; 0.4.2 läuft 90 Tage nach dem Bau ab.
   Ebenen. Zeile/Kachel: Plotbereich, Erfassung, Zahlenformat (mit D/H/B), Umrechnung,
   Schrittweite, *In Tabelle* (verschieben/kopieren), Entfernen, *Tabelle „…“*. Spaltenkopf:
   Spaltensatz und – nur hier – die Spaltenauswahl. Titel, Reiter, freie Fläche: *Ansicht*
-  (Standard / Minimal / Parametrieren / Große Anzeige) wie die Symbole im Titel, Namen,
+  (Standard / Minimal / Parametrieren / Große Anzeige) wie der Ansichtsknopf im Titel, Namen,
   Köpfe, Breiten, Neu/Umbenennen/Löschen, *Alle Tabellen anordnen*; die Fensterbefehle
   stehen unter *Ansicht* und *Layout ▾*. *Darstellung* und *Wert* entfallen; Mini-Kurven nur unter *Ansicht → Messtabelle*.
 - **Meldungen nach einer Regel** (BED-49): Die Statusleiste zeigt die letzte Meldung im Wortlaut
@@ -3063,7 +4059,8 @@ Strg+S; ein mit 0.3.0 gespeichertes Projekt nicht mehr mit 0.2.2 öffnen; aktive
   gekürzt, zuletzt zeigen *Aufzeichnen* und *Schreiben freigeben* nur ihr Symbol
   (Tooltip mit vollem Text) und der Messknopf heißt kurz *Messen (F9)*.
 - **Namen je Messtabelle**: Rechtsklick auf den Spaltenkopf → *Namen: Ganzer Pfad* oder
-  *Nur die Variable* (ohne Strukturpfad, bei Bedarf mit Index, z. B. `[1].speed`).
+  *Nur die Variable* (ohne Strukturpfad; bei gleichen Namen mit ganzen Gliedern davor,
+  z. B. `g_wheels[1].speed` – ein Index steht nie allein).
 - **Name und Wert immer im Bild**: auch in kleinen Tabellen und bei von Hand breit
   gezogener Namensspalte; reicht der Platz nicht, teilen sich Name und Wert die Breite.
   Die Minimaldarstellung passt die Spalten beim Einschalten neu ein.
@@ -3155,7 +4152,7 @@ Strg+S; ein mit 0.3.0 gespeichertes Projekt nicht mehr mit 0.2.2 öffnen; aktive
   gesperrt, Ansehen und Updates bleiben frei. Lizenzdateien (`*.qxlic`, Ed25519-Signatur,
   ohne Server) unter *Hilfe → Lizenz …* oder `quickxcp-cli license --install`. Die
   Lizenzbedingungen sind beim ersten Start und nach Textänderungen zu bestätigen
-  (`LIZENZ.txt`, derzeit Platzhalter). Editionen sind vorbereitet, alle Funktionen frei.
+  (`LIZENZ.txt`, derzeit Platzhalter). Alle Funktionen sind frei.
 - **Mehrere Messtabellen je Seite**: eigene Bereiche mit Titel, anlegen mit
   Strg+Umschalt+T, umbenennen, löschen (mit Rückfrage), Variablen per Ziehen verschieben
   (Strg = kopieren). Gemessen werden alle Tabellen der Seite, jede Variable einmal. Je
